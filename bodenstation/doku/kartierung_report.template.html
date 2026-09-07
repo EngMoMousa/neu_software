@@ -1,0 +1,892 @@
+<title>Vom Pixel zur Bootspur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Serif:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+  :root {
+    --paper:      #F2F4EF;
+    --surface:    #FFFFFF;
+    --surface-2:  #E9ECE4;
+    --ink:        #171C16;
+    --ink-soft:   #3D463B;
+    --muted:      #6C7668;
+    --line:       #D4D9CB;
+    --line-soft:  #E3E7DC;
+    --accent:     #C77B0A;
+    --accent-ink: #8A5405;
+    --teal:       #13757C;
+    --good:       #33683C;
+    --shadow:     0 1px 2px rgba(23,28,22,.06), 0 8px 24px rgba(23,28,22,.05);
+    --measure:    68ch;
+
+    color-scheme: light;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper:      #0F120E;
+      --surface:    #171B15;
+      --surface-2:  #1F241C;
+      --ink:        #E6EBE0;
+      --ink-soft:   #C2CABB;
+      --muted:      #8E9887;
+      --line:       #2C3328;
+      --line-soft:  #242A21;
+      --accent:     #E9A63C;
+      --accent-ink: #F3C271;
+      --teal:       #4FC2C8;
+      --good:       #74C083;
+      --shadow:     0 1px 2px rgba(0,0,0,.4), 0 10px 28px rgba(0,0,0,.3);
+      color-scheme: dark;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --paper:      #0F120E;
+    --surface:    #171B15;
+    --surface-2:  #1F241C;
+    --ink:        #E6EBE0;
+    --ink-soft:   #C2CABB;
+    --muted:      #8E9887;
+    --line:       #2C3328;
+    --line-soft:  #242A21;
+    --accent:     #E9A63C;
+    --accent-ink: #F3C271;
+    --teal:       #4FC2C8;
+    --good:       #74C083;
+    --shadow:     0 1px 2px rgba(0,0,0,.4), 0 10px 28px rgba(0,0,0,.3);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+    font-size: 16.5px;
+    line-height: 1.66;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 28px 96px;
+  }
+
+  /* ---------- Kopf ---------- */
+
+  header.masthead {
+    display: grid;
+    gap: 22px;
+    padding: 64px 0 34px;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .eyebrow {
+    font-family: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  h1 {
+    font-family: "IBM Plex Sans Condensed", "Arial Narrow", Arial, sans-serif;
+    font-weight: 700;
+    font-size: clamp(2.9rem, 7vw, 5.1rem);
+    line-height: .96;
+    letter-spacing: -.018em;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  h1 .thin { font-weight: 500; color: var(--muted); }
+
+  .standfirst {
+    max-width: 62ch;
+    font-size: 1.14rem;
+    line-height: 1.58;
+    color: var(--ink-soft);
+    margin: 0;
+  }
+
+  .factbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 34px;
+    padding-top: 6px;
+    font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .factbar b {
+    display: block;
+    font-weight: 500;
+    color: var(--ink);
+    font-size: 13px;
+    letter-spacing: -.01em;
+  }
+  .factbar span { display: block; letter-spacing: .06em; text-transform: uppercase; font-size: 10.5px; }
+
+  /* ---------- Kennzahlen ---------- */
+
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    margin: 44px 0 8px;
+  }
+  .metric { background: var(--surface); padding: 20px 22px 18px; display: grid; gap: 4px; }
+  .metric .k {
+    font-family: "IBM Plex Sans Condensed", Arial, sans-serif;
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .metric .k.hit { color: var(--good); }
+  .metric .u {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 10.5px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .metric .d { font-size: .86rem; color: var(--ink-soft); line-height: 1.4; }
+
+  /* ---------- Inhalt ---------- */
+
+  main { display: grid; gap: 0; }
+
+  section {
+    display: grid;
+    grid-template-columns: 62px minmax(0, var(--measure)) minmax(0, 1fr);
+    column-gap: 28px;
+    padding: 52px 0 4px;
+    border-top: 1px solid var(--line-soft);
+  }
+  section:first-of-type { border-top: none; }
+
+  .num {
+    grid-column: 1;
+    grid-row: 1 / span 99;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--accent);
+    padding-top: .55em;
+    letter-spacing: .04em;
+  }
+
+  section > *:not(.num):not(.bleed) { grid-column: 2; }
+  section > .bleed { grid-column: 2 / -1; }
+
+  h2 {
+    font-family: "IBM Plex Sans Condensed", Arial, sans-serif;
+    font-size: 1.95rem;
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: -.012em;
+    margin: 0 0 .5em;
+    text-wrap: balance;
+  }
+
+  h3 {
+    font-family: "IBM Plex Sans Condensed", Arial, sans-serif;
+    font-size: 1.14rem;
+    font-weight: 600;
+    letter-spacing: .002em;
+    margin: 2.1em 0 .35em;
+  }
+
+  p { margin: 0 0 1.05em; }
+  section > p:last-child { margin-bottom: 1.6em; }
+
+  strong { font-weight: 600; }
+  em { font-style: italic; }
+
+  ul, ol { margin: 0 0 1.15em; padding-left: 1.25em; }
+  li { margin-bottom: .5em; }
+  li::marker { color: var(--muted); }
+
+  code {
+    font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    font-size: .855em;
+    background: var(--surface-2);
+    padding: .12em .38em;
+    border-radius: 2px;
+  }
+
+  pre {
+    font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    font-size: .8rem;
+    line-height: 1.62;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    padding: 14px 16px;
+    margin: 0 0 1.2em;
+    overflow-x: auto;
+    white-space: pre;
+    color: var(--ink-soft);
+  }
+  pre code { background: none; padding: 0; font-size: inherit; }
+
+  /* ---------- Tabellen ---------- */
+
+  .tablewrap { overflow-x: auto; margin: 0 0 1.5em; }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-family: "IBM Plex Sans Condensed", Arial, sans-serif;
+    font-size: .93rem;
+  }
+  th, td {
+    text-align: left;
+    padding: 9px 14px 9px 0;
+    border-bottom: 1px solid var(--line-soft);
+    vertical-align: top;
+  }
+  th {
+    font-weight: 600;
+    font-size: 10.5px;
+    letter-spacing: .11em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  td.n { font-family: "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; font-size: .84rem; white-space: nowrap; }
+  tr.total td { border-bottom: none; border-top: 1px solid var(--line); font-weight: 600; }
+
+  /* ---------- Abbildungen ---------- */
+
+  figure {
+    margin: 8px 0 34px;
+    display: grid;
+    gap: 10px;
+  }
+  figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    background: #000;
+  }
+  figure.plain img { background: var(--surface); }
+  figcaption {
+    font-family: "IBM Plex Sans Condensed", Arial, sans-serif;
+    font-size: .85rem;
+    line-height: 1.45;
+    color: var(--muted);
+    max-width: 68ch;
+  }
+  figcaption b {
+    color: var(--ink);
+    font-weight: 600;
+    margin-right: .4em;
+  }
+
+  /* ---------- Pipeline-Kette ---------- */
+
+  .chain {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 6px;
+    margin: 4px 0 30px;
+  }
+  .chain .step {
+    flex: 1 1 96px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 11px 12px 12px;
+    display: grid;
+    gap: 3px;
+    align-content: start;
+  }
+  .chain .step.out { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+  .chain .i {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: .1em;
+  }
+  .chain .t {
+    font-family: "IBM Plex Sans Condensed", Arial, sans-serif;
+    font-weight: 600;
+    font-size: .95rem;
+    line-height: 1.15;
+  }
+  .chain .s {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 10.5px;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+
+  /* ---------- Leiter / Stufen ---------- */
+
+  .ladder { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); margin: 6px 0 1.6em; }
+  .rung { background: var(--surface); padding: 12px 16px; display: grid; grid-template-columns: 74px 1fr; gap: 16px; align-items: baseline; }
+  .rung.now { background: color-mix(in srgb, var(--accent) 9%, var(--surface)); }
+  .rung .lbl { font-family: "IBM Plex Mono", monospace; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .rung.now .lbl { color: var(--accent-ink); }
+  .rung .txt { font-family: "IBM Plex Sans Condensed", Arial, sans-serif; font-size: .95rem; }
+  .rung .txt b { font-weight: 600; }
+
+  /* ---------- Merkkasten ---------- */
+
+  .note {
+    border-left: 3px solid var(--teal);
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding: 15px 18px;
+    margin: 0 0 1.5em;
+  }
+  .note p:last-child { margin-bottom: 0; }
+  .note .h {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 10.5px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: .35em;
+  }
+
+  /* ---------- Grenzen ---------- */
+
+  .limits { counter-reset: lim; display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); margin-bottom: 1.6em; }
+  .limit { background: var(--surface); padding: 13px 16px 14px; display: grid; grid-template-columns: 26px 1fr; gap: 12px; }
+  .limit::before {
+    counter-increment: lim;
+    content: counter(lim);
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    color: var(--muted);
+    padding-top: .35em;
+  }
+  .limit .t { font-family: "IBM Plex Sans Condensed", Arial, sans-serif; font-weight: 600; font-size: .97rem; }
+  .limit .b { font-size: .9rem; color: var(--ink-soft); line-height: 1.5; }
+
+  /* ---------- Koordinaten-SVG ---------- */
+
+  .diagram { background: var(--surface); border: 1px solid var(--line); padding: 8px; }
+  .diagram svg { display: block; width: 100%; height: auto; }
+  .dg-line   { stroke: var(--line); }
+  .dg-roi    { stroke: var(--ink-soft); }
+  .dg-axis   { stroke: var(--muted); }
+  .dg-meas   { stroke: var(--accent); }
+  .dg-guide  { stroke: var(--muted); }
+  .dg-fill   { fill: var(--ink); }
+  .dg-dot    { fill: var(--accent); }
+  .dg-box    { stroke: var(--accent); }
+  .dg-label  { fill: var(--muted); font-family: "IBM Plex Mono", monospace; font-size: 11px; }
+  .dg-key    { fill: var(--ink); font-family: "IBM Plex Mono", monospace; font-size: 11.5px; }
+  .dg-water  { fill: var(--surface-2); }
+
+  /* ---------- Fuss ---------- */
+
+  footer {
+    margin-top: 60px;
+    padding-top: 22px;
+    border-top: 2px solid var(--ink);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    justify-content: space-between;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  a { color: var(--accent-ink); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+  @media (max-width: 860px) {
+    section { grid-template-columns: 1fr; column-gap: 0; }
+    .num { grid-row: auto; grid-column: 1; padding: 0 0 6px; }
+    section > *:not(.num):not(.bleed), section > .bleed { grid-column: 1; }
+  }
+
+  @media print {
+    body { background: #fff; font-size: 10.5pt; }
+    .wrap { max-width: none; padding: 0; }
+    section { break-inside: auto; padding-top: 22px; }
+    figure, .metrics, .chain, table, .diagram { break-inside: avoid; }
+    h2, h3 { break-after: avoid; }
+  }
+</style>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="eyebrow">Projektarbeit &middot; Teilthema Kartierung</div>
+    <h1>Vom Pixel<br><span class="thin">zur</span> Bootspur</h1>
+    <p class="standfirst">
+      Der uebernommene Empfaenger startet auf Windows nicht. Statt auf Jetson und GStreamer zu warten,
+      laeuft die Bildverarbeitung jetzt auf einer Videodatei: ein Boot im Luftbild wird pro Frame gefunden,
+      vermessen und als Spur in einer eigenen Kartenansicht gezeichnet.
+    </p>
+    <div class="factbar">
+      <div><span>Verfahren</span><b>Klassisch, kein YOLO</b></div>
+      <div><span>Testvideo</span><b>404 &times; 720, 29,97 fps</b></div>
+      <div><span>Umfang</span><b>409 Frames &middot; 13,6 s</b></div>
+      <div><span>Ausgabe</span><b>CSV, 23 Spalten</b></div>
+      <div><span>Stand</span><b>Pixel, noch keine Meter</b></div>
+    </div>
+  </header>
+
+  <div class="metrics">
+    <div class="metric">
+      <div class="k hit">100 %</div>
+      <div class="u">Trefferquote</div>
+      <div class="d">409 von 409 Frames mit erkanntem Objekt, kein Aussetzer.</div>
+    </div>
+    <div class="metric">
+      <div class="k">1</div>
+      <div class="u">Kandidat je Frame</div>
+      <div class="d">Median und Maximum. Es entsteht nie ein Konkurrenzobjekt.</div>
+    </div>
+    <div class="metric">
+      <div class="k">5 px</div>
+      <div class="u">Querstreuung</div>
+      <div class="d">Seitliche Abweichung ueber die gesamte Fahrt, rund 2 %.</div>
+    </div>
+    <div class="metric">
+      <div class="k">248 px</div>
+      <div class="u">Fahrtstrecke</div>
+      <div class="d">Weg des Messpunkts im ROI-Koordinatensystem.</div>
+    </div>
+  </div>
+
+  <main>
+
+    <section>
+      <div class="num">01</div>
+      <h2>Warum eine zweite Ausfuehrungsvariante</h2>
+      <p>
+        Die uebernommene Software besteht aus dem Jetson-Sender, dem Signaling-Server und dem
+        Empfaenger mit Livebild und YOLO. Der Empfaenger bricht auf dem Entwicklungsrechner ab:
+      </p>
+      <pre><code>PyGObject/GStreamer Python-Bindings fehlen: Modul gi wurde nicht gefunden.</code></pre>
+      <p>
+        Ohne Jetson und ohne GStreamer waere damit die gesamte Bildverarbeitung blockiert gewesen.
+        Die Loesung ist <code>video_sandbox/video_file_receiver.py</code>: statt des WebRTC-Streams
+        liest sie eine Videodatei mit OpenCV und zeigt sie in derselben Qt-Oberflaeche an. Die
+        Uebertragungsstrecke bleibt unberuehrt, die Kartierung konnte trotzdem entstehen.
+      </p>
+      <div class="ladder">
+        <div class="rung now">
+          <div class="lbl">Stufe 1</div>
+          <div class="txt"><b>video_sandbox</b> &mdash; Videodatei, kein GStreamer. Aktueller Arbeitsstand.</div>
+        </div>
+        <div class="rung">
+          <div class="lbl">Stufe 2</div>
+          <div class="txt"><b>sandbox/dummy_webrtc</b> &mdash; WebRTC lokal, sobald <code>gi</code> laeuft.</div>
+        </div>
+        <div class="rung">
+          <div class="lbl">Stufe 3</div>
+          <div class="txt"><b>Jetson-Sender</b> &mdash; echte Kamera ueber LTE oder Tailscale.</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="num">02</div>
+      <h2>Testmaterial und Bezugsflaeche</h2>
+      <p>
+        Verwendet wird ein fertiges Drohnenvideo, in dem ein Boot einen Kanal entlangfaehrt. Das Boot ist
+        bewusst nur ein <strong>Stellvertreter</strong> fuer das spaetere Zielobjekt. Fachlich kommt es nicht
+        darauf an, dass es ein Boot ist &mdash; entscheidend ist die Kette: Objekt im Luftbild finden,
+        verfolgen, vermessen, in eine Kartenposition umrechnen.
+      </p>
+      <p>
+        Jedes Frame wird proportional in eine feste Anzeigeflaeche von <strong>640 &times; 360 Pixeln</strong>
+        eingepasst. Das Hochformat wird dabei nicht verzerrt, sondern bekommt schwarze Raender. Alle
+        Pixelangaben in diesem Dokument beziehen sich auf diese Flaeche.
+      </p>
+      <div class="tablewrap">
+        <table>
+          <tr><th>Eigenschaft</th><th>Wert</th></tr>
+          <tr><td>Datei</td><td class="n">prepared_174759-852025163.mp4</td></tr>
+          <tr><td>Aufloesung</td><td class="n">404 &times; 720 (Hochformat)</td></tr>
+          <tr><td>Bildrate</td><td class="n">29,97 fps</td></tr>
+          <tr><td>Laenge</td><td class="n">409 Frames &middot; 13,6 s</td></tr>
+          <tr><td>Anzeigeflaeche</td><td class="n">640 &times; 360</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <div class="num">03</div>
+      <h2>Warum die Erkennung ohne YOLO laeuft</h2>
+      <p>Der erste Versuch lief ueber das vorhandene neuronale Netz. Beide Wege scheiterten:</p>
+      <ul>
+        <li>
+          Das <strong>Modell des Vorgaengerprojekts</strong> (<code>best.pt</code>) kennt genau eine Klasse:
+          <code>Eimer</code>. In einem Landschaftsvideo gibt es dafuer keinen Treffer.
+        </li>
+        <li>
+          Das <strong>COCO-Standardmodell</strong> <code>yolov8n.pt</code> kennt zwar die Klasse
+          <code>boat</code>, erkennt dieses Boot aus der Draufsicht aber unzuverlaessig und liefert
+          Fehlklassen wie <code>clock</code> oder <code>parking meter</code>. Ursache ist die
+          Vogelperspektive: COCO ist ueberwiegend auf Bilder aus Augenhoehe trainiert.
+        </li>
+      </ul>
+      <div class="note">
+        <div class="h">Konsequenz</div>
+        <p>
+          YOLO bleibt im Code und laesst sich mit <code>DISABLE_YOLO=0</code> wieder einschalten, ist aber
+          standardmaessig aus. Die Kartierung laeuft ueber klassische Bildverarbeitung. Fuer dieses Projekt
+          ist das sogar guenstiger: kein Training, keine GPU, keine Trainingsdaten &mdash; alles Dinge, die
+          noch fehlen.
+        </p>
+      </div>
+    </section>
+
+    <section>
+      <div class="num">04</div>
+      <h2>Die Verarbeitungskette</h2>
+      <p>
+        Acht Schritte fuehren vom Rohframe zu einer einzigen Koordinate. Implementiert in der Klasse
+        <code>ClassicBoatProcessor</code>.
+      </p>
+      <div class="chain bleed">
+        <div class="step"><div class="i">01</div><div class="t">ROI</div><div class="s">47&ndash;72&nbsp;% der Breite</div></div>
+        <div class="step"><div class="i">02</div><div class="t">Grau</div><div class="s">BGR2GRAY</div></div>
+        <div class="step"><div class="i">03</div><div class="t">Gauss</div><div class="s">Kern 5&times;5</div></div>
+        <div class="step"><div class="i">04</div><div class="t">Maske</div><div class="s">V&nbsp;&ge;&nbsp;145<br>S&nbsp;&le;&nbsp;95</div></div>
+        <div class="step"><div class="i">05</div><div class="t">Morphologie</div><div class="s">open 3&times;3<br>close 5&times;5</div></div>
+        <div class="step"><div class="i">06</div><div class="t">Konturen</div><div class="s">RETR_EXTERNAL</div></div>
+        <div class="step"><div class="i">07</div><div class="t">Filter</div><div class="s">Flaeche, Seiten&shy;verhaeltnis</div></div>
+        <div class="step out"><div class="i">08</div><div class="t">Messpunkt</div><div class="s">untere Mitte</div></div>
+      </div>
+
+      <figure class="bleed">
+        <img src="__IMG_ROI__" alt="Der ROI-Ausschnitt in fuenf Verarbeitungsstufen nebeneinander: Graubild, Gauss, Binaermaske, Morphologie und die gefundenen Konturen im Originalbild.">
+        <figcaption>
+          <b>Abb. 1</b> Derselbe ROI-Ausschnitt durch alle Stufen. Ab der Maske ist ausser dem Boot nichts
+          mehr uebrig &mdash; genau das macht die anschliessende Auswahl trivial.
+        </figcaption>
+      </figure>
+
+      <h3>ROI &mdash; der wichtigste Schritt</h3>
+      <p>
+        Statt das ganze Bild zu durchsuchen, wird nur ein senkrechter Streifen ausgewertet:
+        47&nbsp;% bis 72&nbsp;% der Bildbreite, in Pixeln <code>x = 300 &hellip; 460</code>, also ein Fenster
+        von <strong>160 &times; 360 Pixeln</strong>. Ohne ROI konkurrieren die hellen Fahrbahnmarkierungen
+        der Strasse links, Bruecken und die schwarzen Letterbox-Raender mit dem Boot. Mit ROI liegt nur
+        noch der Kanal im Suchbereich.
+      </p>
+
+      <h3>Maske &mdash; hell <em>und</em> farbarm</h3>
+      <p>
+        Das Boot ist weiss, das Wasser dunkel. Genutzt werden zwei Bedingungen gleichzeitig, verknuepft
+        mit <code>bitwise_and</code>:
+      </p>
+      <div class="tablewrap">
+        <table>
+          <tr><th>Bedingung</th><th>Schwelle</th><th>Wirkung</th></tr>
+          <tr><td>Helligkeit</td><td class="n">V &ge; 145</td><td>nur helle Pixel</td></tr>
+          <tr><td>Saettigung</td><td class="n">S &le; 95</td><td>nur farbarme, also weissliche Pixel</td></tr>
+        </table>
+      </div>
+      <p>
+        Die zweite Bedingung ist die entscheidende. Sonnenbeschienenes Laub am Ufer ist ebenfalls hell,
+        aber deutlich <strong>gruen</strong>, also stark gesaettigt. Es faellt damit heraus, das weisse Boot
+        bleibt uebrig.
+      </p>
+
+      <h3>Konturen und Filter</h3>
+      <p>
+        <code>cv2.findContours</code> mit <code>RETR_EXTERNAL</code> liefert die Aussenkonturen.
+        Drei Filter trennen das Ziel von Resten, danach gewinnt die groesste verbleibende Flaeche.
+      </p>
+      <div class="tablewrap">
+        <table>
+          <tr><th>Filter</th><th>Bereich</th><th>Zweck</th></tr>
+          <tr><td>Flaeche</td><td class="n">40 &hellip; 3000 px&sup2;</td><td>kleine Reflexe und grosse Flaechen raus</td></tr>
+          <tr><td>Kantenlaenge</td><td class="n">&gt; 4 px</td><td>Einzelpixel raus</td></tr>
+          <tr><td>Seitenverhaeltnis</td><td class="n">0,18 &hellip; 3,2</td><td>lange duenne Streifen raus</td></tr>
+        </table>
+      </div>
+
+      <h3>Der Messpunkt sitzt unten, nicht in der Mitte</h3>
+      <figure class="bleed">
+        <img src="__IMG_ZOOM__" alt="Vierfache Vergroesserung des Boots. Links das Originalbild, rechts dieselbe Stelle in der Morphologie-Maske. In beiden die gelbe Bounding-Box und der tuerkise Messpunkt an der Unterkante.">
+        <figcaption>
+          <b>Abb. 2</b> Vierfache Vergroesserung, links Original, rechts Morphologie-Maske. Der weisse
+          Aufbau des Boots wird zur Kontur; der Messpunkt (tuerkis) liegt an der Unterkante der Box.
+        </figcaption>
+      </figure>
+      <pre><code>measurement_point = (x + width // 2, y + height)</code></pre>
+      <p>
+        Das ist bewusst so gewaehlt. Bei einer Schraegsicht der Kamera ist die Unterkante der Punkt, der
+        die Bodenebene beruehrt. Nur dieser Punkt laesst sich spaeter ueber eine Homographie korrekt auf
+        die Karte projizieren. Der Boxmittelpunkt liegt ueber dem Boden und wuerde einen
+        hoehenabhaengigen Versatz erzeugen.
+      </p>
+    </section>
+
+    <section>
+      <div class="num">05</div>
+      <h2>Koordinatensystem der Kartierung</h2>
+      <p>
+        Der Ursprung <code>(0,0)</code> liegt fest <strong>unten rechts in der ROI</strong>, bei Pixel
+        <code>(460, 360)</code>. Er ist an das Bild gebunden, nicht an das Objekt. Gemessen wird von diesem
+        festen Bezugspunkt aus zum Ziel &mdash; genau die Struktur, die auch die spaetere Umrechnung auf
+        reale Bodenkoordinaten braucht.
+      </p>
+      <div class="diagram bleed" role="img" aria-label="Schema: In der 640 mal 360 Pixel grossen Anzeigeflaeche liegt die ROI von x gleich 300 bis 460. Der Ursprung liegt unten rechts in der ROI bei Pixel 460, 360. Die x-Achse zeigt nach links, die y-Achse nach oben. Der Messpunkt des Boots liegt 94 Pixel links und 278 Pixel oberhalb des Ursprungs.">
+        <svg viewBox="0 0 480 320" xmlns="http://www.w3.org/2000/svg">
+          <rect x="20" y="30" width="427" height="240" fill="none" class="dg-line" stroke-width="1"/>
+          <rect x="220" y="30" width="107" height="240" class="dg-water" stroke="none"/>
+          <rect x="220" y="30" width="107" height="240" fill="none" class="dg-roi" stroke-width="1.2"/>
+
+          <line x1="264" y1="85" x2="327" y2="85" class="dg-guide" stroke-width="1" stroke-dasharray="3 3"/>
+          <line x1="264" y1="85" x2="264" y2="270" class="dg-guide" stroke-width="1" stroke-dasharray="3 3"/>
+
+          <line x1="327" y1="270" x2="264" y2="85" class="dg-meas" stroke-width="2.2" stroke-linecap="round"/>
+
+          <line x1="327" y1="270" x2="272" y2="270" class="dg-axis" stroke-width="1.4"/>
+          <path d="M 272 270 l 7 -3.4 v 6.8 z" fill="currentColor" class="dg-axis" stroke="none" style="fill: var(--muted);"/>
+          <line x1="327" y1="270" x2="327" y2="215" class="dg-axis" stroke-width="1.4"/>
+          <path d="M 327 215 l -3.4 7 h 6.8 z" stroke="none" style="fill: var(--muted);"/>
+
+          <rect x="260" y="68" width="9" height="17" fill="none" class="dg-box" stroke-width="1.5"/>
+          <circle cx="264" cy="85" r="4.5" class="dg-dot" stroke="none"/>
+          <circle cx="327" cy="270" r="4" style="fill: var(--ink);" stroke="none"/>
+
+          <text x="336" y="273" class="dg-key">(0,0)</text>
+          <text x="276" y="262" class="dg-label">x</text>
+          <text x="333" y="222" class="dg-label">y</text>
+
+          <text x="286" y="80" class="dg-label" text-anchor="middle">94 px</text>
+          <text x="256" y="180" class="dg-label" text-anchor="end">278 px</text>
+
+          <text x="273" y="58" class="dg-key">Messpunkt</text>
+          <text x="222" y="288" class="dg-label">ROI 160 &#215; 360</text>
+          <text x="20" y="288" class="dg-label">Anzeigeflaeche 640 &#215; 360</text>
+          <text x="20" y="22" class="dg-label">Ursprung ist bildfest, nicht objektfest</text>
+        </svg>
+      </div>
+      <pre><code>x-Achse: nach links, positiv
+y-Achse: nach oben, positiv
+
+roi_measurement_x = roi_x2 - measurement_x
+roi_measurement_y = roi_y2 - measurement_y</code></pre>
+
+      <figure class="bleed">
+        <img src="__IMG_OVERLAY__" alt="Overlay-Ansicht der Anwendung: Luftbild mit Strasse links und Kanal rechts, ROI-Rahmen, Achsenkreuz am Ursprung unten rechts, gelbe Bounding-Box um das Boot mit der Beschriftung boat 256 und eine Messlinie vom Ursprung zum Boot.">
+        <figcaption>
+          <b>Abb. 3</b> Overlay in der Anwendung: ROI-Rahmen, Achsenkreuz am Ursprung unten rechts,
+          Bounding-Box mit Flaechenangabe und die Messlinie zum Boot.
+        </figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <div class="num">06</div>
+      <h2>Kartenansicht</h2>
+      <p>
+        Unter dem Videobild liegt eine getrennte Kartenansicht. Sie zeigt kein Videobild, sondern nur den
+        Verlauf der Messpunkte im ROI-Koordinatenbereich.
+      </p>
+      <figure class="plain bleed">
+        <img src="__IMG_MAP__" alt="Kartenansicht nach einem kompletten Videodurchlauf: eine nahezu senkrechte orange Linie von einem gruenen Startpunkt oben zu einem roten Endpunkt unten, dazu die Verbindung zum Ursprung unten rechts.">
+        <figcaption>
+          <b>Abb. 4</b> Der gesamte Bootspfad ueber alle 409 Frames. Gruen der erste Messpunkt, rot der
+          letzte, orange die Verbindung zum Ursprung.
+        </figcaption>
+      </figure>
+      <h3>Gleicher Massstab fuer x und y</h3>
+      <p>
+        Die ROI ist mit 160 &times; 360 Pixeln sehr schmal. Wuerde man sie auf die volle Kartenbreite
+        strecken, wuerden wenige Pixel Detektionsrauschen in x wie eine stark schwankende Fahrspur
+        aussehen. Der einheitliche Massstab zeigt stattdessen, was tatsaechlich passiert: das Boot faehrt
+        nahezu gerade.
+      </p>
+      <h3>Glaettung nur in der Anzeige</h3>
+      <p>
+        Die Linie wird ueber ein gleitendes Mittel mit Fensterbreite 9 geglaettet, die CSV bleibt roh. Die
+        Auswertung arbeitet damit auf echten Messwerten, waehrend die Anzeige ruhig bleibt. Bei einem
+        Neustart des Videos wird nur die sichtbare Linie zurueckgesetzt und die <code>loop</code>-Nummer
+        erhoeht &mdash; sonst entstuende eine falsche Linie vom Videoende zurueck zum Videoanfang.
+      </p>
+    </section>
+
+    <section>
+      <div class="num">07</div>
+      <h2>Ergebnis</h2>
+      <p>Ein vollstaendiger Durchlauf ueber alle 409 Frames:</p>
+      <div class="tablewrap bleed">
+        <table>
+          <tr><th>Kennzahl</th><th>Wert</th><th>Bedeutung</th></tr>
+          <tr><td>Ausgewertete Frames</td><td class="n">409</td><td>gesamtes Video</td></tr>
+          <tr><td>Frames mit Detektion</td><td class="n">409</td><td>kein Aussetzer</td></tr>
+          <tr><td>Kandidaten je Frame</td><td class="n">1 / 1</td><td>Median / Maximum</td></tr>
+          <tr><td>Objektflaeche</td><td class="n">213 / 235,5 / 256,5 px&sup2;</td><td>min / median / max</td></tr>
+          <tr><td>Weg in y</td><td class="n">278 &rarr; 30 px</td><td>248 px Fahrtstrecke</td></tr>
+          <tr class="total"><td>Querstreuung in x</td><td class="n">89 &hellip; 94 px</td><td>5 px, rund 2 % der Strecke</td></tr>
+        </table>
+      </div>
+      <p>Drei Werte tragen die Aussage:</p>
+      <ul>
+        <li><strong>Kein Frame ohne Treffer.</strong> Die Kette laeuft ueber das komplette Video durch.</li>
+        <li>
+          <strong>Nie mehr als ein Kandidat.</strong> ROI, Saettigungs- und Flaechenfilter arbeiten so
+          trennscharf, dass gar kein Konkurrenzobjekt entsteht. Die Auswahl &bdquo;groesste Flaeche&ldquo;
+          musste nie eine echte Entscheidung treffen.
+        </li>
+        <li>
+          <strong>5 Pixel Querstreuung auf 248 Pixel Fahrtstrecke.</strong> Die Messung ist nicht nur
+          vorhanden, sondern auch stabil.
+        </li>
+      </ul>
+      <p>
+        Die schwankende Flaeche von 213 bis 256&nbsp;px&sup2; zeigt zugleich die Grenze: Faehrt das Boot
+        durch Schatten, faellt ein Teil des Rumpfes unter die Helligkeitsschwelle, die Kontur wird kleiner
+        und der Messpunkt an der Unterkante wandert leicht.
+      </p>
+
+      <h3>Was in der CSV steht</h3>
+      <pre><code>index, timestamp, loop, label,
+origin, roi_axis_x, roi_axis_y, roi_origin_x, roi_origin_y, roi_w, roi_h,
+bbox_x, bbox_y, bbox_w, bbox_h,
+center_x, center_y,
+measurement_x, measurement_y,
+roi_measurement_x, roi_measurement_y,
+area, view</code></pre>
+      <p>
+        Beispiel: <code>roi_measurement_x=89</code>, <code>roi_measurement_y=36</code>,
+        <code>area=249.0</code> &mdash; der Messpunkt liegt 89 Pixel links und 36 Pixel oberhalb des
+        Ursprungs, die erkannte Flaeche betraegt 249&nbsp;px&sup2;. Fuer die Auswertung sind die
+        ROI-Werte die richtige Grundlage, weil sie unabhaengig von der Fenstergroesse sind.
+      </p>
+    </section>
+
+    <section>
+      <div class="num">08</div>
+      <h2>Manuelles Tracking als Rueckfallebene</h2>
+      <p>
+        Greift die automatische Erkennung nicht, gibt es den Knopf <em>Boot markieren</em>. Das Video
+        pausiert, das Ziel wird mit der Maus umrahmt, danach folgt ein <code>TemplateTracker</code>
+        (<code>cv2.matchTemplate</code>) dem Objekt.
+      </p>
+      <p>
+        Der Tracker sucht nicht im ganzen Bild, sondern in einem Fenster um die letzte bekannte Position.
+        Faellt der Aehnlichkeitswert unter 0,12, meldet er den Verlust, statt still auf ein falsches Objekt
+        zu springen. Beim Videoende wird das Tracking automatisch geloescht, damit in der naechsten Runde
+        nicht Ufer oder Bruecke weiterverfolgt werden.
+      </p>
+    </section>
+
+    <section>
+      <div class="num">09</div>
+      <h2>Grenzen des aktuellen Stands</h2>
+      <div class="limits bleed">
+        <div class="limit">
+          <div>
+            <div class="t">Alle Werte sind Pixel, keine Meter.</div>
+            <div class="b">Es gibt bisher keine Kalibrierung. Die Karte ist eine massstabslose Skizze der Bewegung.</div>
+          </div>
+        </div>
+        <div class="limit">
+          <div>
+            <div class="t">Die ROI ist von Hand auf dieses Video eingestellt.</div>
+            <div class="b">Bei bewegter Kamera oder anderem Kanalverlauf muesste sie mitgefuehrt werden.</div>
+          </div>
+        </div>
+        <div class="limit">
+          <div>
+            <div class="t">Die Schwellwerte haengen am Licht.</div>
+            <div class="b">V &ge; 145 und S &le; 95 passen zu diesem sonnigen Video. Bei Bewoelkung oder Daemmerung neu zu bestimmen.</div>
+          </div>
+        </div>
+        <div class="limit">
+          <div>
+            <div class="t">Das Verfahren setzt hell auf dunkel voraus.</div>
+            <div class="b">Es ist auf diesen Kontrast zugeschnitten und nicht allgemein gueltig.</div>
+          </div>
+        </div>
+        <div class="limit">
+          <div>
+            <div class="t">Die Kamera steht praktisch still.</div>
+            <div class="b">Eigenbewegung der Drohne ist noch nicht herausgerechnet.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="num">10</div>
+      <h2>Naechster Schritt: von Pixeln zu Metern</h2>
+      <pre><code>Bildpunkt  ->  Bodenpunkt relativ zur Drohne  ->  GPS-Koordinate</code></pre>
+      <p>Aus dem Videobild allein ist das nicht loesbar. Benoetigt werden zusaetzlich:</p>
+      <div class="tablewrap">
+        <table>
+          <tr><th>Groesse</th><th>Zweck</th></tr>
+          <tr><td>Flughoehe ueber Grund</td><td>Massstab, also Meter pro Pixel</td></tr>
+          <tr><td>Kamerawinkel und Ausrichtung</td><td>Entzerrung der Schraegsicht</td></tr>
+          <tr><td>Drohnen-GPS und Kurs</td><td>Bezugspunkt und Nordrichtung</td></tr>
+          <tr><td>Kamerakalibrierung</td><td>Objektivverzeichnung herausrechnen</td></tr>
+        </table>
+      </div>
+      <p>Bei senkrechter Kamera genuegt zunaechst ein einfacher Massstab:</p>
+      <pre><code>Meter pro Pixel = (Flughoehe * Sensorbreite) / (Brennweite * Bildbreite in Pixeln)</code></pre>
+      <p>
+        Bei Schraegsicht ist eine Homographie noetig, die ueber vier bekannte Bodenpunkte bestimmt wird.
+      </p>
+      <div class="note">
+        <div class="h">Anschlussfaehig</div>
+        <p>
+          Die Software ist auf diesen Schritt vorbereitet: Der Messpunkt liegt bereits an der Unterkante
+          des Objekts, das Koordinatensystem hat einen festen Ursprung, und die CSV enthaelt je Frame den
+          vollstaendigen Zustand. Es fehlt im Kern eine Transformationsfunktion vor dem Schreiben der CSV
+          &mdash; und die Telemetrie vom Jetson, fuer die unter <code>jetson/telemetry_bridge</code>
+          bereits ein Ansatz existiert.
+        </p>
+      </div>
+    </section>
+
+    <section>
+      <div class="num">11</div>
+      <h2>Reproduzieren</h2>
+      <p>Anwendung starten, danach in der Oberflaeche <em>Verbinden</em> druecken:</p>
+      <pre><code>cd bodenstation\video_sandbox
+.\start_video_sandbox.ps1</code></pre>
+      <p>
+        Unter <em>Bildverarbeitung</em> laesst sich zwischen den sieben Ansichten umschalten, mit
+        <em>CSV speichern</em> werden die Messpunkte exportiert.
+      </p>
+      <p>Alle Bilder und Kennzahlen dieses Dokuments neu erzeugen &mdash; ohne sichtbares Fenster:</p>
+      <pre><code>cd bodenstation\doku
+..\empfaenger\.venv\Scripts\python.exe make_doku_bilder.py</code></pre>
+      <p>Parameter fuer eigene Versuche:</p>
+      <pre><code>$env:CLASSIC_ROI_LEFT="47"
+$env:CLASSIC_ROI_RIGHT="72"
+$env:CLASSIC_BRIGHT_MIN="145"
+$env:CLASSIC_SATURATION_MAX="95"
+$env:CLASSIC_MIN_AREA="40"
+$env:CLASSIC_MAX_AREA="3000"
+$env:MAP_SMOOTHING_WINDOW="9"
+.\start_video_sandbox.ps1</code></pre>
+    </section>
+
+  </main>
+
+  <footer>
+    <div>Bodenstation &middot; video_sandbox &middot; Teilthema Kartierung</div>
+    <div>Bilder und Zahlen erzeugt mit make_doku_bilder.py</div>
+  </footer>
+
+</div>

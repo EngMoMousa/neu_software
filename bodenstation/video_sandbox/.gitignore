@@ -1,0 +1,8 @@
+__pycache__/
+.venv/
+Output.avi
+prepared_*.mp4
+logs_*.txt
+gui_check.png
+classic_overlay_check.png
+map_check.png

@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node
+node_modules/
+
+# Modellgewichte - separat laden, siehe UEBERGABE.md
+*.pt
+*.onnx
+*.engine
+
+# Videos und Aufnahmen
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+# Entwicklungsreste der Video-Sandbox
+logs_*.txt
+bodenstation/video_sandbox/gui_check.png
+bodenstation/video_sandbox/classic_overlay_check.png
+bodenstation/video_sandbox/map_check.png
+
+# Werkzeuge
+.claude/
+.agents/
+Thumbs.db
+.DS_Store

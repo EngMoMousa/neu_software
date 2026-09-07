@@ -1,0 +1,206 @@
+# Anleitung: Jetson und Bodenstation ueber Tailscale verbinden
+
+Diese Anleitung ist der praktische Ablauf fuer spaetere Tests, wenn:
+
+- die Bodenstation auf dem Laptop laeuft,
+- der Laptop Internet ueber Handy-Hotspot hat,
+- der Jetson an der Drohne ueber ein eigenes LTE-Modem online ist,
+- kein VPS verwendet werden soll.
+
+Der alte Signaling-Server `46.225.21.2:8080` war am 10.08.2026 nicht erreichbar. Deshalb wird der Signaling-Server lokal auf der Bodenstation gestartet und der Jetson verbindet sich ueber die Tailscale-IP des Laptops.
+
+## 1. Tailscale auf dem Laptop installieren
+
+Windows:
+
+```powershell
+winget install Tailscale.Tailscale
+```
+
+Danach Tailscale starten und einloggen. Falls der Befehl `winget` nicht funktioniert, Tailscale manuell herunterladen:
+
+```text
+https://tailscale.com/download/windows
+```
+
+Tailscale-IP des Laptops anzeigen:
+
+```powershell
+& "$env:ProgramFiles\Tailscale\tailscale.exe" ip -4
+```
+
+Beispiel:
+
+```text
+100.80.12.34
+```
+
+Diese IP spaeter auf dem Jetson fuer `SIGNALING_URL` verwenden.
+
+## 2. Windows-Firewall fuer Port 8080 freigeben
+
+PowerShell als Administrator:
+
+```powershell
+New-NetFirewallRule -DisplayName "Bodenstation Signaling 8080" -Direction Inbound -Action Allow -Protocol TCP -LocalPort 8080
+```
+
+## 3. Tailscale auf dem Jetson installieren
+
+Auf dem Jetson:
+
+```bash
+curl -fsSL https://tailscale.com/install.sh | sh
+sudo tailscale up
+tailscale status
+tailscale ip -4
+```
+
+Beim ersten Start zeigt `sudo tailscale up` einen Login-Link. Diesen im Browser oeffnen und mit demselben Tailscale-Konto anmelden.
+
+## 4. Verbindung Laptop <-> Jetson testen
+
+Auf dem Jetson:
+
+```bash
+ping 100.80.12.34
+```
+
+`100.80.12.34` durch die Tailscale-IP des Laptops ersetzen.
+
+## 5. Bodenstation starten
+
+Terminal 1 auf dem Laptop:
+
+```powershell
+cd C:\Users\mohmo\Documents\FH\projektarbeit\neu_software\bodenstation\signaling_server
+.\start_server.ps1
+```
+
+Erwartete Ausgabe:
+
+```text
+Signaling server started: ws://0.0.0.0:8080
+```
+
+Terminal 2 auf dem Laptop:
+
+```powershell
+cd C:\Users\mohmo\Documents\FH\projektarbeit\neu_software\bodenstation\empfaenger
+$env:SIGNALING_URL="ws://127.0.0.1:8080"
+.\start_empfaenger.ps1
+```
+
+Danach in der GUI auf `Verbinden` klicken.
+
+## 6. Port 8080 vom Jetson testen
+
+Waehrend der Signaling-Server auf dem Laptop laeuft, auf dem Jetson:
+
+```bash
+nc -vz 100.80.12.34 8080
+```
+
+Falls `nc` fehlt:
+
+```bash
+sudo apt update
+sudo apt install -y netcat-openbsd
+```
+
+Erwartung:
+
+```text
+succeeded
+```
+
+Wenn der Test fehlschlaegt, sind Tailscale, Firewall oder die Laptop-IP noch nicht korrekt.
+
+## 7. Jetson-Sender starten
+
+Auf dem Jetson:
+
+```bash
+cd ~/neu_software/jetson/sender
+export SIGNALING_URL=ws://100.80.12.34:8080
+./start_sender.sh
+```
+
+`100.80.12.34` durch die Tailscale-IP des Laptops ersetzen.
+
+## 8. Startreihenfolge
+
+Die Reihenfolge ist wichtig:
+
+1. Tailscale auf beiden Geraeten online.
+2. Signaling-Server auf der Bodenstation starten.
+3. Empfaenger-GUI starten und `Verbinden` klicken.
+4. Jetson-Sender starten.
+
+Wenn der Jetson-Sender vor dem Empfaenger gestartet wurde, den Jetson-Sender stoppen und neu starten.
+
+## 9. Kamera-/Encoder-Fallbacks auf dem Jetson
+
+Falls die Kamera nicht `/dev/video0` ist:
+
+```bash
+export SIGNALING_URL=ws://100.80.12.34:8080
+export CAMERA_DEVICE=/dev/video2
+./start_sender.sh
+```
+
+Falls der NVIDIA-Hardwareencoder nicht funktioniert:
+
+```bash
+export SIGNALING_URL=ws://100.80.12.34:8080
+export VIDEO_ENCODER=x264enc
+./start_sender.sh
+```
+
+Falls die USB-Kamera kein MJPEG liefert:
+
+```bash
+export SIGNALING_URL=ws://100.80.12.34:8080
+export VIDEO_SOURCE=usb-raw
+./start_sender.sh
+```
+
+## 10. Fehlersuche
+
+Auf dem Laptop pruefen, ob der Server auf Port `8080` laeuft:
+
+```powershell
+netstat -ano | findstr :8080
+```
+
+Auf dem Jetson pruefen:
+
+```bash
+tailscale status
+ping 100.80.12.34
+nc -vz 100.80.12.34 8080
+```
+
+Kamera und GStreamer pruefen:
+
+```bash
+v4l2-ctl --list-devices
+gst-inspect-1.0 webrtcbin
+gst-inspect-1.0 nvv4l2h264enc
+gst-inspect-1.0 nvvidconv
+gst-inspect-1.0 x264enc
+```
+
+Typische Fehler:
+
+- `SIGNALING_URL=ws://127.0.0.1:8080` auf dem Jetson ist falsch. Das zeigt auf den Jetson selbst.
+- Eine `192.168.x.y`-IP funktioniert nur, wenn Jetson und Laptop im selben lokalen Netz sind.
+- Windows-Firewall blockiert Port `8080`.
+- Empfaenger war noch nicht verbunden, als der Sender gestartet wurde.
+- Tailscale ist auf einem der beiden Geraete nicht eingeloggt oder nicht online.
+
+## Quellen
+
+- Windows-Installation: https://tailscale.com/docs/install/windows
+- Linux-Installation: https://tailscale.com/docs/install/linux
+- Tailscale Personal Plan: https://tailscale.com/pricing

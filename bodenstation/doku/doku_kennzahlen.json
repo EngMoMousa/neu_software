@@ -1,0 +1,59 @@
+{
+  "quelle": {
+    "datei": "prepared_174759-852025163.mp4",
+    "breite": 404,
+    "hoehe": 720,
+    "fps": 29.97,
+    "frames_laut_header": 409
+  },
+  "canvas": [
+    640,
+    360
+  ],
+  "roi_pixel": {
+    "x1": 300,
+    "y1": 0,
+    "x2": 460,
+    "y2": 360,
+    "breite": 160,
+    "hoehe": 360
+  },
+  "parameter": {
+    "roi_links_prozent": 47.0,
+    "roi_rechts_prozent": 72.0,
+    "helligkeit_min": 145,
+    "saettigung_max": 95,
+    "flaeche_min": 40,
+    "flaeche_max": 3000,
+    "glaettung_fenster": 9
+  },
+  "ergebnis": {
+    "frames_gesamt": 409,
+    "frames_mit_treffer": 409,
+    "trefferquote_prozent": 100.0,
+    "messpunkte": 409,
+    "flaeche_min": 213.0,
+    "flaeche_median": 235.5,
+    "flaeche_max": 256.5,
+    "kandidaten_median": 1,
+    "kandidaten_max": 1,
+    "roi_x_min": 89,
+    "roi_x_max": 94,
+    "roi_y_min": 30,
+    "roi_y_max": 278
+  },
+  "doku_frame_index": 392,
+  "dateien": [
+    "stufe_overlay.png",
+    "stufe_gray.png",
+    "stufe_blur.png",
+    "stufe_mask.png",
+    "stufe_morph.png",
+    "stufe_edges.png",
+    "stufe_contours.png",
+    "roi_vergleich.png",
+    "zoom_messpunkt.png",
+    "karte_gesamt.png",
+    "messpunkte_doku.csv"
+  ]
+}
