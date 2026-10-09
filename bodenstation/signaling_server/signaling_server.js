@@ -1,4 +1,4 @@
-﻿const WebSocket = require("ws");
+const WebSocket = require("ws");
 
 const port = Number(process.env.PORT || 8080);
 const host = process.env.HOST || "0.0.0.0";
@@ -6,7 +6,7 @@ const wss = new WebSocket.Server({ host, port });
 const peers = new Map();
 
 wss.on("listening", () => {
-  console.log("Signaling server started:", `ws://${host}:${port}`);
+  console.log("Signaling server started:", `ws://${host}:${wss.address().port}`);
 });
 
 wss.on("error", (error) => {
