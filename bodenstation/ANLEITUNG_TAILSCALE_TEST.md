@@ -9,6 +9,88 @@ Diese Anleitung ist der praktische Ablauf fuer spaetere Tests, wenn:
 
 Der alte Signaling-Server `46.225.21.2:8080` war am 10.08.2026 nicht erreichbar. Deshalb wird der Signaling-Server lokal auf der Bodenstation gestartet und der Jetson verbindet sich ueber die Tailscale-IP des Laptops.
 
+## Arbeitsstand am 15.10.2026: Mac eingerichtet, Jetson noch nicht verfuegbar
+
+- Tailscale ist auf dem Mac installiert und erfolgreich angemeldet.
+- Laut Screenshot ist `macbook-pro-von-mo` online, Tailscale-IP: `100.89.99.65`.
+- Der Mac ist im Tailnet des verwendeten GitHub-Kontos angemeldet.
+- Der Jetson ist aktuell nicht vor Ort/verfuegbar. Seine Einrichtung ist noch offen.
+- Noch nicht nachgewiesen: Verbindung Mac <-> Jetson, Porttest 8080 und Livevideo ueber Tailscale.
+- Auch der WebRTC-Empfaenger auf macOS ist noch nicht als lauffaehig bestaetigt;
+  Python, Qt, GStreamer/PyGObject und die benoetigten Plugins muessen geprueft werden.
+
+### Beim naechsten Oeffnen mit Codex
+
+An Codex schreiben:
+
+> Lies den Arbeitsstand in bodenstation/ANLEITUNG_TAILSCALE_TEST.md.
+> Tailscale ist auf meinem Mac eingerichtet (zuletzt 100.89.99.65).
+> Pruefe mit mir die Voraussetzungen auf dem Mac. Sobald der Jetson verfuegbar ist,
+> richten wir dort Tailscale ein und testen erst die Netzwerkverbindung, dann WebRTC.
+
+Solange der Jetson fehlt: Mac-Abhaengigkeiten und lokalen Signaling-Server pruefen.
+Ein erfolgreicher lokaler Test ersetzt noch keinen Jetson-/Mobilfunktest.
+
+### Sobald der Jetson verfuegbar ist
+
+1. Mac mit Internet verbinden und Tailscale einschalten. Die aktuelle Mac-IP
+   in der Tailscale-App bestaetigen; unten gegebenenfalls ersetzen.
+2. Auf dem Jetson (Linux mit Internet) installieren und anmelden:
+
+   ```bash
+   curl -fsSL https://tailscale.com/install.sh | sh
+   sudo tailscale up
+   ```
+
+   Den angezeigten Link auf dem Mac oeffnen und dasselbe Konto verwenden.
+3. Auf dem Jetson pruefen:
+
+   ```bash
+   tailscale status
+   tailscale ping 100.89.99.65
+   ```
+
+   Beide Geraete muessen im selben Tailnet sichtbar sein. Erst bei erfolgreichem
+   Verbindungstest fortfahren.
+4. Auf dem Mac aus dem Projektordner den Signaling-Server starten:
+
+   ```bash
+   cd bodenstation/signaling_server
+   bash start_server.sh
+   ```
+
+5. Auf dem Jetson den laufenden Server testen:
+
+   ```bash
+   nc -vz 100.89.99.65 8080
+   ```
+
+   Bei Fehlern Tailscale-Zugriffsregeln, Server und macOS-Firewall pruefen.
+6. In einem zweiten Mac-Terminal aus dem Projektordner den Empfaenger starten:
+
+   ```bash
+   cd bodenstation/empfaenger
+   export SIGNALING_URL=ws://127.0.0.1:8080
+   bash start_empfaenger.sh
+   ```
+
+   In der GUI `Verbinden` klicken. Bei fehlendem `gi`/GStreamer zuerst die
+   macOS-Abhaengigkeiten beheben.
+7. Auf dem Jetson im dortigen Projektordner starten:
+
+   ```bash
+   cd jetson/sender
+   export SIGNALING_URL=ws://100.89.99.65:8080
+   bash start_sender.sh
+   ```
+
+8. Ergebnis dokumentieren: Verbindungsweg (direkt/Relay), Livebild, Verzoegerung,
+   Aussetzer und Verhalten nach Verbindungsabbruch. Ein erreichbarer Signaling-Port
+   allein bestaetigt noch keine funktionierende WebRTC-Videoverbindung.
+
+Die folgenden Abschnitte enthalten die bisherige Anleitung fuer eine
+Windows-Bodenstation. Fuer den aktuellen Mac gelten die Schritte oben.
+
 ## 1. Tailscale auf dem Laptop installieren
 
 Windows:

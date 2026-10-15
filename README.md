@@ -11,6 +11,13 @@ neu_software/
     sender/
 ```
 
+## Aktueller Wiedereinstieg (15.10.2026)
+
+Tailscale ist auf dem Mac eingerichtet (zuletzt `100.89.99.65`). Der Jetson ist
+noch nicht verfuegbar; Netzwerk- und Livevideotest mit ihm stehen aus.
+Den dokumentierten Stand und die naechsten Mac-/Linux-Schritte zuerst in
+[bodenstation/ANLEITUNG_TAILSCALE_TEST.md](bodenstation/ANLEITUNG_TAILSCALE_TEST.md) lesen.
+
 ## Ablauf
 
 1. Auf der Bodenstation den Signaling-Server starten.

@@ -95,6 +95,15 @@ export SIGNALING_URL=ws://IP_DER_BODENSTATION:8080
 | Schritt-fuer-Schritt-Test mit Tailscale | [bodenstation/ANLEITUNG_TAILSCALE_TEST.md](bodenstation/ANLEITUNG_TAILSCALE_TEST.md) |
 | Bedienung der Video-Sandbox, alle Parameter | [bodenstation/VIDEO_SANDBOX.md](bodenstation/VIDEO_SANDBOX.md) |
 
+## Aktueller Kommunikationsstand (15.10.2026)
+
+Tailscale ist auf dem Mac installiert und laut Screenshot online
+(`macbook-pro-von-mo`, `100.89.99.65`). Der Jetson ist derzeit nicht verfuegbar
+und wurde noch nicht eingerichtet. Die Verbindung beider Geraete und das
+Livevideo sind noch nicht getestet. Beim Wiedereinstieg zuerst den neuen
+Arbeitsstand mit Mac-/Linux-Schritten in
+[bodenstation/ANLEITUNG_TAILSCALE_TEST.md](bodenstation/ANLEITUNG_TAILSCALE_TEST.md) lesen.
+
 ## Offene Punkte
 
 1. **Verbindung Jetson und Bodenstation.** Der Jetson haengt ueber LTE hinter
