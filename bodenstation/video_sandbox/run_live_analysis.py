@@ -36,20 +36,25 @@ def main():
     parser.add_argument("--port", type=int, default=8082)
     parser.add_argument("--profile", default=str(BASE / "profiles/live_white.json"))
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--benchmark", action="store_true", help="Paced synthetic 20-FPS HTTP/GUI test; no camera latency measurement")
     options = parser.parse_args()
-    if options.self_test:
+    if options.self_test or options.benchmark:
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     from PySide6.QtCore import QTimer
     from PySide6.QtWidgets import QApplication
     from live_analysis import LiveAnalysisWidget
     store = LatestFrames()
-    server = start_bridge(store, 0 if options.self_test else options.port)
+    server = start_bridge(store, 0 if options.self_test or options.benchmark else options.port)
     app = QApplication.instance() or QApplication([])
     widget = LiveAnalysisWidget(sandbox_args(Path(options.profile)), store)
     widget.show()
     print(f"Liveanalyse bereit: http://127.0.0.1:{server.server_port}/health", flush=True)
     print("Im Mac-Browser 'Analyse einschalten'; im Analysefenster Erkennung einstellen.", flush=True)
     try:
+        if options.benchmark:
+            from live_benchmark import run_benchmark
+            run_benchmark(app, widget, server)
+            return 0
         if options.self_test:
             self_test(app, widget, server)
             return 0
@@ -89,6 +94,8 @@ def self_test(app, widget, server):
     records = widget.classic_frame_records
     if len(records) != 30 or len(widget.classic_measurements) != 28:
         raise RuntimeError("Synthetische HTTP-Analyse hat unerwartete Frame-/Messpunktzahlen.")
+    widget.update_map_view(force=True)
+    widget.refresh_metrics(time.monotonic())
     widget.grab().save(str(output / "live_gui.png"))
     write_csv(output / "frames.csv", records)
     write_csv(output / "measurements.csv", widget.classic_measurements)

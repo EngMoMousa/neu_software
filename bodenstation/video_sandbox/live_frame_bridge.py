@@ -9,6 +9,7 @@ import math
 import re
 import threading
 import time
+from collections import deque
 
 import cv2
 import numpy as np
@@ -41,6 +42,7 @@ class LatestFrames:
         self.accepted = self.overwritten = self.expired = 0
         self.last_received = None
         self.last_gap = None
+        self.received_at = deque(maxlen=180)
 
     def accept(self, data):
         if not isinstance(data, dict):
@@ -95,6 +97,7 @@ class LatestFrames:
             if self.last_received is not None:
                 self.last_gap = packet.received_monotonic-self.last_received
             self.last_received = packet.received_monotonic
+            self.received_at.append(packet.received_monotonic)
         return packet
 
     def take(self, max_age=.8):
@@ -112,8 +115,13 @@ class LatestFrames:
 
     def status(self):
         with self.lock:
+            now = time.monotonic()
+            while self.received_at and now-self.received_at[0] > 2:
+                self.received_at.popleft()
+            rate = (len(self.received_at)-1)/(self.received_at[-1]-self.received_at[0]) if len(self.received_at) > 1 and now-self.received_at[-1] < .8 else 0.
             return dict(enabled=self.enabled, accepted=self.accepted, overwritten=self.overwritten,
                         expired=self.expired, pending=int(self.latest is not None),
+                        receive_fps=round(rate, 2),
                         last_frame_age_seconds=None if self.last_received is None else
                         round(time.monotonic()-self.last_received, 3),
                         last_frame_gap_seconds=None if self.last_gap is None else round(self.last_gap, 3))
@@ -145,6 +153,7 @@ def start_bridge(store, port=8082):
             self.send_header("Access-Control-Allow-Origin", self.headers["Origin"])
             self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")
             self.send_header("Access-Control-Allow-Headers", "Content-Type")
+            self.send_header("Access-Control-Max-Age", "600")
             self.send_header("Content-Length", "0")
             self.end_headers()
 

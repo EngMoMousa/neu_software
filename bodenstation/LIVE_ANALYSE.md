@@ -1,9 +1,10 @@
 # Klassische Liveanalyse und Pixelkarte
 
 Stand: 29.10.2026. Der Benutzer hat den Jetson-Kameraempfang auf dem Mac
-bestaetigt. Die zusaetzliche Analysebruecke ist implementiert und lokal mit
-synthetischen Bildern geprueft. Der erste gemeinsame Lauf mit der echten
-Kamera und angepasster Erkennung steht noch aus.
+bestaetigt und berichtet inzwischen auch Bilder im Analysefenster, dort
+allerdings mit stockender Wiedergabe. Die bisherige 5-Bilder/s-Grenze wurde
+durch eine einstellbare Zielrate ersetzt. Der reale Kameralauf der neuen
+20-Bilder/s-Version steht noch zur Bestaetigung aus.
 
 ## Start auf dem Mac
 
@@ -22,7 +23,9 @@ bash start_live_analysis.sh
    `bash start_browser_stream.sh` starten. Fuer diese Erweiterung aendert sich
    der Jetson-Code nicht.
 3. Sobald das Livebild erscheint, im Browser **Analyse einschalten** waehlen.
-4. Im separaten Mac-Analysefenster **Erkennung einstellen / Profile** oeffnen.
+   Die **Analyserate** steht standardmaessig auf **20 Bilder/s**. Wahlweise
+   10 oder 30 einstellen; die reale Rate haengt von Kamera, Browser und Mac ab.
+4. Im separaten Mac-Analysefenster **Erkennung einstellen** oeffnen.
    Als ersten kontrollierten Versuch eine kleine weisse Karte vor dunklem
    Hintergrund langsam bewegen. Der Startfilter `profiles/live_white.json`
    sucht helle, wenig gesaettigte Flaechen. ROI auf den Versuchsbereich
@@ -31,9 +34,8 @@ bash start_live_analysis.sh
 Erst ein bestaetigtes Ziel erzeugt Messpunkte. Bei konkurrierenden hellen
 Objekten kann der Filter das falsche Objekt erfassen. Der Startfilter ist
 kein allgemein gepruefter Kamera- oder Bootsdetektor.
-Nach Zielverlust **Ziel neu erfassen** verwenden. Bei 5 Stichproben/s kann
-schon eine laengere ausgelassene Stichprobe die konservative Trackinggrenze
-von 0,35 s ueberschreiten. Der Tracker springt dann nicht automatisch auf
+Nach Zielverlust **Ziel neu erfassen** verwenden. Eine Bildluecke ueber
+0,35 s ueberschreitet die konservative Trackinggrenze. Der Tracker springt dann nicht automatisch auf
 ein anderes Objekt. Erkennungsparameter und CSV-Daten lassen sich mit den
 vorhandenen Sandbox-Bedienelementen speichern/exportieren.
 
@@ -41,7 +43,10 @@ vorhandenen Sandbox-Bedienelementen speichern/exportieren.
 
 Jetson → WebRTC → Mac-Browser → lokale JPEG-Stichproben → OpenCV/Qt-Sandbox.
 Die Browseranzeige bleibt der volle empfangene Videostrom. Die Analyse erhaelt
-hoechstens 5 Stichproben/s, maximal 640 × 480, mit erhaltener Bildproportion.
+standardmaessig bis zu 20 Bilder/s (waehlbar: 10, 20 oder 30), maximal
+640 × 480, mit erhaltener Bildproportion. Die zeitliche Taktung verteilt die
+Stichproben auch bei einer 30-FPS-Quelle passend, statt starr jedes zweite
+Bild zu nehmen und dadurch auf 15 FPS zu fallen.
 Neben den Video-Darstellungsaufrufen prueft ein unabhaengiger Timer den
 Zaehler neu dekodierter Bilder. Eine bloss weiterlaufende Medienzeit reicht
 nicht fuer eine neue Stichprobe. Trotzdem kann der Browser bei minimiertem
@@ -76,12 +81,13 @@ Daten laesst sich keine durchgaengige Aufnahmelatenz bestimmen.
 cd bodenstation/video_sandbox
 .venv/bin/python -m unittest discover -p 'test_*.py'
 bash start_live_analysis.sh --self-test
+bash start_live_analysis.sh --benchmark
 ```
 
-81 Sandbox-Tests, 16 Node-Signaling-/Browser-Tests und 10 Sender-Tests sind
-bestanden. Die 16 Python-Tests der Liveanalyse pruefen unter anderem echte HTTP-Anfragen,
+84 Sandbox-Tests, 18 Node-Signaling-/Browser-Tests und 10 Sender-Tests sind
+bestanden. Die 19 Python-Tests der Liveanalyse pruefen unter anderem echte HTTP-Anfragen,
 Ursprungspruefung, Reihenfolge, begrenzte Bildwarteschlange, Exportmetadaten,
-Zielverlust und Streamwechsel. Acht JavaScript-Tests der Uebergabe pruefen die
+Zielverlust und Streamwechsel. Zehn JavaScript-Tests der Uebergabe pruefen die
 Stichprobenlogik mit Testobjekten.
 
 Der synthetische HTTP-/GUI-Durchlauf liefert 30 verarbeitete Bilder und
@@ -110,4 +116,35 @@ von Darstellungsaufrufen abhaengige Abtastung wurde um den Timer mit
 Dekodierzaehler ergaenzt. HTTP-Fehler zeigt der Browser nun mit dem konkreten
 Grund. `/health` nennt ausserdem Alter und letzten Abstand empfangener Bilder.
 Die Tests simulieren pausierende Darstellungsaufrufe, eingefrorene Frames,
-HTTP-Ablehnung und Wiederaufnahme. Reale Bestaetigung dieser Korrektur steht aus.
+HTTP-Ablehnung und Wiederaufnahme. Der Benutzer berichtet anschliessend ueber sichtbare, aber stockende Analysebilder.
+Die folgende Ausbaustufe erhoeht deshalb die Bildrate und macht sie messbar.
+
+## Fluessigere Analyse und neues Layout
+
+Das Livefenster zeigt jetzt das vollstaendige eingepasste Kamerabild links
+und eine vergroesserte Pixelkarte rechts. Die wichtigsten Aktionen bleiben
+oben erreichbar; Anzeigeoptionen und Protokoll haben eigene Register.
+Offline-Funktionen ohne Live-Unterstuetzung werden im Livefenster ausgeblendet.
+Die Darstellung wurde bei 1280 × 800 und 1024 × 700 geprueft.
+
+Vier Kennzahlen zeigen Empfangsrate, tatsaechlich verarbeitete Bilder/s,
+mittlere Verarbeitungszeit und Alter des letzten lokal empfangenen Bildes.
+Die Raten verwenden ein kurzes gleitendes Zeitfenster und fallen bei
+Bildausfall auf null. Bildalter und Verarbeitungszeit umfassen keine
+Aufnahme-/Mobilfunk-/WebRTC-Gesamtlatenz. Die Karte wird hoechstens zehnmal/s
+neu gezeichnet, das Video bei jedem verarbeiteten neuen Bild. Veraltete
+Zwischenbilder werden weiterhin uebersprungen; es gibt keine lange Warteschlange.
+
+Der getaktete synthetische HTTP-/Qt-Test hat 80 von 80 Bildern mit Zielrate
+20 Bilder/s verarbeitet, ohne ersetzte oder abgelaufene Bilder. Die lokale
+Verarbeitungszeit lag bei 95 Prozent unter 12 ms. Dieser Test verwendet das
+Qt-Offscreen-Backend und enthaelt weder Browserkodierung noch reale
+Bildschirmausgabe oder Jetson-Netzwerk. Er beweist keine reale Kamera-Bildrate.
+Details: [Messwerte](video_sandbox/test_results/live_analysis/performance.json),
+[Layout 1280](video_sandbox/test_results/live_analysis/layout_1280.png),
+[Layout 1024](video_sandbox/test_results/live_analysis/layout_1024.png).
+
+Nach einem Update das Analysefenster schliessen (Messpunkte bei Bedarf vorher
+exportieren), mit `bash start_live_analysis.sh` neu starten und die Browserseite
+neu laden. Danach Empfang verbinden, Jetson-Sender neu starten und Analyse
+einschalten. Am Jetson ist fuer diese Ausbaustufe kein Quellcode-Update noetig.

@@ -18,8 +18,10 @@ Mac und Jetson sind geprueft. Der Benutzer bestaetigt jetzt auch das echte
 Livebild der Jetson-USB-Kamera im [Mac-Browser](bodenstation/BROWSER_LIVE.md).
 Verzoegerung, Dauerstabilitaet und Wiederverbindung sind noch zu messen;
 die optionale [Liveanalyse mit Pixelkarte](bodenstation/LIVE_ANALYSE.md) verbindet
-jetzt Browserbilder mit der klassischen Sandbox. Die Bruecke ist synthetisch
-geprueft; ihr erster realer Kameralauf steht noch aus.
+jetzt Browserbilder mit der klassischen Sandbox. Nach der Rueckmeldung zu
+stockenden Analysebildern sind 20 Bilder/s als Zielrate und ein neues
+Live-Layout mit Ratenanzeige verfuegbar. Der lokale getaktete HTTP-/Qt-Test
+verarbeitet 80/80 synthetische Bilder; die neue reale Kamerarate ist noch zu pruefen.
 
 Neu ist ein erster Transfercheck mit einer zuvor unbenutzten dritten Aufnahme:
 Die vorhandenen Profile erreichen dort 11 von 12 Referenztreffern mit Tracking.
@@ -40,8 +42,8 @@ speicherbare Profile und Bodenkoordinaten im Export. Ein kompletter
 synthetischer Durchlauf mit bekanntem Massstab ist ausgefuehrt; fuer die
 Internetvideos bleiben die Werte ohne vermessene Referenzen in Pixeln.
 Bedienung und Nachweis: [Kalibrierung](bodenstation/video_sandbox/KALIBRIERUNG.md).
-Video-Sandbox: 81 automatische Tests. Zusaetzlich sind zehn Tests fuer
-Jetson-Pipeline und Sender-Callbacks sowie 16 Signaling-/Browser-Tests lokal bestanden.
+Video-Sandbox: 84 automatische Tests. Zusaetzlich sind zehn Tests fuer
+Jetson-Pipeline und Sender-Callbacks sowie 18 Signaling-/Browser-Tests lokal bestanden.
 
 Die Sandbox verfolgt Ziele inzwischen zeitlich, protokolliert Quellframe und
 Videozeit und unterbricht Kartenlinien bei Messausfaellen. Ein HSV-Farbfenster

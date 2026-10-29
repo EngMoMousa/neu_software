@@ -24,13 +24,30 @@ test('browser samples carry media clock and presentation metadata, downscaled wi
   publisher.enable(false);
 });
 test('five-FPS limit and unchanged browser media time suppress duplicate samples', async () => {
-  const { publisher, sent } = setup();
+  const { publisher, sent } = setup({ targetFps: 5 });
   await publisher.sample(0, { mediaTime: 0 });
   await publisher.sample(100, { mediaTime: .1 });
   await publisher.sample(210, { mediaTime: 0 });
   await publisher.sample(220, { mediaTime: .2 });
   assert.equal(sent.length, 2);
   assert.deepEqual(sent.map(row => row.frame_index), [0, 1]);
+  publisher.enable(false);
+});
+test('default 20-FPS cadence uses a 30-FPS source without falling back to 15 FPS', async () => {
+  const { publisher, sent } = setup();
+  for (let i = 0; i < 30; i++) await publisher.sample(i*1000/30, { mediaTime: i/30 });
+  assert.equal(sent.length, 20);
+  assert.ok(sent.length > 5);
+  publisher.enable(false);
+});
+test('rate changes apply without resetting the stream, and invalid rates are rejected', async () => {
+  const { publisher, sent } = setup();
+  await publisher.sample(0, { mediaTime: 0 });
+  publisher.setTargetFps(10);
+  for (let i = 1; i <= 10; i++) await publisher.sample(i*50, { mediaTime: i*.05 });
+  assert.equal(sent.length, 6);
+  assert.equal(new Set(sent.map(row => row.stream_id)).size, 1);
+  for (const rate of [0, 31, 10.5, NaN]) assert.throws(() => publisher.setTargetFps(rate));
   publisher.enable(false);
 });
 test('only one frame is encoded at a time and disabling analysis discards pending work', async () => {

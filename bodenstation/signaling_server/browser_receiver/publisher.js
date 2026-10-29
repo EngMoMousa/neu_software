@@ -7,11 +7,18 @@ class AnalysisPublisher {
       const reader = new FileReader(); reader.onerror = () => reject(new Error('Bild konnte nicht gelesen werden.'));
       reader.onload = () => resolve(reader.result.split(',')[1]); reader.readAsDataURL(blob);
     }, 'image/jpeg', .8)), now = () => performance.now(),
-    makeId = () => crypto.randomUUID(), onStatus = () => {},
+    makeId = () => crypto.randomUUID(), onStatus = () => {}, targetFps = 20,
     every = (callback, delay) => setInterval(callback, delay), clearEvery = clearInterval }) {
     Object.assign(this, { video, canvas, send, encode, now, makeId, onStatus, every, clearEvery });
     this.enabled = false; this.stream = null; this.generation = 0; this.inFlight = false;
     this.lastSample = -Infinity; this.lastMedia = -1; this.sequence = 0; this.request = null;
+    this.setTargetFps(targetFps);
+    this.lastReport = -Infinity;
+  }
+  setTargetFps(value) {
+    if (!Number.isInteger(value) || value < 1 || value > 30) throw new Error('Analyserate muss zwischen 1 und 30 Bilder/s liegen.');
+    this.targetFps = value;
+    this.nextSample = -Infinity;
   }
   setStream(stream) {
     this.cancel(); this.stream = stream;
@@ -36,11 +43,13 @@ class AnalysisPublisher {
   }
   begin() {
     this.streamId = this.makeId(); this.lastSample = -Infinity; this.lastMedia = -1; this.sequence = 0;
+    this.nextSample = -Infinity;
     this.lastDecoded = null;
     // Compositor callbacks can pause when another window covers the video.
     // Use a separate timer, but only send if the decoded-frame counter advances.
-    this.watchdog = this.every(() => this.sampleDecoded(), 250);
-    this.onStatus('Analyse bereit: bis zu 5 Browserbilder/s.'); this.schedule();
+    this.watchdog = this.every(() => this.sampleDecoded(), 20);
+    this.lastReport = -Infinity;
+    this.onStatus(`Analyse bereit: Ziel ${this.targetFps} Bilder/s.`); this.schedule();
   }
   decodedCount() {
     const quality = this.video.getVideoPlaybackQuality?.();
@@ -62,10 +71,12 @@ class AnalysisPublisher {
     this.request = this.video.requestVideoFrameCallback ? this.video.requestVideoFrameCallback(next) : requestAnimationFrame(next);
   }
   async sample(now, metadata, generation = this.generation) {
-    if (!this.enabled || !this.stream || this.inFlight || now-this.lastSample < 200 ||
+    if (!this.enabled || !this.stream || this.inFlight || now < this.nextSample ||
         this.video.readyState < 2 || !this.video.videoWidth || !this.video.videoHeight ||
         !Number.isFinite(metadata.mediaTime) || metadata.mediaTime <= this.lastMedia) return;
     this.inFlight = true; this.lastSample = now;
+    const interval = 1000/this.targetFps;
+    this.nextSample = !Number.isFinite(this.nextSample) || now-this.nextSample > interval ? now+interval : this.nextSample+interval;
     this.lastDecoded = this.decodedCount();
     const streamId = this.streamId, index = this.sequence++;
     const capturedAt = this.now();
@@ -88,10 +99,14 @@ class AnalysisPublisher {
         const detail = await response.json(); throw new Error(detail.error || 'Analyse nimmt keine Bilder an.');
       }
       this.lastMedia = metadata.mediaTime;
-      this.onStatus(`An Analyse übergeben: Bild ${index} · bis zu 5 Bilder/s`);
+      if (now-this.lastReport >= 500) {
+        this.onStatus(`An Analyse übergeben: Bild ${index} · Ziel ${this.targetFps} Bilder/s`);
+        this.lastReport = now;
+      }
     } catch (error) {
       if (generation === this.generation && this.enabled) {
         this.lastSample = now + 800;
+        this.nextSample = now + 1000;
         this.onStatus('Analyse: ' + (error.name === 'AbortError' ? 'Bildübergabe dauert zu lange.' : error.message));
       }
     } finally {

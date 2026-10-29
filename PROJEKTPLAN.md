@@ -9,10 +9,11 @@ Jetson ueber Tailscale und WebRTC mit einem zusaetzlichen Browser-Empfaenger
 auf dem Mac verbunden. Der Benutzer bestaetigt das Livebild nach Start des
 aktuellen Senderordners. Der grundlegende Uebertragungsweg ist damit vorgefuehrt;
 Verzoegerung, Dauerstabilitaet und Wiederverbindung sind noch nicht gemessen.
-Eine optionale [Analysebruecke](bodenstation/LIVE_ANALYSE.md) fuehrt bis zu fuenf
+Eine optionale [Analysebruecke](bodenstation/LIVE_ANALYSE.md) fuehrt standardmaessig bis zu 20
 Browserbilder/s durch die klassische Verarbeitung und zeigt eine Pixelkarte.
 Synthetischer HTTP-/GUI-Durchlauf und automatische Tests sind bestanden; der
-erste reale Kameralauf mit geeignetem Erkennungsprofil steht noch aus.
+Benutzer meldet stockende Analysebilder. Die neue 20-Bilder/s-Version und
+das verbesserte Layout sind lokal geprueft; die reale Rate ist noch zu messen.
 Bedienung und Nachweis: [Liveempfang](bodenstation/BROWSER_LIVE.md).
 
 ## Ziel und Nachweis

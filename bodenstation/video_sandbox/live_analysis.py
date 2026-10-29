@@ -1,10 +1,10 @@
 """Reuse sandbox processing on sampled browser frames, with explicit clock/source labels."""
 
 import time
+from collections import deque
 
-from PySide6.QtCore import QTimer
-from PySide6.QtGui import QImage, QPixmap
-from PySide6.QtWidgets import QLabel
+from PySide6.QtCore import QEvent, Qt, QTimer
+from PySide6.QtGui import QColor, QImage, QPainter, QPixmap
 
 from video_file_receiver import VideoSandboxWidget, STATUS
 
@@ -17,21 +17,30 @@ class LiveAnalysisWidget(VideoSandboxWidget):
         self.last_received = None
         self.stream_stale = False
         self.last_display_image = None
+        self.live_ready = False
+        self.process_times = deque(maxlen=120)
+        self.processed_at = deque(maxlen=120)
+        self.last_map_refresh = 0.
+        self.last_metrics_refresh = 0.
+        self.map_dirty = False
         super().__init__(args)
         self.setWindowTitle("Drohne · Liveanalyse und Pixelkarte")
-        for label in self.findChildren(QLabel):
-            if label.text() == "Video-Sandbox · klassische Bildverarbeitung":
-                label.setText("Liveanalyse · klassische Bildverarbeitung")
         for button in (self.video_file_button, self.pause_button, self.manual_track_button,
                        self.record_button, self.stop_record_button, self.calibration_button,
                        self.calibration_load_button, self.calibration_clear_button, self.reference_button):
             button.setEnabled(False)
         self.calibration_status_label.setText("Live-Pixelkarte: keine Bodenkoordinaten; Kameraeigenbewegung ist enthalten.")
-        self.map_title.setText("Livekarte · Bildkoordinaten (Pixel)")
+        from live_layout import build_live_layout
+        build_live_layout(self)
+        self.live_ready = True
+        self.live_tabs.currentChanged.connect(lambda *_: self.update_map_view(force=True))
+        self.live_splitter.splitterMoved.connect(lambda *_: self.fit_video())
         self.timer = QTimer(self)
+        self.timer.setTimerType(Qt.PreciseTimer)
         self.timer.timeout.connect(self.poll_frames)
-        self.timer.start(25)
+        self.timer.start(10)
         self.start_video()
+        QTimer.singleShot(0, self.fit_video)
 
     def start_video(self):
         self.store.enable(True)
@@ -43,7 +52,7 @@ class LiveAnalysisWidget(VideoSandboxWidget):
         self.connect_button.setText("Analyse stoppen")
         self.connect_button.setEnabled(True)
         self.pause_button.setEnabled(False)
-        self.add_log("Liveanalyse bereit. Im Browser 'Analyse einschalten' waehlen. Maximal 5 Stichproben/s.")
+        self.add_log("Liveanalyse bereit. Im Browser 'Analyse einschalten' waehlen. Zielrate dort einstellbar, Standard 20 Bilder/s.")
 
     def stop_video(self):
         self.store.enable(False)
@@ -59,8 +68,60 @@ class LiveAnalysisWidget(VideoSandboxWidget):
             self.consume(packet)
         elif self.last_received is not None and time.monotonic()-self.last_received > .8:
             self.mark_stream_stale()
+        now = time.monotonic()
+        if self.map_dirty and now-self.last_map_refresh >= .1:
+            self.update_map_view()
+        if now-self.last_metrics_refresh >= .25:
+            self.refresh_metrics(now)
+
+    def update_status(self, text):
+        super().update_status(text)
+        self.connect_button.setStyleSheet("background: #087e86; color: white; border: none; font-weight: 600;")
+
+    def update_map_view(self, force=False):
+        if not self.live_ready:
+            return super().update_map_view()
+        self.map_dirty = True
+        if not force and (time.monotonic()-self.last_map_refresh < .1 or self.live_tabs.currentIndex() != 0):
+            return
+        self.last_map_refresh = time.monotonic()
+        self.map_dirty = False
+        super().update_map_view()
+
+    def fit_video(self):
+        if self.live_ready:
+            self.video_view.fitInView(self.scene.sceneRect(), Qt.KeepAspectRatio)
+
+    def eventFilter(self, watched, event):
+        if self.live_ready and watched is self.video_view.viewport() and event.type() == QEvent.Resize:
+            QTimer.singleShot(0, self.fit_video)
+        return super().eventFilter(watched, event)
+
+    def refresh_metrics(self, now):
+        self.last_metrics_refresh = now
+        status = self.store.status()
+        self.rate_labels["input"].setText(f"{status['receive_fps']:.1f} Bilder/s")
+        while self.processed_at and now-self.processed_at[0] > 2:
+            self.processed_at.popleft()
+        rate = (len(self.processed_at)-1)/(self.processed_at[-1]-self.processed_at[0]) if len(self.processed_at) > 1 and not self.stream_stale else 0.
+        self.rate_labels["analysis"].setText(f"{rate:.1f} Bilder/s")
+        ms = sum(self.process_times)/len(self.process_times) if self.process_times else 0.
+        self.rate_labels["processing"].setText(f"{ms:.1f} ms")
+        age = now-self.last_received if self.last_received is not None else None
+        self.rate_labels["age"].setText("wartet" if age is None else f"{age:.1f} s alt" if age >= 1 else f"{age*1000:.0f} ms")
+        if self.last_received is not None and not self.stream_stale:
+            self.frame_notice.setText("Aktuelle Browserbilder · überholte Bilder werden übersprungen, ohne Rückstau.")
+        if not self.args.use_classic:
+            self.tracking_status_label.setText("Erkennung ausgeschaltet")
+            self.position_label.setText("Keine aktuelle Analyseposition")
+        elif self.classic_frame_records and not self.stream_stale:
+            row = self.classic_frame_records[-1]
+            states = {"searching": "Ziel suchen", "acquiring": "Ziel bestätigen", "tracking": "Ziel wird verfolgt", "lost": "Ziel verloren · neu erfassen"}
+            self.tracking_status_label.setText(states.get(row["track_status"], row["track_status"]))
+            self.position_label.setText(f"Position: ({row['measurement_x']}, {row['measurement_y']}) px\n{len(self.classic_measurements)} bestätigte Messpunkte" if row["measured"] else "Keine aktuelle bestätigte Position")
 
     def consume(self, packet):
+        started = time.monotonic()
         if packet.stream_id != self.active_stream:
             self.start_measurement_segment()
             self.active_stream = packet.stream_id
@@ -68,11 +129,16 @@ class LiveAnalysisWidget(VideoSandboxWidget):
         self.packet = packet
         self.last_received = packet.received_monotonic
         self.stream_stale = False
-        self.update_status(STATUS[1])
-        self.connect_button.setText("Analyse stoppen")
-        self.pause_button.setEnabled(False)
+        if self.current_status != STATUS[1]:
+            self.update_status(STATUS[1])
+            self.connect_button.setText("Analyse stoppen")
+            self.pause_button.setEnabled(False)
+        self.status_value_label.setText("Live · Browserbilder")
+        self.status_value_label.setStyleSheet("color: #087e86; font-weight: 600;")
         self.update_frame(packet.frame, packet.frame_index, packet.media_time_seconds)
         self.last_display_image = self.pixmap_item.pixmap().toImage()
+        self.process_times.append((time.monotonic()-started)*1000)
+        self.processed_at.append(time.monotonic())
 
     def record_classic_measurement(self, diagnostics):
         count = len(self.classic_measurements)
@@ -97,15 +163,16 @@ class LiveAnalysisWidget(VideoSandboxWidget):
         self.latest_measurement_status = "stream_missing"
         if self.trajectory_points and self.trajectory_points[-1] is not None:
             self.trajectory_points.append(None)
-        self.update_map_view()
+        self.update_map_view(force=True)
         self.tracking_status_label.setText("Bilduebergabe pausiert — letztes Bild veraltet, Messpfad unterbrochen")
         self.status_value_label.setText("Bilduebergabe pausiert")
         self.status_value_label.setStyleSheet("color: #b26700")
+        self.frame_notice.setText("Letztes Bild veraltet. Browser sichtbar lassen und die Bildübergabe dort prüfen.")
+        self.position_label.setText("Keine aktuelle Position · Bildübergabe pausiert")
         image = self.last_display_image.copy() if self.last_display_image is not None else QImage(
             self.args.display_width, self.args.display_height, QImage.Format_RGB888)
         if self.last_display_image is None:
             image.fill(0)
-        from PySide6.QtGui import QPainter, QColor
         painter = QPainter(image)
         painter.fillRect(0, 0, image.width(), 64, QColor(35, 25, 0, 235))
         painter.setPen(QColor(255, 210, 70))

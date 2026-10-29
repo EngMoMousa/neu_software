@@ -10,8 +10,9 @@
     "overwritten": 0,
     "expired": 0,
     "pending": 0,
-    "last_frame_age_seconds": 0.114,
-    "last_frame_gap_seconds": 0.011
+    "receive_fps": 90.96,
+    "last_frame_age_seconds": 0.122,
+    "last_frame_gap_seconds": 0.009
   },
   "limitations": "No real browser or Jetson in this test; no real accuracy or latency claim."
 }

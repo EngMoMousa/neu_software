@@ -1,0 +1,22 @@
+{
+  "source": "synthetic textured 640x480 JPEGs over real loopback HTTP, Qt offscreen",
+  "target_fps": 20,
+  "seconds": 4,
+  "sent": 80,
+  "processed": 80,
+  "processed_fraction": 1.0,
+  "received": {
+    "enabled": true,
+    "accepted": 80,
+    "overwritten": 0,
+    "expired": 0,
+    "pending": 0,
+    "receive_fps": 19.97,
+    "last_frame_age_seconds": 0.015,
+    "last_frame_gap_seconds": 0.052
+  },
+  "processing_ms_p50": 8.36,
+  "processing_ms_p95": 11.47,
+  "local_receipt_to_render_ms_p95": 19.93,
+  "limitations": "No browser capture/encoding, real display refresh or Jetson included; not an end-to-end latency or camera-FPS result."
+}

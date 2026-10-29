@@ -2,6 +2,7 @@ const el = (name) => document.getElementById(name);
 const video = el('video');
 const publisher = new AnalysisPublisher({ video, canvas: document.createElement('canvas'),
   onStatus: message => { el('analysis-status').textContent = message; } });
+el('analysis-fps').onchange = () => publisher.setTargetFps(Number(el('analysis-fps').value));
 el('analysis').onclick = () => {
   publisher.enable(!publisher.enabled);
   el('analysis').textContent = publisher.enabled ? 'Analyse ausschalten' : 'Analyse einschalten';

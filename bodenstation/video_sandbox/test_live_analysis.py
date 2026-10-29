@@ -83,6 +83,16 @@ class LatestFrameTests(unittest.TestCase):
             store.accept(payload(1))
         self.assertIsNone(store.take())
 
+    def test_receive_rate_reports_paced_frames_and_falls_to_zero_after_stall(self):
+        store = LatestFrames()
+        with patch("live_frame_bridge.time.monotonic", return_value=10):
+            store.accept(payload())
+        with patch("live_frame_bridge.time.monotonic", return_value=10.05):
+            store.accept(payload(1))
+            self.assertEqual(store.status()["receive_fps"], 20.)
+        with patch("live_frame_bridge.time.monotonic", return_value=11):
+            self.assertEqual(store.status()["receive_fps"], 0.)
+
 
 class LiveHttpTests(unittest.TestCase):
     def setUp(self):
@@ -202,6 +212,32 @@ class LiveWidgetTests(unittest.TestCase):
         for i in range(4, 7):
             self.feed(i, 1.4+(i-3)*.2)
         self.assertEqual(self.widget.classic_frame_records[-1]["track_status"], "tracking")
+
+    def test_workspace_fits_full_video_at_two_window_sizes_and_keeps_live_actions_visible(self):
+        from PySide6.QtCore import QRectF
+        self.widget.show()
+        self.feed(0)
+        for width, height in ((1280, 800), (1024, 700)):
+            self.widget.resize(width, height)
+            for _ in range(3):
+                self.app.processEvents()
+            self.widget.fit_video()
+            mapped = self.widget.video_view.mapFromScene(self.widget.scene.sceneRect()).boundingRect()
+            self.assertTrue(QRectF(self.widget.video_view.viewport().rect()).contains(QRectF(mapped)))
+            for control in (self.widget.connect_button, self.widget.classic_settings_button,
+                            self.widget.restart_classic_tracking_button, self.widget.save_measurements_button):
+                self.assertTrue(control.isVisibleTo(self.widget))
+            self.assertFalse(self.widget.video_file_button.isVisibleTo(self.widget))
+            self.assertLessEqual(self.widget.map_label.geometry().bottom(), self.widget.position_label.geometry().top())
+
+    def test_disabling_detection_does_not_present_previous_position_as_current(self):
+        for i in range(3):
+            self.feed(i)
+        self.widget.classic_checkbox.setChecked(False)
+        self.feed(3)
+        self.widget.refresh_metrics(time.monotonic())
+        self.assertEqual(self.widget.tracking_status_label.text(), "Erkennung ausgeschaltet")
+        self.assertEqual(self.widget.position_label.text(), "Keine aktuelle Analyseposition")
 
 
 if __name__ == "__main__":
