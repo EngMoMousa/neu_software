@@ -84,10 +84,10 @@ bash start_live_analysis.sh --self-test
 bash start_live_analysis.sh --benchmark
 ```
 
-84 Sandbox-Tests, 18 Node-Signaling-/Browser-Tests und 10 Sender-Tests sind
-bestanden. Die 19 Python-Tests der Liveanalyse pruefen unter anderem echte HTTP-Anfragen,
+85 Sandbox-Tests, 23 Node-Signaling-/Browser-Tests und 10 Sender-Tests sind
+bestanden. Die 20 Python-Tests der Liveanalyse pruefen unter anderem echte HTTP-Anfragen,
 Ursprungspruefung, Reihenfolge, begrenzte Bildwarteschlange, Exportmetadaten,
-Zielverlust und Streamwechsel. Zehn JavaScript-Tests der Uebergabe pruefen die
+Zielverlust und Streamwechsel. 15 JavaScript-Tests der Uebergabe pruefen die
 Stichprobenlogik mit Testobjekten.
 
 Der synthetische HTTP-/GUI-Durchlauf liefert 30 verarbeitete Bilder und
@@ -148,3 +148,42 @@ Nach einem Update das Analysefenster schliessen (Messpunkte bei Bedarf vorher
 exportieren), mit `bash start_live_analysis.sh` neu starten und die Browserseite
 neu laden. Danach Empfang verbinden, Jetson-Sender neu starten und Analyse
 einschalten. Am Jetson ist fuer diese Ausbaustufe kein Quellcode-Update noetig.
+
+## Pruefung: absichtliches Anhalten bei einer neuen Erkennung?
+
+Im aktuellen Livepfad loest ein neu erkanntes Objekt keine Pause aus.
+Jedes neue Browserbild wird verarbeitet; Pause und manuelle Markierung
+sind im Livefenster gesperrt. Ein Regressionstest fuehrt acht Bilder durch
+die erste Zielbestaetigung und die anschliessende Verfolgung: acht
+Frameprotokollzeilen, sechs Messpunkte, kein Aufruf der Pausenfunktion.
+Die automatische Meldung nach 0,8 s bezeichnet fehlende Browserbilder.
+Sie ist keine absichtliche Analysetaktung.
+
+In der separaten Videodatei-Sandbox gibt es dagegen absichtliche Pausen beim
+manuellen Markieren, bei Kalibrierung, Referenzeingabe und Erkennungsdialog.
+Das erklaert die Erinnerung an eine Standbildfunktion. Die normale
+Objekterkennung selbst loest auch dort keine automatische Pause aus.
+
+Bei der weiteren Codepruefung wurde eine unabhaengige Blockademoeglichkeit
+gefunden: Die bisherige JPEG-Kodierung wartete ohne eigene Frist auf
+`toBlob`-/`FileReader`-Callbacks und hielt dabei den einzigen Uebergabeplatz
+belegt. Ein ausgebliebener Callback konnte deshalb alle Folgeframes
+blockieren, auch nach Aus-/Einschalten. Dass genau dieser Fall die realen
+Aussetzer verursacht hat, ist ohne Browsertrace nicht belegt.
+
+Die kleine 640x480-JPEG-Kopie wird nun direkt per `toDataURL` erstellt.
+Zusaetzlich begrenzen Fristen das Warten auf asynchrone Kodierung und
+HTTP-Antwort, einschliesslich einer Fehlerantwort. Abbrechen und sofortiger
+Neustart verwenden getrennte Vorgaenge; alte Antworten koennen keinen neuen
+Uebergabeplatz freigeben. Im Browser nennt der Statustext die aktuelle Stufe
+oder einen konkreten Fehler, und ein fehlgeschlagener Versuch gibt den Platz
+fuer das naechste Bild frei. Tests simulieren einen nie antwortenden Kodierer,
+einen nie antwortenden Transport sowie alte Antworten nach einem Neustart.
+Der normale flussige Kameraempfang im Browser bleibt laut Benutzer auch
+waehrend der Analyseaussetzer sichtbar; seine Unterbrechung durch ein
+verdecktes Fenster wird daher nicht als bewiesene Ursache behandelt.
+
+Diese Korrektur betrifft nur die Browseruebergabe. Zum Laden der neuen
+JavaScript-Datei die Empfangsseite neu laden, Empfang verbinden, danach den
+Jetson-Sender neu starten und Analyse einschalten. Das Analysefenster kann
+mit seinen bisherigen Messdaten geoeffnet bleiben.

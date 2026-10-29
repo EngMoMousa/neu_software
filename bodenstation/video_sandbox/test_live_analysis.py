@@ -165,6 +165,18 @@ class LiveWidgetTests(unittest.TestCase):
         self.assertEqual(row["mapping_status"], "pixel_only")
         self.assertFalse(self.widget.calibration_load_button.isEnabled())
 
+    def test_new_target_detection_continues_to_consume_frames_without_pausing(self):
+        with patch.object(self.widget, "set_paused") as pause:
+            for index in range(8):
+                self.feed(index)
+            pause.assert_not_called()
+        self.assertEqual(len(self.widget.classic_frame_records), 8)
+        self.assertEqual(len(self.widget.classic_measurements), 6)
+        self.assertEqual(self.widget.classic_frame_records[-1]["frame_index"], 7)
+        self.assertTrue(self.store.status()["enabled"])
+        self.assertFalse(self.widget.stream_stale)
+        self.assertFalse(self.widget.manual_track_button.isEnabled())
+
     def test_stream_timeout_breaks_map_without_fabricating_a_frame_record(self):
         for i in range(3):
             self.feed(i)

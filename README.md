@@ -42,8 +42,8 @@ speicherbare Profile und Bodenkoordinaten im Export. Ein kompletter
 synthetischer Durchlauf mit bekanntem Massstab ist ausgefuehrt; fuer die
 Internetvideos bleiben die Werte ohne vermessene Referenzen in Pixeln.
 Bedienung und Nachweis: [Kalibrierung](bodenstation/video_sandbox/KALIBRIERUNG.md).
-Video-Sandbox: 84 automatische Tests. Zusaetzlich sind zehn Tests fuer
-Jetson-Pipeline und Sender-Callbacks sowie 18 Signaling-/Browser-Tests lokal bestanden.
+Video-Sandbox: 85 automatische Tests. Zusaetzlich sind zehn Tests fuer
+Jetson-Pipeline und Sender-Callbacks sowie 23 Signaling-/Browser-Tests lokal bestanden.
 
 Die Sandbox verfolgt Ziele inzwischen zeitlich, protokolliert Quellframe und
 Videozeit und unterbricht Kartenlinien bei Messausfaellen. Ein HSV-Farbfenster

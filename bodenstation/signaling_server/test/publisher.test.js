@@ -105,12 +105,77 @@ test('compositor and timer share rate limit and decoded-frame deduplication', as
   publisher.enable(false);
 });
 test('HTTP rejection is shown with the bridge reason and a subsequent new frame can recover', async () => {
-  const statuses = []; let calls = 0;
-  const { publisher, sent } = setup({ onStatus: message => statuses.push(message),
+  const statuses = []; let calls = 0, clock = 0;
+  const { publisher } = setup({ now: () => clock, onStatus: message => statuses.push(message),
     send: async () => ++calls === 1 ? { ok: false, json: async () => ({ error: 'Analyse wurde angehalten.' }) } : { ok: true } });
   await publisher.sample(0, { mediaTime: 0 });
   assert.ok(statuses.at(-1).includes('Analyse wurde angehalten.'));
+  clock = 1001;
   await publisher.sample(1001, { mediaTime: 1 });
   assert.equal(calls, 2);
+  publisher.enable(false);
+});
+test('default JPEG path does not wait for toBlob or FileReader callbacks', async () => {
+  const { publisher, sent, canvas } = setup({ encode: undefined });
+  canvas.toDataURL = (type, quality) => { assert.equal(type, 'image/jpeg'); assert.equal(quality, .8); return 'data:image/jpeg;base64,actual-jpeg'; };
+  await publisher.sample(0, { mediaTime: 0 });
+  assert.equal(sent[0].jpeg, 'actual-jpeg');
+  publisher.enable(false);
+});
+test('an encoder promise that never resolves cannot block subsequent frames', async () => {
+  let clock = 1000, attempts = 0, release;
+  const statuses = [];
+  const { publisher, sent } = setup({ now: () => clock, encodeTimeoutMs: 15,
+    onStatus: status => statuses.push(status),
+    encode: () => ++attempts === 1 ? new Promise(resolve => { release = resolve; }) : 'new-jpeg' });
+  await publisher.sample(clock, { mediaTime: 1 });
+  assert.equal(publisher.inFlight, false);
+  assert.ok(statuses.at(-1).includes('JPEG-Vorbereitung'));
+  clock += 250;
+  await publisher.sample(clock, { mediaTime: 1.25 });
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].jpeg, 'new-jpeg');
+  release('expired-jpeg'); await Promise.resolve();
+  assert.equal(sent.length, 1);
+  publisher.enable(false);
+});
+test('a stalled transport is aborted and retried without holding the in-flight slot', async () => {
+  let clock = 1000, attempts = 0, firstSignal;
+  const { publisher } = setup({ now: () => clock, sendTimeoutMs: 15,
+    send: (message, signal) => { attempts++; if (attempts > 1) return { ok: true }; firstSignal = signal; return new Promise(() => {}); } });
+  await publisher.sample(clock, { mediaTime: 1 });
+  assert.equal(firstSignal.aborted, true);
+  assert.equal(publisher.inFlight, false);
+  clock += 250;
+  await publisher.sample(clock, { mediaTime: 1.25 });
+  assert.equal(attempts, 2);
+  publisher.enable(false);
+});
+test('disable and immediate re-enable isolate old pending work from the new stream', async () => {
+  const releases = [];
+  const { publisher, sent } = setup({ encode: () => new Promise(resolve => releases.push(resolve)) });
+  const previous = publisher.sample(0, { mediaTime: 0 });
+  await Promise.resolve();
+  publisher.enable(false); publisher.enable(true);
+  const current = publisher.sample(1000, { mediaTime: 1 });
+  await Promise.resolve();
+  await previous;
+  assert.equal(publisher.inFlight, true);
+  releases[1]('current-jpeg'); await current;
+  releases[0]('old-jpeg'); await Promise.resolve();
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].stream_id, 'test-stream-2');
+  publisher.enable(false);
+});
+test('watchdog status identifies the stage even if video presentation callbacks stop', async () => {
+  let clock = 1000, release, callback;
+  const statuses = [];
+  const { publisher } = setup({ now: () => clock, onStatus: value => statuses.push(value),
+    every: fn => { callback = fn; return 1; }, encode: () => new Promise(resolve => { release = resolve; }) });
+  const pending = publisher.sample(clock, { mediaTime: 1 });
+  await Promise.resolve();
+  clock += 550; callback();
+  assert.ok(statuses.at(-1).includes('JPEG-Bild wird vorbereitet'));
+  release('jpeg'); await pending;
   publisher.enable(false);
 });

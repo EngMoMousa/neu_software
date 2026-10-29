@@ -2,14 +2,16 @@
 class AnalysisPublisher {
   constructor({ video, canvas, send = (message, signal) => fetch('http://127.0.0.1:8082/frame', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(message), signal }),
-    encode = (canvas) => new Promise((resolve, reject) => canvas.toBlob(blob => {
-      if (!blob) { reject(new Error('Bild konnte nicht kodiert werden.')); return; }
-      const reader = new FileReader(); reader.onerror = () => reject(new Error('Bild konnte nicht gelesen werden.'));
-      reader.onload = () => resolve(reader.result.split(',')[1]); reader.readAsDataURL(blob);
-    }, 'image/jpeg', .8)), now = () => performance.now(),
+    encode = (canvas) => {
+      const data = canvas.toDataURL('image/jpeg', .8);
+      if (!data.startsWith('data:image/jpeg;base64,')) throw new Error('JPEG-Bild konnte nicht erstellt werden.');
+      return data.slice(data.indexOf(',')+1);
+    }, now = () => performance.now(),
     makeId = () => crypto.randomUUID(), onStatus = () => {}, targetFps = 20,
+    encodeTimeoutMs = 400, sendTimeoutMs = 600,
     every = (callback, delay) => setInterval(callback, delay), clearEvery = clearInterval }) {
     Object.assign(this, { video, canvas, send, encode, now, makeId, onStatus, every, clearEvery });
+    Object.assign(this, { encodeTimeoutMs, sendTimeoutMs });
     this.enabled = false; this.stream = null; this.generation = 0; this.inFlight = false;
     this.lastSample = -Infinity; this.lastMedia = -1; this.sequence = 0; this.request = null;
     this.setTargetFps(targetFps);
@@ -34,7 +36,9 @@ class AnalysisPublisher {
     this.generation++;
     if (this.watchdog !== undefined) this.clearEvery(this.watchdog);
     this.watchdog = undefined;
-    if (this.controller) this.controller.abort();
+    if (this.operation) this.operation.controller.abort();
+    this.operation = null;
+    this.inFlight = false;
     if (this.request !== null) {
       if (this.video.cancelVideoFrameCallback) this.video.cancelVideoFrameCallback(this.request);
       else cancelAnimationFrame(this.request);
@@ -47,9 +51,42 @@ class AnalysisPublisher {
     this.lastDecoded = null;
     // Compositor callbacks can pause when another window covers the video.
     // Use a separate timer, but only send if the decoded-frame counter advances.
-    this.watchdog = this.every(() => this.sampleDecoded(), 20);
+    this.phase = 'waiting'; this.lastSuccessAt = null; this.lastError = null;
+    this.watchdog = this.every(() => { this.reportStatus(); return this.sampleDecoded(); }, 20);
     this.lastReport = -Infinity;
     this.onStatus(`Analyse bereit: Ziel ${this.targetFps} Bilder/s.`); this.schedule();
+  }
+  reportStatus() {
+    const now = this.now();
+    if (!this.enabled || !this.stream || now-this.lastReport < 500) return;
+    this.lastReport = now;
+    if (this.lastError) {
+      this.onStatus(`Analyse: ${this.lastError} · erneuter Versuch folgt automatisch.`);
+    } else if (this.lastSuccessAt !== null && now-this.lastSuccessAt < 800) {
+      this.onStatus(`An Analyse übergeben: Bild ${this.lastSuccessIndex} · Ziel ${this.targetFps} Bilder/s`);
+    } else if (this.phase === 'encoding') {
+      this.onStatus('Bildübergabe: JPEG-Bild wird vorbereitet …');
+    } else if (this.phase === 'sending') {
+      this.onStatus('Bildübergabe: Antwort der lokalen Analyse steht aus …');
+    } else {
+      this.onStatus('Bildübergabe wartet auf ein neues Browser-Videobild.');
+    }
+  }
+  bounded(work, milliseconds, operation, message) {
+    const signal = operation.controller.signal;
+    let timer, abort;
+    const deadline = new Promise((resolve, reject) => {
+      abort = () => { const error = new Error('Bildübergabe abgebrochen.'); error.name = 'AbortError'; reject(error); };
+      signal.addEventListener('abort', abort, { once: true });
+      if (signal.aborted) { abort(); return; }
+      timer = setTimeout(() => { reject(new Error(message)); operation.controller.abort(); }, milliseconds);
+    });
+    return Promise.race([Promise.resolve().then(() => {
+      if (signal.aborted) { const error = new Error('Bildübergabe abgebrochen.'); error.name = 'AbortError'; throw error; }
+      return work();
+    }), deadline]).finally(() => {
+      clearTimeout(timer); signal.removeEventListener('abort', abort);
+    });
   }
   decodedCount() {
     const quality = this.video.getVideoPlaybackQuality?.();
@@ -80,37 +117,43 @@ class AnalysisPublisher {
     this.lastDecoded = this.decodedCount();
     const streamId = this.streamId, index = this.sequence++;
     const capturedAt = this.now();
-    let timeout;
+    const operation = { controller: new AbortController() };
+    this.operation = operation;
     try {
       const scale = Math.min(1, 640/this.video.videoWidth, 480/this.video.videoHeight);
-      this.canvas.width = Math.max(1, Math.round(this.video.videoWidth*scale));
-      this.canvas.height = Math.max(1, Math.round(this.video.videoHeight*scale));
+      const width = Math.max(1, Math.round(this.video.videoWidth*scale));
+      const height = Math.max(1, Math.round(this.video.videoHeight*scale));
+      if (this.canvas.width !== width) this.canvas.width = width;
+      if (this.canvas.height !== height) this.canvas.height = height;
       this.canvas.getContext('2d').drawImage(this.video, 0, 0, this.canvas.width, this.canvas.height);
-      const jpeg = await this.encode(this.canvas);
+      this.phase = 'encoding';
+      const jpeg = await this.bounded(() => this.encode(this.canvas), this.encodeTimeoutMs, operation,
+        'JPEG-Vorbereitung hat zu lange gedauert');
       if (generation !== this.generation || !this.enabled || this.now()-capturedAt > 1000) return;
-      this.controller = new AbortController();
-      timeout = setTimeout(() => this.controller.abort(), 1500);
-      const response = await this.send({ stream_id: streamId, frame_index: index,
+      this.phase = 'sending';
+      const message = { stream_id: streamId, frame_index: index,
         media_time_seconds: metadata.mediaTime,
         presented_frames: Number.isInteger(metadata.presentedFrames) ? metadata.presentedFrames : null,
-        encode_age_ms: Math.max(0, this.now()-capturedAt), jpeg }, this.controller.signal);
+        encode_age_ms: Math.max(0, this.now()-capturedAt), jpeg };
+      await this.bounded(async () => {
+        const result = await this.send(message, operation.controller.signal);
+        if (!result.ok) {
+          const detail = await result.json(); throw new Error(detail.error || 'Analyse nimmt keine Bilder an.');
+        }
+        return result;
+      }, this.sendTimeoutMs, operation, 'Lokale Analyse antwortet nicht rechtzeitig');
       if (generation !== this.generation || !this.enabled) return;
-      if (!response.ok) {
-        const detail = await response.json(); throw new Error(detail.error || 'Analyse nimmt keine Bilder an.');
-      }
       this.lastMedia = metadata.mediaTime;
-      if (now-this.lastReport >= 500) {
-        this.onStatus(`An Analyse übergeben: Bild ${index} · Ziel ${this.targetFps} Bilder/s`);
-        this.lastReport = now;
-      }
+      this.lastSuccessAt = this.now(); this.lastSuccessIndex = index; this.lastError = null;
+      this.phase = 'waiting'; this.reportStatus();
     } catch (error) {
       if (generation === this.generation && this.enabled) {
-        this.lastSample = now + 800;
-        this.nextSample = now + 1000;
-        this.onStatus('Analyse: ' + (error.name === 'AbortError' ? 'Bildübergabe dauert zu lange.' : error.message));
+        this.nextSample = this.now()+200;
+        this.lastError = error.message; this.lastReport = -Infinity; this.phase = 'waiting';
+        this.reportStatus();
       }
     } finally {
-      clearTimeout(timeout); this.inFlight = false;
+      if (this.operation === operation) { this.operation = null; this.inFlight = false; this.phase = 'waiting'; }
     }
   }
 }
