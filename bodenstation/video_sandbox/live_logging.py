@@ -82,10 +82,13 @@ def diagnostic_hint(status):
         return "Browser meldet: Analyse ist ausgeschaltet."
     if browser.get("last_error"):
         return "Browser meldet: "+browser["last_error"]
+    if browser.get("visibility") == "hidden":
+        agent = browser.get("browser_user_agent") or ""
+        if "Code/" in agent and "Electron/" in agent:
+            return "Eingebetteter VS-Code-Browser meldet 'hidden'. Empfangsseite in Safari oder Chrome ausserhalb der IDE oeffnen."
+        return "Browser meldet eine ausgeblendete Seite; Video-Abtastung kann gedrosselt sein."
     if browser.get("phase") == "encoding":
         return "Browser wartet in der JPEG-Vorbereitung; Dauer steht im Browserbericht."
     if browser.get("phase") == "sending":
         return "Browser wartet auf die HTTP-Antwort der lokalen Analyse."
-    if browser.get("visibility") == "hidden":
-        return "Browser meldet eine ausgeblendete Seite; Video-Abtastung kann gedrosselt sein."
     return "Browserdiagnose kommt an, Bildstream stockt. Framezaehler, uebersprungene Zeitwerte und HTTP-Fehler im Diagnosebericht vergleichen."

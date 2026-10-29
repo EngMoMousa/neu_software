@@ -1,4 +1,10 @@
 /* Independent, bounded heartbeat: a blocked frame must not also hide its diagnostics. */
+function browserEnvironmentHint(userAgent, visibility) {
+  if (!userAgent.includes('Code/') || !userAgent.includes('Electron/')) return '';
+  return 'Diese Empfangsseite läuft im eingebetteten VS-Code-Browser. '+
+    (visibility === 'hidden' ? 'Er meldet die Seite gerade als „hidden“ und kann die Bildübergabe drosseln. ' : '')+
+    'Für die Liveanalyse zuerst hier „Trennen“ wählen und dann http://127.0.0.1:8081 in einem eigenen Safari- oder Chrome-Fenster öffnen. Dort verbinden und anschließend den Jetson-Sender neu starten.';
+}
 class DiagnosticsReporter {
   constructor({ snapshot, send = (data, signal) => fetch('http://127.0.0.1:8082/diagnostics', {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data), signal }),
@@ -38,5 +44,5 @@ class DiagnosticsReporter {
     }
   }
 }
-if (typeof module !== 'undefined') module.exports = { DiagnosticsReporter };
-if (typeof window !== 'undefined') window.DiagnosticsReporter = DiagnosticsReporter;
+if (typeof module !== 'undefined') module.exports = { DiagnosticsReporter, browserEnvironmentHint };
+if (typeof window !== 'undefined') Object.assign(window, { DiagnosticsReporter, browserEnvironmentHint });

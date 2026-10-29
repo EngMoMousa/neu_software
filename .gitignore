@@ -24,6 +24,7 @@ bodenstation/video_sandbox/gui_check.png
 bodenstation/video_sandbox/classic_overlay_check.png
 bodenstation/video_sandbox/map_check.png
 bodenstation/video_sandbox/logs/
+bodenstation/video_sandbox/live_diagnose*.zip
 
 # Werkzeuge
 .claude/

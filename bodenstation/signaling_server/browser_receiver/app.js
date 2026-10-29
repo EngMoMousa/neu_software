@@ -14,6 +14,12 @@ function log(message) {
   el('log').textContent = lines.slice(-70).join('\n');
 }
 function status(message) { el('status').textContent = message; log(message); }
+function updateBrowserEnvironment() {
+  const message = browserEnvironmentHint(navigator.userAgent, document.visibilityState);
+  el('browser-environment').textContent = message;
+  el('browser-environment').hidden = !message;
+}
+updateBrowserEnvironment();
 let decodedForDiagnostics = null;
 const session = new ReceiverSession({
   onStatus: status, onLog: log,
@@ -51,7 +57,7 @@ const diagnostics = new DiagnosticsReporter({ onLog: log, snapshot: () => ({ ...
   visibility: document.visibilityState === 'visible' ? 'visible' : 'hidden',
   webrtc_state: session.peer?.connectionState || 'unknown', webrtc_frames_decoded: decodedForDiagnostics }) });
 setInterval(() => diagnostics.report(), 1000);
-document.addEventListener('visibilitychange', () => { log('Browser sichtbar: '+document.visibilityState); diagnostics.report(); });
+document.addEventListener('visibilitychange', () => { updateBrowserEnvironment(); log('Browser sichtbar: '+document.visibilityState); diagnostics.report(); });
 for (const event of ['playing', 'pause', 'waiting', 'stalled', 'ended', 'error']) {
   video.addEventListener(event, () => { log('Videoereignis: '+event); diagnostics.report(); });
 }

@@ -72,6 +72,15 @@ class StructuredLogTests(unittest.TestCase):
         self.assertFalse(store.status()["browser"]["matches_active_stream"])
         self.assertIn("verschiedenen Streams", diagnostic_hint(store.status()))
 
+    def test_embedded_hidden_browser_is_identified_even_if_last_snapshot_was_sending(self):
+        store = LatestFrames()
+        store.browser_report(browser_report(visibility="hidden", phase="sending",
+            browser_user_agent="Mozilla/5.0 Code/1.142.0 Chrome/150.0 Electron/43.7.7"))
+        hint = diagnostic_hint(store.status())
+        self.assertIn("VS-Code", hint)
+        self.assertIn("Safari", hint)
+        self.assertNotIn("wartet auf die HTTP-Antwort", hint)
+
 
 class DiagnosticHttpTests(unittest.TestCase):
     def setUp(self):

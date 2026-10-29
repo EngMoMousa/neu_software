@@ -84,12 +84,12 @@ bash start_live_analysis.sh --self-test
 bash start_live_analysis.sh --benchmark
 ```
 
-94 Sandbox-Tests, 27 Node-Signaling-/Browser-Tests und 10 Sender-Tests sind
+95 Sandbox-Tests, 28 Node-Signaling-/Browser-Tests und 10 Sender-Tests sind
 bestanden. Die 22 Python-Tests der Liveanalyse pruefen unter anderem echte HTTP-Anfragen,
 Ursprungspruefung, Reihenfolge, begrenzte Bildwarteschlange, Exportmetadaten,
 Zielverlust und Streamwechsel. 15 JavaScript-Tests der Uebergabe pruefen die
 Stichprobenlogik mit Testobjekten; vier weitere pruefen den unabhaengigen
-Diagnosekanal. Sieben Python-Tests pruefen strukturierte Logs, Rotation,
+Diagnosekanal. Acht Python-Tests pruefen strukturierte Logs, Rotation,
 Browserberichte, deren Validierung und echte Diagnose-HTTP-Anfragen.
 
 Der synthetische HTTP-/GUI-Durchlauf liefert 30 verarbeitete Bilder und
@@ -244,3 +244,13 @@ Browserfehler und zeigt ihn beim Bildausfall im Analyseprotokoll.
 [strukturierte Testereignisse](video_sandbox/test_results/live_analysis/diagnostic_events.jsonl).
 Der Test bleibt ein lokaler synthetischer Nachweis; reale Ursachen werden erst
 mit dem Diagnosebericht des betroffenen Kameralaufs bestimmt.
+
+## Reale Diagnose: eingebetteter VS-Code-Browser
+
+Der erste Benutzerbericht enthaelt 22 Bildluecken, ausnahmslos mit
+`visibility=hidden` im Code-/Electron-Browser, bei 687/687 verarbeiteten Bildern
+und ohne HTTP- oder Verarbeitungsfehler. Im sichtbaren Zustand zeigen die
+Raten-Stichproben ungefaehr 20 Bilder/s. Der naechste Test erfolgt deshalb
+in einem eigenen Safari-/Chrome-Fenster ausserhalb der IDE. Der Vergleichslauf
+ist noch offen. Daten, Einordnung und exakter Testablauf:
+[Reale Live-Diagnose](video_sandbox/LIVE_DIAGNOSE_2026-10-29.md).
