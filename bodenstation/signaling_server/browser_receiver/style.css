@@ -2,3 +2,4 @@
 .analysis{display:flex;align-items:center;gap:14px;padding:0 0 24px;font-size:13px;color:#a8bacd}.analysis button{white-space:nowrap}@media(max-width:650px){.analysis{align-items:flex-start;flex-direction:column}}
 .analysis label{flex:0 0 auto;font-size:11px;gap:5px}.analysis select{font:inherit;font-size:13px;background:#172333;color:#e7edf5;border:1px solid #415064;border-radius:6px;padding:8px 12px}.analysis #analysis-status{flex:1}
 #browser-environment{border:1px solid #927b37;background:#30291b;color:#f4d694;border-radius:8px;padding:14px 16px;margin:0 0 18px;font-size:14px;line-height:1.6}#browser-environment[hidden]{display:none}
+a{color:#a6dcbb}a:hover{color:#d3f4de}

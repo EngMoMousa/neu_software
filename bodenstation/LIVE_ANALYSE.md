@@ -1,5 +1,10 @@
 # Klassische Liveanalyse und Pixelkarte
 
+**Lokaler Test ohne Jetson:** Die [Mac-Kamera-Anleitung](MAC_KAMERA_TEST.md)
+beschreibt den Heimtest mit derselben Verarbeitung. Kameraseite:
+`http://127.0.0.1:8081/mac-camera`. Die Quellenkennung lautet dort
+`browser_local_camera`; Signaling und Tailscale werden nicht verwendet.
+
 Stand: 29.10.2026. **Der Benutzer bestaetigt den erfolgreichen Wiederanlauf
 nach dem Wechsel von Safari zurueck zum VS-Code-Browser.** Fuer diesen Aufbau
 wird der integrierte VS-Code-Browser in einem eigenen Fenster verwendet.
@@ -74,7 +79,8 @@ Die Karte zeigt **Bildkoordinaten in Pixeln**. Kameraeigenbewegung ist darin
 enthalten. Live-Kalibrierung, Boden-/GPS-Koordinaten und Videoaufnahme sind
 in dieser Erweiterung nicht freigeschaltet.
 
-CSV-Zeilen kennzeichnen `source_kind=live_browser_webrtc`, Stream-ID,
+CSV-Zeilen kennzeichnen `source_kind=live_browser_webrtc` fuer Jetson-Bilder
+beziehungsweise `source_kind=browser_local_camera` fuer die lokale Kamera, Stream-ID,
 Browser-Stichprobenindex, Browser-Medienzeit, optional dargestellte Framezahl,
 JPEG-Pruefsumme, Empfangsgroesse und lokalen Empfangszeitpunkt.
 Die Browser-Medienzeit ist **kein Jetson-Aufnahmezeitstempel**; aus diesen
@@ -90,8 +96,8 @@ bash start_live_analysis.sh --self-test
 bash start_live_analysis.sh --benchmark
 ```
 
-96 Sandbox-Tests, 30 Node-Signaling-/Browser-Tests und 10 Sender-Tests sind
-bestanden. Die 22 Python-Tests der Liveanalyse pruefen unter anderem echte HTTP-Anfragen,
+98 Sandbox-Tests und 38 Node-Signaling-/Browser-Tests sind aktuell bestanden;
+die 10 unveraenderten Sender-Tests waren zuvor bestanden. Die 24 Python-Tests der Liveanalyse pruefen unter anderem echte HTTP-Anfragen,
 Ursprungspruefung, Reihenfolge, begrenzte Bildwarteschlange, Exportmetadaten,
 Zielverlust und Streamwechsel. 15 JavaScript-Tests der Uebergabe pruefen die
 Stichprobenlogik mit Testobjekten; vier weitere pruefen den unabhaengigen

@@ -1,5 +1,9 @@
 # USB-Kamera des Jetson im Mac-Browser anzeigen
 
+**Zu Hause ohne Jetson:** [Mac-Kamera mit derselben Liveanalyse testen](MAC_KAMERA_TEST.md).
+Die lokale Kameraseite liegt unter `http://127.0.0.1:8081/mac-camera` und
+benoetigt nur die Browseroberflaeche auf 8081 und die Liveanalyse auf 8082.
+
 Stand: 29.10.2026. **Erfolgreicher Wiederanlauf vom Benutzer bestaetigt:**
 Nach dem Wechsel von Safari zurueck zum integrierten VS-Code-Browser
 funktionieren Liveempfang und Bilduebergabe wieder. Safari ist fuer diesen

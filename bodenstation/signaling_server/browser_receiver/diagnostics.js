@@ -48,7 +48,7 @@ class DiagnosticsReporter {
       if (this.lastError) this.onLog('Diagnosekanal wieder erreichbar.');
       this.lastError = null;
       if (this.now()-this.lastSummary >= 5000) {
-        this.onLog(`Analyse-Diagnose: Phase=${data.phase}, sichtbar=${data.visibility}, `+
+        this.onLog(`Analyse-Diagnose: Quelle=${data.source_kind || 'live_browser_webrtc'}, Phase=${data.phase}, sichtbar=${data.visibility}, `+
           `WebRTC=${data.webrtc_state}, dekodiert=${data.webrtc_frames_decoded ?? data.decoded_frames ?? '?'}, `+
           `gesendet=${data.sent}, Fehler=${data.errors}, JPEG=${data.encode_ms ?? '?'} ms, HTTP=${data.http_ms ?? '?'} ms`);
         if (data.webrtc_bytes_received !== undefined) this.onLog(`Videotransport: Bytes=${data.webrtc_bytes_received ?? '?'}, `+

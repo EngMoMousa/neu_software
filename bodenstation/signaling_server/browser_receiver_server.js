@@ -8,6 +8,9 @@ const routes = {
   '/app.js': ['browser_receiver/app.js', 'text/javascript; charset=utf-8'],
   '/publisher.js': ['browser_receiver/publisher.js', 'text/javascript; charset=utf-8'],
   '/diagnostics.js': ['browser_receiver/diagnostics.js', 'text/javascript; charset=utf-8'],
+  '/mac-camera': ['browser_receiver/local_camera.html', 'text/html; charset=utf-8'],
+  '/local_camera.js': ['browser_receiver/local_camera.js', 'text/javascript; charset=utf-8'],
+  '/local_camera_app.js': ['browser_receiver/local_camera_app.js', 'text/javascript; charset=utf-8'],
   '/style.css': ['browser_receiver/style.css', 'text/css; charset=utf-8'],
   '/jetson-start.sh': ['../../jetson/sender/start_browser_stream.sh', 'text/plain; charset=utf-8'],
   '/jetson_sender.py': ['../../jetson/sender/jetson_sender.py', 'text/plain; charset=utf-8'],
@@ -20,8 +23,8 @@ const server = http.createServer((request, response) => {
   if (!route || !['GET', 'HEAD'].includes(request.method)) {
     response.writeHead(404); response.end('Not found'); return;
   }
-  // The synthetic source is a local development tool, never a remote camera.
-  if (pathname === '/self-test' && !['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(request.socket.remoteAddress)) {
+  // Development and Mac-camera test pages are only available on this computer.
+  if (['/self-test', '/mac-camera'].includes(pathname) && !['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(request.socket.remoteAddress)) {
     response.writeHead(403); response.end('Local test only'); return;
   }
   fs.readFile(path.join(__dirname, route[0]), (error, data) => {

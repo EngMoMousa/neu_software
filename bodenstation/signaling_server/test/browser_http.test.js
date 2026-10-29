@@ -23,7 +23,9 @@ test('browser viewer serves only receiver assets and the explicit public Jetson 
     });
   });
   for (const [route, expected] of [['/', 'Jetson Livebild'], ['/receiver.js', 'ReceiverSession'],
-      ['/publisher.js', 'AnalysisPublisher'], ['/diagnostics.js', 'DiagnosticsReporter'], ['/jetson-start.sh', '640x480'], ['/jetson_sender.py', 'build_pipeline'], ['/jetson_pipeline.py', 'format={args.raw_format}']]) {
+      ['/publisher.js', 'AnalysisPublisher'], ['/diagnostics.js', 'DiagnosticsReporter'],
+      ['/mac-camera', 'Mac-Kamera'], ['/local_camera.js', 'LocalCameraSession'], ['/local_camera_app.js', 'LOCAL_CAMERA_SOURCE'],
+      ['/jetson-start.sh', '640x480'], ['/jetson_sender.py', 'build_pipeline'], ['/jetson_pipeline.py', 'format={args.raw_format}']]) {
     const response = await fetch(base + route);
     assert.equal(response.status, 200);
     assert.equal(response.headers.get('cache-control'), 'no-store');

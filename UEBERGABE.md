@@ -7,6 +7,17 @@ weggelassen: Videos, Aufnahmen, Modellgewichte, virtuelle Umgebungen,
 
 Erzeugt mit [make_uebergabe.py](make_uebergabe.py).
 
+## Heimtest mit der Mac-Kamera
+
+Ohne Jetson kann die [Mac-Kamera](bodenstation/MAC_KAMERA_TEST.md) dieselbe
+Liveanalyse speisen. Die Seite `http://127.0.0.1:8081/mac-camera` fordert
+erst nach Klick Kamerazugriff an und benoetigt keinen Signaling-Server oder
+Tailscale. Liveanalyse nach dem Update neu starten. Exporte und Diagnosen
+kennzeichnen die Quelle als `browser_local_camera`. 98 Sandbox- und 38
+Node-Tests sowie ein synthetischer HTTP-/GUI-Lauf mit 30 Bildern und
+28 Messungen sind bestanden. Der echte Kameratest nach Benutzerfreigabe
+steht noch aus.
+
 ## Ergaenzung: bestaetigter Liveempfang im Mac-Browser
 
 Fuer den aktuellen Tailscale-Aufbau steht ein zusaetzlicher Browser-Empfaenger
@@ -29,7 +40,7 @@ enthaelt Safari-Befund, VS-Code-Rueckwechsel, Fehlerbehandlung und offene Punkte
 Die [Liveanalyse mit Pixelkarte](bodenstation/LIVE_ANALYSE.md) uebernimmt optional
 standardmaessig bis zu 20 Browserbilder/s (im Browser einstellbar) in die bestehende Sandbox. Start auf dem Mac:
 `bash start_live_analysis.sh` in `bodenstation/video_sandbox`, dann im Browser
-**Analyse einschalten**. 136 automatische Tests sind bestanden. Ein synthetischer
+**Analyse einschalten**. Vor der Mac-Kamera-Erweiterung waren 136 automatische Tests bestanden. Ein synthetischer
 HTTP-/GUI-Lauf prueft Erkennung, Export und Bildausfall. Ein getakteter Test
 verarbeitet 80/80 synthetische Bilder. Nach dem erfolgreichen Browserwechsel
 zeigt der reale Kontrollstand 45 angenommene und 44 verarbeitete Bilder bei

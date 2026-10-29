@@ -18,12 +18,17 @@ from live_logging import LiveDiagnostics
 ALLOWED_ORIGINS = {"http://127.0.0.1:8081", "http://localhost:8081"}
 MAX_BODY = 600000
 MAX_DIAGNOSTIC_BODY = 12000
+SUPPORTED_SOURCES = ("live_browser_webrtc", "browser_local_camera")
 
 
 def validate_browser_report(data):
     if not isinstance(data, dict) or isinstance(data.get("schema_version"), bool) or data.get("schema_version") != 1:
         raise ValueError("Ungueltiges Browser-Diagnoseformat.")
     report = {"schema_version": 1}
+    source = data.get("source_kind", "live_browser_webrtc")
+    if not isinstance(source, str) or source not in SUPPORTED_SOURCES:
+        raise ValueError("Ungueltige Diagnose-Bildquelle.")
+    report["source_kind"] = source
     stream = data.get("stream_id")
     if stream is not None and (not isinstance(stream, str) or not re.fullmatch(r"[A-Za-z0-9_-]{8,100}", stream)):
         raise ValueError("Ungueltige Diagnose-Streamkennung.")
@@ -81,6 +86,7 @@ class LivePacket:
     received_monotonic: float
     jpeg_sha256: str
     encode_age_ms: float
+    source_kind: str = "live_browser_webrtc"
 
 
 class LatestFrames:
@@ -89,6 +95,7 @@ class LatestFrames:
         self.enabled = True
         self.latest = None
         self.stream_id = None
+        self.source_kind = None
         self.retired = set()
         self.last_index = -1
         self.last_time = -1.
@@ -105,7 +112,7 @@ class LatestFrames:
 
     def browser_report(self, data):
         report = validate_browser_report(data)
-        state = tuple(report[key] for key in ("stream_id", "enabled", "visibility", "last_error", "webrtc_state", "video_paused", "video_ready_state"))
+        state = tuple(report[key] for key in ("stream_id", "source_kind", "enabled", "visibility", "last_error", "webrtc_state", "video_paused", "video_ready_state"))
         with self.lock:
             changed = state != self.browser_state_key
             self.browser, self.browser_report_at = report, time.monotonic()
@@ -130,6 +137,9 @@ class LatestFrames:
     def accept(self, data):
         if not isinstance(data, dict):
             raise ValueError("Bildnachricht fehlt.")
+        source = data.get("source_kind", "live_browser_webrtc")
+        if not isinstance(source, str) or source not in SUPPORTED_SOURCES:
+            raise ValueError("Unbekannte Bildquelle.")
         stream = data.get("stream_id")
         if not isinstance(stream, str) or not re.fullmatch(r"[A-Za-z0-9_-]{8,100}", stream):
             raise ValueError("Ungueltige Streamkennung.")
@@ -158,7 +168,7 @@ class LatestFrames:
         if frame is None or frame.shape[1] > 640 or frame.shape[0] > 480:
             raise ValueError("Bild unlesbar oder groesser als 640 x 480.")
         packet = LivePacket(frame, stream, index, float(stamp), presented, time.monotonic(),
-                            hashlib.sha256(raw).hexdigest(), float(age))
+                            hashlib.sha256(raw).hexdigest(), float(age), source)
         with self.lock:
             if not self.enabled:
                 raise ValueError("Analyse wurde angehalten.")
@@ -170,6 +180,9 @@ class LatestFrames:
                         raise ValueError("Zu viele Streamwechsel; Analyse neu starten.")
                     self.retired.add(self.stream_id)
                 self.stream_id, self.last_index, self.last_time = stream, -1, -1.
+                self.source_kind = source
+            elif source != self.source_kind:
+                raise ValueError("Bildquelle darf nur mit neuer Streamkennung gewechselt werden.")
             if index <= self.last_index or stamp <= self.last_time:
                 raise ValueError("Bildzaehler und Browserzeit muessen streng ansteigen.")
             if self.latest is not None:
@@ -210,6 +223,7 @@ class LatestFrames:
             browser = dict(self.browser, report_age_seconds=round(now-self.browser_report_at, 3),
                 matches_active_stream=None if self.stream_id is None else self.browser["stream_id"] == self.stream_id) if self.browser else None
             return dict(enabled=self.enabled, accepted=self.accepted, overwritten=self.overwritten,
+                        supported_sources=list(SUPPORTED_SOURCES), source_kind=self.source_kind,
                         expired=self.expired, pending=int(self.latest is not None),
                         rejected=self.rejected, responses_aborted=self.responses_aborted, browser=browser,
                         last_frame_index=self.last_index, stream_id=self.stream_id,

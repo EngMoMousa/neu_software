@@ -13,6 +13,12 @@ neu_software/
 
 ## Aktueller Schwerpunkt (29.10.2026)
 
+**Heimtest ohne Jetson:** Die [Mac-Kamera](bodenstation/MAC_KAMERA_TEST.md)
+kann jetzt direkt in dieselbe Liveanalyse einspeisen. Start ueber
+`http://127.0.0.1:8081/mac-camera`; Signaling und Tailscale sind dafuer nicht
+noetig. Softwaretests und synthetischer HTTP-/GUI-Lauf sind bestanden;
+der echte Kameraversuch nach Kamerafreigabe steht noch aus.
+
 **Erfolgreicher Liveempfang und Bilduebergabe nach Browserwechsel bestaetigt.**
 Der Benutzer bestaetigt am 29.10.2026 das funktionierende Bild nach dem Wechsel
 von Safari zurueck zum integrierten VS-Code-Browser in einem eigenen Fenster.
@@ -50,8 +56,9 @@ speicherbare Profile und Bodenkoordinaten im Export. Ein kompletter
 synthetischer Durchlauf mit bekanntem Massstab ist ausgefuehrt; fuer die
 Internetvideos bleiben die Werte ohne vermessene Referenzen in Pixeln.
 Bedienung und Nachweis: [Kalibrierung](bodenstation/video_sandbox/KALIBRIERUNG.md).
-Video-Sandbox: 96 automatische Tests. Zusaetzlich sind zehn Tests fuer
-Jetson-Pipeline und Sender-Callbacks sowie 30 Signaling-/Browser-Tests lokal bestanden.
+Video-Sandbox: 98 automatische Tests und 38 Signaling-/Browser-Tests aktuell
+bestanden. Die zehn Tests fuer Jetson-Pipeline und Sender-Callbacks waren
+zuvor bestanden; der Sender bleibt bei der Mac-Kamera-Erweiterung unveraendert.
 
 Die Sandbox verfolgt Ziele inzwischen zeitlich, protokolliert Quellframe und
 Videozeit und unterbricht Kartenlinien bei Messausfaellen. Ein HSV-Farbfenster

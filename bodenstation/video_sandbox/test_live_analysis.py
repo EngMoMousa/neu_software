@@ -85,6 +85,19 @@ class LatestFrameTests(unittest.TestCase):
             store.accept(payload(1))
         self.assertIsNone(store.take())
 
+    def test_source_kind_is_validated_and_requires_new_stream_for_source_change(self):
+        store = LatestFrames()
+        store.accept(payload())
+        with self.assertRaisesRegex(ValueError, "neuer Streamkennung"):
+            store.accept(dict(payload(1), source_kind="browser_local_camera"))
+        for kind in ("unknown", True, []):
+            with self.assertRaises(ValueError):
+                store.accept(dict(payload(1), source_kind=kind))
+        packet = store.accept(dict(payload(0, stream="local-camera-B"), source_kind="browser_local_camera"))
+        self.assertEqual(packet.source_kind, "browser_local_camera")
+        self.assertEqual(store.status()["source_kind"], "browser_local_camera")
+        self.assertIn("browser_local_camera", store.status()["supported_sources"])
+
     def test_receive_rate_reports_paced_frames_and_falls_to_zero_after_stall(self):
         store = LatestFrames()
         with patch("live_frame_bridge.time.monotonic", return_value=10):
@@ -166,6 +179,19 @@ class LiveWidgetTests(unittest.TestCase):
         self.assertEqual(row["video_file"], "")
         self.assertEqual(row["mapping_status"], "pixel_only")
         self.assertFalse(self.widget.calibration_load_button.isEnabled())
+
+    def test_local_camera_uses_same_tracker_but_keeps_its_source_in_every_export_row(self):
+        for index in range(3):
+            self.store.accept(dict(payload(index), source_kind="browser_local_camera"))
+            self.widget.poll_frames()
+        self.assertEqual(len(self.widget.classic_measurements), 1)
+        for row in self.widget.classic_frame_records+self.widget.classic_measurements:
+            self.assertEqual(row["source_kind"], "browser_local_camera")
+            self.assertEqual(row["source_capture_time_available"], 0)
+            self.assertEqual(row["mapping_status"], "pixel_only")
+        self.assertIn("Mac-Kamera", self.widget.status_value_label.text())
+        self.assertIn("Mac-Kamera", self.widget.source_footer.text())
+        self.assertNotIn("WebRTC", self.widget.source_footer.text())
 
     def test_new_target_detection_continues_to_consume_frames_without_pausing(self):
         with patch.object(self.widget, "set_paused") as pause:

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mac-Kamera · lokaler Analysetest</title><link rel="stylesheet" href="/style.css">
+<main>
+  <header><div><p class="eyebrow">BODENSTATION / LOKALER KAMERATEST</p><h1>Mac-Kamera · Liveanalyse</h1></div><span id="badge">Kamera aus</span></header>
+  <aside id="browser-environment" role="status" hidden></aside>
+  <p>Teste Erkennung, Tracking und Pixelkarte mit deiner Mac-Kamera. Dieser Modus benötigt keinen Jetson, kein Tailscale und keinen Signaling-Server.</p>
+  <section class="screen"><video id="video" autoplay playsinline muted controls></video>
+    <div id="placeholder"><span class="camera">◉</span><h2>Bereit für deine Mac-Kamera</h2><p>Mac-Kamera starten und den Kamerazugriff erlauben.</p></div>
+  </section>
+  <section class="toolbar"><div><button id="connect">Mac-Kamera starten</button><button id="disconnect" disabled>Kamera stoppen</button><button id="play" hidden>Bild starten</button></div><p id="stats">Noch keine Kamerabilder</p></section>
+  <p id="status" role="status">Kamera ausgeschaltet.</p>
+  <section class="analysis"><button id="analysis" disabled>Analyse einschalten</button><label>Analyserate<select id="analysis-fps"><option value="10">10 Bilder/s</option><option value="20" selected>20 Bilder/s</option><option value="30">30 Bilder/s</option></select></label><span id="analysis-status" role="status">Zuerst das separate Liveanalyse-Fenster auf dem Mac starten.</span></section>
+  <section class="steps"><div><span>01</span><h3>Kamera erlauben</h3><p>Die Kamera startet erst nach deinem Klick. Es wird kein Mikrofon angefordert.</p></div><div><span>02</span><h3>Analyse einschalten</h3><p>Dieselben Filter und derselbe Tracker wie beim Jetson-Livebild verarbeiten die lokalen Bilder.</p></div><div><span>03</span><h3>Ziel bewegen</h3><p>Eine kleine weiße Karte vor dunklem Hintergrund langsam bewegen. Im Analysefenster Erkennung und ROI einstellen.</p></div></section>
+  <p>Browser und Analysefenster nebeneinander sichtbar lassen. Die Karte zeigt Pixel; ein lokaler Kameratest prüft keine Jetson- oder Mobilfunkverbindung.</p>
+  <details><summary>Diagnoseprotokoll</summary><pre id="log"></pre></details>
+  <footer>Quelle: lokale Browserkamera · keine Videoaufnahme gespeichert · <a href="/">Zur Jetson-Empfangsseite</a></footer>
+</main><script src="/publisher.js"></script><script src="/diagnostics.js"></script><script src="/local_camera.js"></script><script src="/local_camera_app.js"></script>
+</html>

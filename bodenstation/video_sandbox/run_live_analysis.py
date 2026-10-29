@@ -13,7 +13,7 @@ import time
 import urllib.request
 from zoneinfo import ZoneInfo
 
-from live_frame_bridge import LatestFrames, start_bridge
+from live_frame_bridge import LatestFrames, SUPPORTED_SOURCES, start_bridge
 from live_logging import LiveDiagnostics
 
 BASE = Path(__file__).resolve().parent
@@ -40,9 +40,13 @@ def main():
     parser.add_argument("--port", type=int, default=8082)
     parser.add_argument("--profile", default=str(BASE / "profiles/live_white.json"))
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--self-test-source", choices=SUPPORTED_SOURCES, default="live_browser_webrtc",
+                        help="Source metadata for synthetic HTTP/GUI test; does not open a camera")
     parser.add_argument("--benchmark", action="store_true", help="Paced synthetic 20-FPS HTTP/GUI test; no camera latency measurement")
     parser.add_argument("--log-dir", default=str(BASE / "logs"))
     options = parser.parse_args()
+    if options.self_test_source != "live_browser_webrtc" and not options.self_test:
+        parser.error("--self-test-source ist nur mit --self-test verwendbar.")
     if options.self_test or options.benchmark:
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     from PySide6.QtCore import QTimer
@@ -68,7 +72,7 @@ def main():
             run_benchmark(app, widget, server)
             return 0
         if options.self_test:
-            self_test(app, widget, server)
+            self_test(app, widget, server, options.self_test_source)
             return 0
         signal.signal(signal.SIGINT, lambda *_: QTimer.singleShot(0, widget.close))
         heartbeat = QTimer()
@@ -82,11 +86,12 @@ def main():
         diagnostics.close()
 
 
-def self_test(app, widget, server):
+def self_test(app, widget, server, source_kind="live_browser_webrtc"):
     import cv2
     import numpy as np
     from run_demo import write_csv
-    output = BASE / "test_results/live_analysis"
+    local_camera = source_kind == "browser_local_camera"
+    output = BASE / ("test_results/mac_camera" if local_camera else "test_results/live_analysis")
     output.mkdir(parents=True, exist_ok=True)
     endpoint = f"http://127.0.0.1:{server.server_port}/frame"
     for index in range(30):
@@ -95,7 +100,7 @@ def self_test(app, widget, server):
         ok, jpeg = cv2.imencode(".jpg", frame)
         if not ok:
             raise RuntimeError("Synthetisches JPEG konnte nicht erstellt werden.")
-        data = dict(stream_id="synthetic-http-demo", frame_index=index, media_time_seconds=index*.2,
+        data = dict(source_kind=source_kind, stream_id="synthetic-http-demo", frame_index=index, media_time_seconds=index*.2,
                     presented_frames=index*6, encode_age_ms=0., jpeg=base64.b64encode(jpeg).decode())
         request = urllib.request.Request(endpoint, json.dumps(data).encode(),
             headers={"Origin": "http://127.0.0.1:8081", "Content-Type": "application/json"})
@@ -107,14 +112,16 @@ def self_test(app, widget, server):
     records = widget.classic_frame_records
     if len(records) != 30 or len(widget.classic_measurements) != 28:
         raise RuntimeError("Synthetische HTTP-Analyse hat unerwartete Frame-/Messpunktzahlen.")
+    if any(row["source_kind"] != source_kind for row in records + widget.classic_measurements):
+        raise RuntimeError("Die Bildquelle ist im Export falsch gekennzeichnet.")
     widget.update_map_view(force=True)
     widget.refresh_metrics(time.monotonic())
     widget.grab().save(str(output / "live_gui.png"))
     write_csv(output / "frames.csv", records)
     write_csv(output / "measurements.csv", widget.classic_measurements)
-    report = dict(schema_version=1, stream_id="synthetic-http-demo", enabled=True, phase="waiting",
-        visibility="visible", video_paused=False, webrtc_state="connected", sent=30, errors=1,
-        decoded_frames=180, webrtc_frames_decoded=180,
+    report = dict(schema_version=1, source_kind=source_kind, stream_id="synthetic-http-demo", enabled=True, phase="waiting",
+        visibility="visible", video_paused=False, webrtc_state="unknown" if local_camera else "connected", sent=30, errors=1,
+        decoded_frames=180, webrtc_frames_decoded=None if local_camera else 180,
         last_error="Synthetischer Test: HTTP-Antwort hat das Zeitlimit ueberschritten")
     request = urllib.request.Request(f"http://127.0.0.1:{server.server_port}/diagnostics",
         json.dumps(report).encode(), headers={"Origin": "http://127.0.0.1:8081", "Content-Type": "application/json"})
@@ -137,10 +144,10 @@ def self_test(app, widget, server):
     (output / "diagnostic_events.jsonl").write_text("".join(json.dumps(event, ensure_ascii=False)+"\n" for event in events))
     if not any(event["code"] == "FRAME_GAP" and "Synthetischer Test" in event["message"] for event in events):
         raise RuntimeError("Browserfehler wurde beim Bildausfall nicht im Diagnoseprotokoll sichtbar.")
-    summary = dict(input="synthetic JPEGs over actual loopback HTTP", frames=30, measurements=28,
+    summary = dict(input="synthetic JPEGs over actual loopback HTTP", source_kind=source_kind, frames=30, measurements=28,
         clock="synthetic browser media time, 0.2-second steps; not real capture timing",
         stream_gap_removes_current_point=True, browser_diagnostics_received=True, received=widget.store.status(),
-        limitations="No real browser or Jetson in this test; no real accuracy or latency claim.")
+        limitations="No real browser, Mac camera or Jetson in this test; no real accuracy or latency claim.")
     (output / "summary.json").write_text(json.dumps(summary, indent=2)+"\n")
     print(json.dumps(summary, indent=2), flush=True)
 

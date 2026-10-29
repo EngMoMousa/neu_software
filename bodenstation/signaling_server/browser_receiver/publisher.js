@@ -16,6 +16,7 @@ class AnalysisPublisher {
     this.lastSample = -Infinity; this.lastMedia = -1; this.sequence = 0; this.request = null;
     this.setTargetFps(targetFps);
     this.lastReport = -Infinity;
+    this.sourceKind = 'live_browser_webrtc';
     this.counters = { sent: 0, errors: 0, skipped_busy: 0, skipped_rate: 0, skipped_not_ready: 0,
       skipped_media_clock: 0, skipped_decoded_static: 0, skipped_no_counter: 0,
       presentation_callbacks: 0, watchdog_ticks: 0 };
@@ -25,8 +26,10 @@ class AnalysisPublisher {
     this.targetFps = value;
     this.nextSample = -Infinity;
   }
-  setStream(stream) {
+  setStream(stream, sourceKind = 'live_browser_webrtc') {
+    if (!['live_browser_webrtc', 'browser_local_camera'].includes(sourceKind)) throw new Error('Unbekannte Bildquelle.');
     this.cancel(); this.stream = stream;
+    this.sourceKind = sourceKind;
     if (this.enabled && stream) this.begin();
     else if (this.enabled) this.onStatus('Wartet auf ein neues Livebild.');
   }
@@ -143,6 +146,7 @@ class AnalysisPublisher {
       this.phase = 'sending';
       const sendStarted = this.now();
       const message = { stream_id: streamId, frame_index: index,
+        source_kind: this.sourceKind,
         media_time_seconds: metadata.mediaTime,
         presented_frames: Number.isInteger(metadata.presentedFrames) ? metadata.presentedFrames : null,
         encode_age_ms: Math.max(0, this.now()-capturedAt), jpeg };
@@ -174,7 +178,7 @@ class AnalysisPublisher {
     const now = this.now();
     const number = value => Number.isFinite(value) && value >= 0 ? value : null;
     const age = value => value === undefined || value === null ? null : Math.max(0, now-value);
-    return { schema_version: 1, stream_id: this.streamId || null, enabled: this.enabled,
+    return { schema_version: 1, source_kind: this.sourceKind, stream_id: this.streamId || null, enabled: this.enabled,
       phase: this.enabled ? this.phase || 'waiting' : 'off', ...this.counters,
       target_fps: this.targetFps, sampled: this.sequence,
       video_paused: !!this.video.paused, video_ready_state: number(this.video.readyState),

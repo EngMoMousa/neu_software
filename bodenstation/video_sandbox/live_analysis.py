@@ -214,7 +214,7 @@ class LiveAnalysisWidget(VideoSandboxWidget):
             self.start_measurement_segment()
             self.active_stream = packet.stream_id
             self.store.diagnostics.record("STREAM_STARTED", "Neuer Bildstream: Tracking wird neu bestaetigt.",
-                stream_id=packet.stream_id, frame_index=packet.frame_index)
+                stream_id=packet.stream_id, source_kind=packet.source_kind, frame_index=packet.frame_index)
             self.add_log("Neuer Browserstream: neuer Messabschnitt und neue Zielbestaetigung.")
         self.packet = packet
         self.last_received = packet.received_monotonic
@@ -223,7 +223,11 @@ class LiveAnalysisWidget(VideoSandboxWidget):
             self.update_status(STATUS[1])
             self.connect_button.setText("Analyse stoppen")
             self.pause_button.setEnabled(False)
-        self.status_value_label.setText("Live · Browserbilder")
+        source_label = "Mac-Kamera" if packet.source_kind == "browser_local_camera" else "Jetson-WebRTC"
+        self.status_value_label.setText("Live · "+source_label)
+        self.video_size_label.setText(f"{source_label} · {packet.frame.shape[1]} × {packet.frame.shape[0]}")
+        source_path = "Mac-Kamera → lokaler Browser" if packet.source_kind == "browser_local_camera" else "Jetson → WebRTC → lokaler Browser"
+        self.source_footer.setText("Quelle: "+source_path+". Bildalter ab lokalem Empfang; keine Messung der Kamera-Gesamtlatenz.")
         self.status_value_label.setStyleSheet("color: #087e86; font-weight: 600;")
         self.update_frame(packet.frame, packet.frame_index, packet.media_time_seconds)
         self.last_display_image = self.pixmap_item.pixmap().toImage()
@@ -248,7 +252,7 @@ class LiveAnalysisWidget(VideoSandboxWidget):
         packet = self.packet
         if packet is None:
             return
-        metadata = dict(source_kind="live_browser_webrtc", stream_id=packet.stream_id,
+        metadata = dict(source_kind=packet.source_kind, stream_id=packet.stream_id,
             frame_index_kind="browser_sample_sequence", time_kind="browser_media_time",
             browser_presented_frames=packet.presented_frames, received_monotonic=packet.received_monotonic,
             browser_encode_age_ms=packet.encode_age_ms, received_jpeg_sha256=packet.jpeg_sha256,

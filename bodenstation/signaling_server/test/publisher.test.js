@@ -19,7 +19,7 @@ test('browser samples carry media clock and presentation metadata, downscaled wi
   const { publisher, sent, canvas } = setup();
   await publisher.sample(0, { mediaTime: 12.3, presentedFrames: 74 });
   assert.equal(canvas.width, 640); assert.equal(canvas.height, 360);
-  assert.deepEqual(sent[0], { stream_id: 'test-stream-1', frame_index: 0,
+  assert.deepEqual(sent[0], { stream_id: 'test-stream-1', frame_index: 0, source_kind: 'live_browser_webrtc',
     media_time_seconds: 12.3, presented_frames: 74, encode_age_ms: 0, jpeg: 'jpeg-base64' });
   publisher.enable(false);
 });
