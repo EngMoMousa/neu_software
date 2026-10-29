@@ -7,6 +7,15 @@ weggelassen: Videos, Aufnahmen, Modellgewichte, virtuelle Umgebungen,
 
 Erzeugt mit [make_uebergabe.py](make_uebergabe.py).
 
+## Ergaenzung: erster Liveempfang im Mac-Browser
+
+Fuer den aktuellen Tailscale-Aufbau steht ein zusaetzlicher Browser-Empfaenger
+bereit. Er nutzt den vorhandenen Signaling-Server auf Port 8080 und eine lokale
+Oberflaeche auf Port 8081. Der vorbereitete Jetson-Start verwendet die bestaetigte
+USB-Kamera ohne JPEG-Decoder mit YUY2, 640 × 480 und 30 fps.
+Bedienung und Grenzen: [USB-Kamera im Mac-Browser](bodenstation/BROWSER_LIVE.md).
+Das echte Jetson-Livebild auf dem Mac ist noch nicht bestaetigt.
+
 ## Was drin ist
 
 ```text

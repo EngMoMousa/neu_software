@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "video_sha256": "1f7b8cdcbd20222b8ac8a4ac849fda01ecc11c176ab6190b4c4224fd4865acaf",
+  "canvas_size": [640, 360],
+  "point_definition": "hull_bbox_bottom_center",
+  "annotator": "Codex: visual review of raw source crops with pixel grid; no detector overlays used",
+  "estimated_annotation_uncertainty_px": 3,
+  "notes": "Sparse development references. Visible hull envelope excludes mast and wake; these are approximate visual annotations, not surveyed ground truth.",
+  "samples": [
+    {"frame_index": 0, "visibility": "visible", "bbox": [289, 176, 33, 24]},
+    {"frame_index": 21, "visibility": "visible", "bbox": [288, 175, 35, 25]},
+    {"frame_index": 43, "visibility": "visible", "bbox": [287, 175, 36, 24]},
+    {"frame_index": 65, "visibility": "visible", "bbox": [288, 173, 37, 25]},
+    {"frame_index": 86, "visibility": "visible", "bbox": [288, 174, 39, 24]},
+    {"frame_index": 108, "visibility": "visible", "bbox": [290, 174, 38, 25]},
+    {"frame_index": 130, "visibility": "visible", "bbox": [291, 177, 39, 24]},
+    {"frame_index": 152, "visibility": "visible", "bbox": [288, 177, 39, 26]},
+    {"frame_index": 173, "visibility": "visible", "bbox": [284, 178, 42, 27]},
+    {"frame_index": 195, "visibility": "visible", "bbox": [280, 182, 42, 25]},
+    {"frame_index": 217, "visibility": "visible", "bbox": [274, 185, 43, 25]},
+    {"frame_index": 239, "visibility": "visible", "bbox": [270, 187, 43, 25]}
+  ]
+}

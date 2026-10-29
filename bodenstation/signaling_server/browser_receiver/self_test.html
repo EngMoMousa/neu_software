@@ -1,0 +1,33 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><title>Synthetischer WebRTC-Test</title>
+<body style="background:#192432;color:white;font:18px system-ui;padding:28px">
+<h1>SYNTHETISCHER TEST · keine Jetson-Kamera</h1>
+<p>Eigene Test-IDs: qa-pcA / qa-pcB. Zuerst die Empfangsseite mit diesen IDs verbinden.</p>
+<button id="start">Testbild senden</button><button id="stop">Stoppen</button>
+<p id="state">Bereit</p><canvas id="canvas" width="640" height="480"></canvas>
+<script>
+let peer, ws, timer, stream, ice=[];
+const state=document.getElementById('state'),canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d');
+document.getElementById('start').onclick=async()=>{
+ try {
+  document.getElementById('start').disabled=true;
+  let frame=0;
+  timer=setInterval(()=>{frame++;ctx.fillStyle='#214360';ctx.fillRect(0,0,640,480);ctx.fillStyle='#98e5b9';ctx.fillRect((frame*4)%560,200,80,80);ctx.fillStyle='white';ctx.font='24px sans-serif';ctx.fillText('SYNTHETISCHER TEST',40,60);ctx.fillText('Bild '+frame,40,110);},66);
+  stream=canvas.captureStream(15);
+  ws=new WebSocket('ws://127.0.0.1:8080');
+  await new Promise((resolve,reject)=>{ws.onopen=resolve;ws.onerror=reject;});
+  ws.send(JSON.stringify({type:'register',id:'qa-pcA'}));
+  peer=new RTCPeerConnection({iceServers:[]});
+  for(const track of stream.getTracks())peer.addTrack(track,stream);
+  const transceiver=peer.getTransceivers()[0];
+  if(transceiver.setCodecPreferences){const codecs=RTCRtpSender.getCapabilities('video').codecs.filter(c=>c.mimeType.toLowerCase()==='video/h264');if(codecs.length)transceiver.setCodecPreferences(codecs);}
+  peer.onicecandidate=e=>{if(e.candidate)ws.send(JSON.stringify({type:'ice',to:'qa-pcB',candidate:e.candidate.candidate,sdpMLineIndex:e.candidate.sdpMLineIndex}));};
+  let chain=Promise.resolve();
+  ws.onmessage=e=>{chain=chain.then(async()=>{const d=JSON.parse(e.data);if(d.type==='answer'){await peer.setRemoteDescription({type:'answer',sdp:d.sdp});for(const c of ice.splice(0))await peer.addIceCandidate(c);}else if(d.type==='ice'){const c={candidate:d.candidate,sdpMLineIndex:d.sdpMLineIndex};if(peer.remoteDescription)await peer.addIceCandidate(c);else ice.push(c);}}).catch(e=>state.textContent=e.message);};
+  peer.onconnectionstatechange=()=>state.textContent=peer.connectionState;
+  await peer.setLocalDescription(await peer.createOffer());
+  ws.send(JSON.stringify({type:'offer',to:'qa-pcB',sdp:peer.localDescription.sdp}));
+ }catch(error){state.textContent=error.message;}
+};
+function stop(){clearInterval(timer);if(stream)stream.getTracks().forEach(t=>t.stop());if(peer)peer.close();if(ws)ws.close();state.textContent='Test beendet';document.getElementById('start').disabled=false;ice=[];}
+document.getElementById('stop').onclick=stop;window.onbeforeunload=stop;
+</script></body></html>

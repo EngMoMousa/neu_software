@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "video_sha256": "9d191d6d6e8f608745c8ca88ef3e44d93c0c0c46fc323d225d1eefd98f0371f9",
+  "canvas_size": [
+    640,
+    360
+  ],
+  "point_definition": "hull_bbox_bottom_center",
+  "annotator": "Codex: visual raw-frame review with pixel grid before detector runs; no detector overlays",
+  "estimated_annotation_uncertainty_px": 3,
+  "notes": "Initial transfer check. Whole visible yellow kayak hull, excluding person, paddle and wake. Sparse low-resolution visual estimates; no independent human review. All fixed samples visibly contain the kayak; no absence specificity can be estimated.",
+  "samples": [
+    {
+      "frame_index": 0,
+      "visibility": "visible",
+      "bbox": [
+        303,
+        202,
+        22,
+        11
+      ]
+    },
+    {
+      "frame_index": 50,
+      "visibility": "visible",
+      "bbox": [
+        324,
+        196,
+        22,
+        10
+      ]
+    },
+    {
+      "frame_index": 101,
+      "visibility": "visible",
+      "bbox": [
+        347,
+        188,
+        21,
+        11
+      ]
+    },
+    {
+      "frame_index": 152,
+      "visibility": "visible",
+      "bbox": [
+        366,
+        182,
+        21,
+        10
+      ]
+    },
+    {
+      "frame_index": 202,
+      "visibility": "visible",
+      "bbox": [
+        384,
+        175,
+        20,
+        10
+      ]
+    },
+    {
+      "frame_index": 253,
+      "visibility": "visible",
+      "bbox": [
+        402,
+        171,
+        22,
+        9
+      ]
+    },
+    {
+      "frame_index": 304,
+      "visibility": "visible",
+      "bbox": [
+        425,
+        166,
+        19,
+        10
+      ]
+    },
+    {
+      "frame_index": 355,
+      "visibility": "visible",
+      "bbox": [
+        441,
+        161,
+        14,
+        12
+      ]
+    },
+    {
+      "frame_index": 405,
+      "visibility": "visible",
+      "bbox": [
+        450,
+        155,
+        14,
+        10
+      ]
+    },
+    {
+      "frame_index": 456,
+      "visibility": "visible",
+      "bbox": [
+        460,
+        149,
+        12,
+        10
+      ]
+    },
+    {
+      "frame_index": 507,
+      "visibility": "visible",
+      "bbox": [
+        468,
+        142,
+        16,
+        9
+      ]
+    },
+    {
+      "frame_index": 558,
+      "visibility": "visible",
+      "bbox": [
+        480,
+        135,
+        17,
+        8
+      ]
+    }
+  ]
+}

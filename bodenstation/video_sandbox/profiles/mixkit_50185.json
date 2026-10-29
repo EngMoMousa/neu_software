@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "parameters": {
+    "classic_roi_left": 30.0,
+    "classic_roi_top": 25.0,
+    "classic_roi_right": 65.0,
+    "classic_roi_bottom": 70.0,
+    "classic_bright_min": 110,
+    "classic_saturation_max": 120,
+    "classic_min_area": 15,
+    "classic_max_area": 3000
+  }
+}

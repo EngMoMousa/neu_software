@@ -1,0 +1,86 @@
+qt.qpa.fonts: Populating font family aliases took 205 ms. Replace uses of missing font family "Segoe UI" with one that exists to avoid this cost. 
+{
+  "source": {
+    "title": "Small boat sailing in the sea in an aerial shot",
+    "page": "https://mixkit.co/free-stock-video/small-boat-sailing-in-the-sea-in-an-aerial-shot-50185/",
+    "download": "https://assets.mixkit.co/videos/50185/50185-720.mp4",
+    "sha256": "1f7b8cdcbd20222b8ac8a4ac849fda01ecc11c176ab6190b4c4224fd4865acaf",
+    "license": "https://mixkit.co/license/#videoFree",
+    "download_date": "2026-10-20"
+  },
+  "profile": {
+    "schema_version": 1,
+    "parameters": {
+      "classic_roi_left": 30.0,
+      "classic_roi_top": 25.0,
+      "classic_roi_right": 65.0,
+      "classic_roi_bottom": 70.0,
+      "classic_bright_min": 110,
+      "classic_saturation_max": 120,
+      "classic_min_area": 15,
+      "classic_max_area": 3000
+    }
+  },
+  "effective_classic_parameters": {
+    "classic_roi_left": 30.0,
+    "classic_roi_top": 25.0,
+    "classic_roi_right": 65.0,
+    "classic_roi_bottom": 70.0,
+    "classic_bright_min": 110,
+    "classic_saturation_max": 120,
+    "classic_min_area": 15,
+    "classic_max_area": 3000,
+    "classic_hue_min": 0,
+    "classic_hue_max": 179,
+    "classic_saturation_min": 0,
+    "classic_max_aspect": 3.2,
+    "classic_refine_hull": 0
+  },
+  "provenance": {
+    "video_sha256": "1f7b8cdcbd20222b8ac8a4ac849fda01ecc11c176ab6190b4c4224fd4865acaf",
+    "profile_sha256": "4fd2a8a2959514a244191835cba2ea94565475c81192db518450af2f251d771e",
+    "pipeline_sha256": "de0aa63f280740a73d1dd86ed3c9524ec5523439c71d96cf949373c043984338"
+  },
+  "artifacts": {
+    "measurements.csv": "35725424a877dc4832bab9c5fbb8feb324f227dd73f381ab93cb527bdffd8179",
+    "frames.csv": "7258a022754d17e0ff3a714fd80c4c8af5239c9513002265e165c13922795a54",
+    "annotated.mp4": "246add223f4a3df80366cadd0e4264895088a9a90635d1d2ad4c3b58be9604db"
+  },
+  "source_size": [
+    1280,
+    720
+  ],
+  "canvas_size": [
+    640,
+    360
+  ],
+  "fps": 23.976023976023978,
+  "frames_expected": 240,
+  "frames_decoded": 240,
+  "duration_seconds": 10.01,
+  "frames_with_candidate": 240,
+  "frames_with_raw_candidates": 240,
+  "frames_with_measurement": 240,
+  "association_mode": "largest_candidate",
+  "tracking_config": {
+    "max_speed": 120.0,
+    "position_tolerance": 6.0,
+    "max_gap": 0.35,
+    "area_ratio": 2.5,
+    "confirm_seconds": 0.08,
+    "confirm_samples": 3
+  },
+  "tracking_states": {
+    "detection_only": 240
+  },
+  "detection_coverage_percent": 100.0,
+  "raw_detection_coverage_percent": 100.0,
+  "measurement_coverage_percent": 100.0,
+  "candidate_count_max": 1,
+  "pipeline_ms_median": 3.749419500000073,
+  "pipeline_ms_p95": 4.979854599999944,
+  "timing_scope": "processing, association and record creation; excludes decode, map, GUI rendering and video encoding",
+  "units": "pixels; image-relative, no camera-motion compensation or metric calibration",
+  "validation_limit": "coverage is not detection accuracy; twelve snapshots available for visual review"
+}
+Ergebnisse: /Users/momousa/FH/Projekte/Drohne/neu_software/bodenstation/video_sandbox/test_results/reference_evaluation/runs/sailboat_detection

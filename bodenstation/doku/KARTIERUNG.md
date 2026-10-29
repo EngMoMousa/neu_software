@@ -1,5 +1,12 @@
 # Kartierung - Stand der Bildverarbeitung
 
+**Aktualisierung 20.10.2026:** Diese Dokumentation beschreibt den urspruenglichen
+Bootvideo-Stand. Die Sandbox wurde seitdem um zeitliche Zuordnung,
+Verlustzustaende, Quellframe-Zeitstempel, unterbrochene Kartenlinien und
+HSV-Farbfenster erweitert. Aktuelle Verfahren und Realvideonachweise stehen im
+[Tracking-Test](../video_sandbox/TRACKING_TEST.md). Die hier genannten historischen
+Kennzahlen werden dadurch nicht zu Kennzahlen der neuen Tests.
+
 Dokumentation zum Teilthema **Kartierung** im Projekt UAV-Videoverbindung.
 Alle Bilder und Zahlen in diesem Dokument sind mit
 [make_doku_bilder.py](make_doku_bilder.py) direkt aus dem Anwendungscode

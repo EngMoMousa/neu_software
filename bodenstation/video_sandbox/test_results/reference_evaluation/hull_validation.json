@@ -1,0 +1,37 @@
+{
+  "decoded_export_videos": {
+    "sailboat_detection": 240,
+    "sailboat_tracking": 240,
+    "waves_white_detection": 829,
+    "waves_color_detection": 829,
+    "waves_color_tracking": 829,
+    "waves_hull_detection": 829,
+    "waves_hull_tracking": 829
+  },
+  "detection": {
+    "frames_checked": 829,
+    "association_and_seed_points_identical": true,
+    "refinement_states": {
+      "boundary_limited": 668,
+      "local_estimate": 1,
+      "insufficient_context": 1,
+      "no_measurement": 159
+    }
+  },
+  "tracking": {
+    "frames_checked": 829,
+    "association_and_seed_points_identical": true,
+    "refinement_states": {
+      "no_measurement": 164,
+      "boundary_limited": 663,
+      "local_estimate": 1,
+      "insufficient_context": 1
+    }
+  },
+  "pipeline_sha256": "de0aa63f280740a73d1dd86ed3c9524ec5523439c71d96cf949373c043984338",
+  "reference_sha256": {
+    "50185": "6e8c763a86554c639680e8fb4827618546d69801492aafe10022fe5e74f7e550",
+    "1911": "6d2063dbc1029573a69ba572f5436435a7f1507c35e58f8864ffbcc220a4d659"
+  },
+  "gui_offline_counts_match": true
+}

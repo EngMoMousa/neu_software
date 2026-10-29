@@ -1,0 +1,60 @@
+{
+  "source": {
+    "title": "Small boat sailing in the sea in an aerial shot",
+    "page": "https://mixkit.co/free-stock-video/small-boat-sailing-in-the-sea-in-an-aerial-shot-50185/",
+    "download": "https://assets.mixkit.co/videos/50185/50185-720.mp4",
+    "sha256": "1f7b8cdcbd20222b8ac8a4ac849fda01ecc11c176ab6190b4c4224fd4865acaf",
+    "license": "https://mixkit.co/license/#videoFree",
+    "download_date": "2026-10-20"
+  },
+  "profile": {
+    "schema_version": 1,
+    "parameters": {
+      "classic_roi_left": 30.0,
+      "classic_roi_top": 25.0,
+      "classic_roi_right": 65.0,
+      "classic_roi_bottom": 70.0,
+      "classic_bright_min": 110,
+      "classic_saturation_max": 120,
+      "classic_min_area": 15,
+      "classic_max_area": 3000
+    }
+  },
+  "source_size": [
+    1280,
+    720
+  ],
+  "canvas_size": [
+    640,
+    360
+  ],
+  "fps": 23.976023976023978,
+  "frames_expected": 240,
+  "frames_decoded": 240,
+  "duration_seconds": 10.01,
+  "frames_with_candidate": 238,
+  "frames_with_raw_candidates": 240,
+  "frames_with_measurement": 238,
+  "association_mode": "temporal_tracking",
+  "tracking_config": {
+    "max_speed": 120.0,
+    "position_tolerance": 6.0,
+    "max_gap": 0.35,
+    "area_ratio": 2.5,
+    "confirm_seconds": 0.08,
+    "confirm_samples": 3
+  },
+  "tracking_states": {
+    "acquiring": 2,
+    "tracking": 238
+  },
+  "detection_coverage_percent": 99.16666666666667,
+  "raw_detection_coverage_percent": 100.0,
+  "measurement_coverage_percent": 99.16666666666667,
+  "candidate_count_max": 1,
+  "pipeline_ms_median": 4.329202499999907,
+  "pipeline_ms_p95": 6.46185134999979,
+  "timing_scope": "processing, association and record creation; excludes decode, map, GUI rendering and video encoding",
+  "units": "pixels; image-relative, no camera-motion compensation or metric calibration",
+  "validation_limit": "coverage is not detection accuracy; twelve snapshots available for visual review"
+}

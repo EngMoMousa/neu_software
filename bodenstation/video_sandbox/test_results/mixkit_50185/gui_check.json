@@ -1,0 +1,17 @@
+{
+  "measurements": 240,
+  "finished": true,
+  "logs": [
+    "[15:52:47] Klassische Pipeline aktiv fuer dieses Bootvideo: ROI -> Grau -> Gauss -> Maske -> Morphologie -> Konturen.",
+    "[15:52:47] Videodatei wird geoeffnet: /Users/momousa/FH/Projekte/Drohne/neu_software/bodenstation/video_sandbox/testdata/mixkit_50185.mp4",
+    "[15:52:47] Video-FPS: 23.98",
+    "[15:52:47] YOLO ist deaktiviert. Klassische Bildverarbeitung wird separat in der Oberflaeche angewendet.",
+    "[15:52:47] Klassisch: boat x=285, y=175, w=32, h=26, Flaeche=289, Messpunkt=(301,201), ROI_BR=(115,51)",
+    "[15:52:49] Klassisch: boat x=284, y=174, w=34, h=27, Flaeche=293, Messpunkt=(301,201), ROI_BR=(115,51)",
+    "[15:52:50] Klassisch: boat x=285, y=175, w=35, h=25, Flaeche=288, Messpunkt=(302,200), ROI_BR=(114,52)",
+    "[15:52:52] Klassisch: boat x=288, y=176, w=35, h=24, Flaeche=232, Messpunkt=(305,200), ROI_BR=(111,52)",
+    "[15:52:53] Klassisch: boat x=288, y=179, w=38, h=23, Flaeche=300, Messpunkt=(307,202), ROI_BR=(109,50)",
+    "[15:52:55] Klassisch: boat x=277, y=183, w=46, h=25, Flaeche=322, Messpunkt=(300,208), ROI_BR=(116,44)",
+    "[15:52:56] Klassisch: boat x=274, y=186, w=41, h=23, Flaeche=236, Messpunkt=(294,209), ROI_BR=(122,43)"
+  ]
+}

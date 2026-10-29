@@ -1,0 +1,28 @@
+{
+  "decoded_export_videos": {
+    "detection_color": 559,
+    "detection_hull": 559,
+    "tracking_color": 559,
+    "tracking_hull": 559
+  },
+  "detection": {
+    "frames_checked": 559,
+    "association_and_seed_points_identical": true,
+    "refinement_states": {
+      "boundary_limited": 361,
+      "local_estimate": 198
+    }
+  },
+  "tracking": {
+    "frames_checked": 559,
+    "association_and_seed_points_identical": true,
+    "refinement_states": {
+      "no_measurement": 9,
+      "boundary_limited": 352,
+      "local_estimate": 198
+    }
+  },
+  "gui_offline_counts_match": true,
+  "protocol_sha256": "a5b819539056e170fe52ad505fa65dd829a243b5fa283337d7e08d5363b6e6dd",
+  "snapshot_sha256": "42afd8067ebc6907b912d13323ca94421460519ad6a1d7020406cb21893c6a1b"
+}

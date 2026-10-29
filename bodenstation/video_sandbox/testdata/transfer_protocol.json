@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "clip": "50259",
+  "declared_before_raw_review_and_detector_run_utc": "2026-10-20T18:17:13.168821+00:00",
+  "video_sha256": "9d191d6d6e8f608745c8ca88ef3e44d93c0c0c46fc323d225d1eefd98f0371f9",
+  "pipeline_sha256": "de0aa63f280740a73d1dd86ed3c9524ec5523439c71d96cf949373c043984338",
+  "evaluator_sha256": "7aa03ff30caf68b3d2474d4e811a239ed6be72ad9086040b8d6abbb517ea8bdb",
+  "canvas_size": [
+    640,
+    360
+  ],
+  "frame_count": 559,
+  "fps": 23.976023976023978,
+  "tolerance_px": 8.0,
+  "sample_indices": [
+    0,
+    50,
+    101,
+    152,
+    202,
+    253,
+    304,
+    355,
+    405,
+    456,
+    507,
+    558
+  ],
+  "annotation_file": "mixkit_50259.json",
+  "annotation_sha256": "999d680341af1eb5a2014bcb9804a9313f6fdfebe39d7111b4d07c4e7420bab2",
+  "variants": [
+    {
+      "run_id": "detection_color",
+      "baseline": true,
+      "profile": "mixkit_1911.json",
+      "profile_sha256": "66a16fdac0d2b29127f774c6f7f670be6db8abbe3664a838a0d95219ca70d949"
+    },
+    {
+      "run_id": "detection_hull",
+      "baseline": true,
+      "profile": "mixkit_1911_hull.json",
+      "profile_sha256": "3ad235864f1feb497deb8304ef16930ac092d7e24862663854d54de899b4930f"
+    },
+    {
+      "run_id": "tracking_color",
+      "baseline": false,
+      "profile": "mixkit_1911.json",
+      "profile_sha256": "66a16fdac0d2b29127f774c6f7f670be6db8abbe3664a838a0d95219ca70d949"
+    },
+    {
+      "run_id": "tracking_hull",
+      "baseline": false,
+      "profile": "mixkit_1911_hull.json",
+      "profile_sha256": "3ad235864f1feb497deb8304ef16930ac092d7e24862663854d54de899b4930f"
+    }
+  ],
+  "scope": "One previously unused source. Sparse Codex visual annotations, not independent human ground truth. Any later tuning makes this source development data.",
+  "references_locked_before_detector_run_utc": "2026-10-20T18:19:08.617694+00:00"
+}

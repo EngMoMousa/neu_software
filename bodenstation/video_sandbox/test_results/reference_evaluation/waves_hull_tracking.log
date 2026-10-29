@@ -1,0 +1,94 @@
+qt.qpa.fonts: Populating font family aliases took 200 ms. Replace uses of missing font family "Segoe UI" with one that exists to avoid this cost. 
+{
+  "source": {
+    "title": "Boat in the open sea",
+    "page": "https://mixkit.co/free-stock-video/boat-in-the-open-sea-1911/",
+    "download": "https://assets.mixkit.co/videos/1911/1911-720.mp4",
+    "sha256": "aaccaeaab5fa0a85fde79b58bf6ec9969dba5cd531e208a58565b929fd56637a",
+    "license": "https://mixkit.co/license/#videoFree",
+    "download_date": "2026-10-20"
+  },
+  "profile": {
+    "schema_version": 1,
+    "parameters": {
+      "classic_roi_left": 0.0,
+      "classic_roi_top": 5.0,
+      "classic_roi_right": 100.0,
+      "classic_roi_bottom": 65.0,
+      "classic_bright_min": 110,
+      "classic_saturation_max": 255,
+      "classic_min_area": 8,
+      "classic_max_area": 3000,
+      "classic_hue_min": 5,
+      "classic_hue_max": 50,
+      "classic_saturation_min": 20,
+      "classic_max_aspect": 8.0,
+      "classic_refine_hull": 1
+    }
+  },
+  "effective_classic_parameters": {
+    "classic_roi_left": 0.0,
+    "classic_roi_top": 5.0,
+    "classic_roi_right": 100.0,
+    "classic_roi_bottom": 65.0,
+    "classic_bright_min": 110,
+    "classic_saturation_max": 255,
+    "classic_min_area": 8,
+    "classic_max_area": 3000,
+    "classic_hue_min": 5,
+    "classic_hue_max": 50,
+    "classic_saturation_min": 20,
+    "classic_max_aspect": 8.0,
+    "classic_refine_hull": 1
+  },
+  "provenance": {
+    "video_sha256": "aaccaeaab5fa0a85fde79b58bf6ec9969dba5cd531e208a58565b929fd56637a",
+    "profile_sha256": "3ad235864f1feb497deb8304ef16930ac092d7e24862663854d54de899b4930f",
+    "pipeline_sha256": "de0aa63f280740a73d1dd86ed3c9524ec5523439c71d96cf949373c043984338"
+  },
+  "artifacts": {
+    "measurements.csv": "cc76489326095e7325a0d63c094b03494d80f17d85dbee1d15b66e55ef5f97e0",
+    "frames.csv": "c546bfe311ebd0655894a8adadfbe5cb23912ffa83518d617815d7b24999d9c2",
+    "annotated.mp4": "c718b9a6f4f82e83f0192f855165d8e5b77063c43d887ed521516f73a922ab25"
+  },
+  "source_size": [
+    1280,
+    720
+  ],
+  "canvas_size": [
+    640,
+    360
+  ],
+  "fps": 59.94005994005994,
+  "frames_expected": 829,
+  "frames_decoded": 829,
+  "duration_seconds": 13.830483333333333,
+  "frames_with_candidate": 665,
+  "frames_with_raw_candidates": 670,
+  "frames_with_measurement": 665,
+  "association_mode": "temporal_tracking",
+  "tracking_config": {
+    "max_speed": 120.0,
+    "position_tolerance": 6.0,
+    "max_gap": 0.35,
+    "area_ratio": 2.5,
+    "confirm_seconds": 0.08,
+    "confirm_samples": 3
+  },
+  "tracking_states": {
+    "acquiring": 5,
+    "tracking": 665,
+    "missing": 20,
+    "lost": 139
+  },
+  "detection_coverage_percent": 80.21712907117008,
+  "raw_detection_coverage_percent": 80.82026537997588,
+  "measurement_coverage_percent": 80.21712907117008,
+  "candidate_count_max": 1,
+  "pipeline_ms_median": 4.65804599999986,
+  "pipeline_ms_p95": 5.1359575999995855,
+  "timing_scope": "processing, association and record creation; excludes decode, map, GUI rendering and video encoding",
+  "units": "pixels; image-relative, no camera-motion compensation or metric calibration",
+  "validation_limit": "coverage is not detection accuracy; twelve snapshots available for visual review"
+}
+Ergebnisse: /Users/momousa/FH/Projekte/Drohne/neu_software/bodenstation/video_sandbox/test_results/reference_evaluation/runs/waves_hull_tracking

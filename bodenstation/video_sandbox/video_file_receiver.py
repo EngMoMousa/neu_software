@@ -1,12 +1,23 @@
 import argparse
 import concurrent.futures
 import csv
+import json
 import os
 import signal
 import sys
 import time
+from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
+from types import SimpleNamespace
+
+from classic_settings import SETTING_FIELDS, settings_from_args, validate_settings
+from classic_tracking import ClassicTargetTracker
+from hull_refinement import refine_hull
+from planar_calibration import PlanarCalibration, video_digest
+from planar_map import render_ground_map
+from calibration_dialog import CalibrationDialog
+from reference_dialog import ReferenceDialog
 
 import cv2
 import numpy
@@ -17,7 +28,11 @@ from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
     QComboBox,
+    QDialog,
+    QDialogButtonBox,
+    QDoubleSpinBox,
     QFileDialog,
+    QFormLayout,
     QGraphicsScene,
     QGraphicsView,
     QHBoxLayout,
@@ -25,7 +40,9 @@ from PySide6.QtWidgets import (
     QListWidget,
     QListWidgetItem,
     QPushButton,
+    QSpinBox,
     QRubberBand,
+    QScrollArea,
     QSizePolicy,
     QVBoxLayout,
     QWidget,
@@ -112,11 +129,13 @@ def parse_args():
         description="Lokaler Video-Sandbox-Empfaenger ohne GStreamer/WebRTC."
     )
     parser.add_argument("--video-file", default=env("VIDEO_FILE", ""))
+    parser.add_argument("--calibration", default="", help="Kalibrierung fuer dieses Video und diesen Canvas")
+    parser.add_argument("--classic-profile", default="", help="JSON-Parameterprofil fuer klassische Verarbeitung")
     parser.add_argument("--yolo-model", default=env("YOLO_MODEL", ""))
     parser.add_argument("--conf", type=float, default=float(env("YOLO_CONF", "0.25")))
     parser.add_argument("--yolo-imgsz", type=int, default=int(env("YOLO_IMGSZ", "640")))
     parser.add_argument("--detect-every", type=int, default=int(env("YOLO_EVERY_N_FRAMES", "5")))
-    parser.add_argument("--no-yolo", dest="use_yolo", action="store_false", default=not env_bool("DISABLE_YOLO", False))
+    parser.add_argument("--no-yolo", dest="use_yolo", action="store_false", default=not env_bool("DISABLE_YOLO", True))
     parser.add_argument("--classes", default=env("YOLO_CLASSES", ""))
     parser.add_argument("--frame-skip", type=int, default=int(env("FRAME_SKIP", "1")))
     parser.add_argument("--detection-hold", type=float, default=float(env("DETECTION_HOLD_SECONDS", "0.7")))
@@ -132,6 +151,12 @@ def parse_args():
     parser.add_argument("--classic-roi-bottom", type=float, default=float(env("CLASSIC_ROI_BOTTOM", "100")))
     parser.add_argument("--classic-bright-min", type=int, default=int(env("CLASSIC_BRIGHT_MIN", "145")))
     parser.add_argument("--classic-saturation-max", type=int, default=int(env("CLASSIC_SATURATION_MAX", "95")))
+    parser.add_argument("--classic-hue-min", type=int, default=int(env("CLASSIC_HUE_MIN", "0")))
+    parser.add_argument("--classic-hue-max", type=int, default=int(env("CLASSIC_HUE_MAX", "179")))
+    parser.add_argument("--classic-saturation-min", type=int, default=int(env("CLASSIC_SATURATION_MIN", "0")))
+    parser.add_argument("--classic-max-aspect", type=float, default=float(env("CLASSIC_MAX_ASPECT", "3.2")))
+    parser.add_argument("--classic-refine-hull", type=int, choices=[0, 1], default=0,
+                        help="Experimentelle lokale Rumpfschaetzung um den Farbkandidaten")
     parser.add_argument("--classic-min-area", type=int, default=int(env("CLASSIC_MIN_AREA", "40")))
     parser.add_argument("--classic-max-area", type=int, default=int(env("CLASSIC_MAX_AREA", "3000")))
     parser.add_argument("--classic-log-interval", type=float, default=float(env("CLASSIC_LOG_INTERVAL", "1.5")))
@@ -140,7 +165,28 @@ def parse_args():
     parser.add_argument("--no-loop", dest="loop", action="store_false")
     parser.add_argument("--display-width", type=int, default=int(env("DISPLAY_WIDTH", "640")))
     parser.add_argument("--display-height", type=int, default=int(env("DISPLAY_HEIGHT", "360")))
-    return parser.parse_args()
+    args = parser.parse_args()
+    if args.classic_profile:
+        try:
+            profile = json.loads(Path(args.classic_profile).read_text(encoding="utf-8"))
+            if not isinstance(profile, dict) or profile.get("schema_version") != 1:
+                raise ValueError("Unbekanntes Profilformat.")
+            for name, value in validate_settings(profile.get("parameters")).items():
+                setattr(args, name, value)
+        except (OSError, ValueError) as exc:
+            parser.error(f"Parameterprofil konnte nicht geladen werden: {exc}")
+    try:
+        validate_settings(settings_from_args(args))
+    except ValueError as exc:
+        parser.error(str(exc))
+    args.calibration_model = None
+    if args.calibration:
+        try:
+            args.calibration_model = PlanarCalibration.load(args.calibration)
+            args.calibration_model.validate_context(video_digest(args.video_file), [args.display_width, args.display_height])
+        except (OSError, ValueError) as exc:
+            parser.error(f"Kalibrierung konnte nicht geladen werden: {exc}")
+    return args
 
 
 class TemplateTracker:
@@ -227,8 +273,9 @@ class ClassicBoatProcessor:
         bright_min = max(0, min(255, self.args.classic_bright_min))
         saturation_max = max(0, min(255, self.args.classic_saturation_max))
         bright_mask = cv2.inRange(blur, bright_min, 255)
-        white_mask = cv2.inRange(hsv, (0, 0, bright_min), (179, saturation_max, 255))
-        mask = cv2.bitwise_and(bright_mask, white_mask)
+        color_mask = cv2.inRange(hsv, (self.args.classic_hue_min, self.args.classic_saturation_min, bright_min),
+                                (self.args.classic_hue_max, saturation_max, 255))
+        mask = cv2.bitwise_and(bright_mask, color_mask)
 
         roi_mask = numpy.zeros((height, width), dtype=numpy.uint8)
         roi_mask[y1:y2, x1:x2] = 255
@@ -266,7 +313,7 @@ class ClassicBoatProcessor:
                 continue
 
             aspect = width / float(height)
-            if aspect < 0.18 or aspect > 3.2:
+            if aspect < 0.18 or aspect > self.args.classic_max_aspect:
                 continue
 
             center = (x + width // 2, y + height // 2)
@@ -293,6 +340,11 @@ class ClassicBoatProcessor:
         cv2.rectangle(frame, (x, y), (x + width, y + height), color, thickness)
         cv2.circle(frame, (cx, cy), 4, (0, 0, 255), -1)
         cv2.circle(frame, (mx, my), 4, (255, 255, 0), -1)
+        if selected and "measurement_bbox" in candidate:
+            hx, hy, hw, hh = candidate["measurement_bbox"]
+            cv2.rectangle(frame, (hx, hy), (hx+hw, hy+hh), (220, 80, 220), 1)
+            cv2.putText(frame, "Rumpf lokal: " + candidate["refinement_status"],
+                        (10, frame.shape[0]-10), cv2.FONT_HERSHEY_SIMPLEX, .4, (220, 80, 220), 1)
 
         if selected:
             label = f"{self.label} {candidate['area']:.0f}"
@@ -316,7 +368,7 @@ class ClassicBoatProcessor:
                 cv2.LINE_AA,
             )
 
-    def annotate(self, frame, roi, candidates):
+    def annotate(self, frame, roi, candidates, selected):
         x1, y1, x2, y2 = roi
         cv2.rectangle(frame, (x1, y1), (x2, y2), (95, 95, 95), 1)
         origin = (max(0, x2 - 1), max(0, y2 - 1))
@@ -333,19 +385,24 @@ class ClassicBoatProcessor:
             1,
             cv2.LINE_AA,
         )
-        if candidates:
-            measurement_point = candidates[0]["measurement_point"]
+        if selected is not None:
+            measurement_point = selected["measurement_point"]
             cv2.line(frame, origin, measurement_point, (0, 190, 255), 2, cv2.LINE_AA)
-        for candidate in candidates[1:8]:
-            self.draw_candidate(frame, candidate, color=(80, 170, 80), selected=False)
-        if candidates:
-            self.draw_candidate(frame, candidates[0], color=(0, 200, 255), selected=True)
+        for candidate in candidates[:8]:
+            if candidate is not selected:
+                self.draw_candidate(frame, candidate, color=(80, 170, 80), selected=False)
+        if selected is not None:
+            self.draw_candidate(frame, selected, color=(0, 200, 255), selected=True)
 
-    def process(self, frame, view_name):
+    def process(self, frame, view_name, tracker=None, video_time=None):
         images = self.build_pipeline_images(frame)
         candidates = self.find_candidates(images["morph"])
         roi = images["roi"]
-        selected = candidates[0] if candidates else None
+        selected = tracker.update(candidates, video_time) if tracker is not None else (candidates[0] if candidates else None)
+        if selected is not None and self.args.classic_refine_hull:
+            refined = refine_hull(frame, selected, roi)
+            candidates = [refined if candidate is selected else candidate for candidate in candidates]
+            selected = refined
         view_name = (view_name or "overlay").lower()
 
         if view_name == "gray":
@@ -364,18 +421,24 @@ class ClassicBoatProcessor:
         else:
             output = frame.copy()
 
-        self.annotate(output, roi, candidates)
+        self.annotate(output, roi, candidates, selected)
+        if tracker is not None:
+            cv2.putText(output, f"Tracking: {tracker.status}  ID: {tracker.track_id or '-'}",
+                        (10, 48), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 255), 2, cv2.LINE_AA)
         diagnostics = {
             "candidate": selected,
             "candidate_count": len(candidates),
             "roi": roi,
             "view": view_name,
+            "track_status": tracker.status if tracker is not None else "detection_only",
+            "track_reason": tracker.reason if tracker is not None else "largest_candidate",
+            "track_id": tracker.track_id if tracker is not None else None,
         }
         return output, diagnostics
 
 
 class VideoFileWorker(QObject):
-    frameReady = Signal(object)
+    frameReady = Signal(object, int, float)
     statusChanged = Signal(str)
     logAdded = Signal(str)
     loopRestarted = Signal()
@@ -649,7 +712,7 @@ class VideoFileWorker(QObject):
                     f"YOLO aktiv: asynchron, jedes {detect_every}. Frame, imgsz={self.args.yolo_imgsz}, Box-Haltezeit={self.args.detection_hold:.1f}s."
                 )
         else:
-            self.logAdded.emit("YOLO ist deaktiviert. Video laeuft ohne Erkennung.")
+            self.logAdded.emit("YOLO ist deaktiviert. Klassische Bildverarbeitung wird separat in der Oberflaeche angewendet.")
 
         try:
             while not self.stop_requested:
@@ -664,6 +727,7 @@ class VideoFileWorker(QObject):
                         self.logAdded.emit("Videoende erreicht. Starte wieder von vorne.")
                         self.loopRestarted.emit()
                         cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
+                        self.frame_index = 0
                         continue
                     break
 
@@ -672,7 +736,7 @@ class VideoFileWorker(QObject):
                     self.maybe_start_detection(frame, detect_every, fps)
                     frame = self.draw_detections(frame)
 
-                self.frameReady.emit(frame)
+                self.frameReady.emit(frame, self.frame_index, self.frame_index / fps)
                 self.frame_index += 1
 
                 for _ in range(frame_skip - 1):
@@ -690,6 +754,118 @@ class VideoFileWorker(QObject):
             cap.release()
             self.statusChanged.emit(STATUS[0])
             self.finished.emit()
+
+
+class ClassicSettingsDialog(QDialog):
+    """Preview on a frozen frame; only Apply changes the measurement pipeline."""
+
+    def __init__(self, args, frame, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("Klassische Bildverarbeitung einstellen")
+        self.preview_frame = frame.copy() if frame is not None else None
+        self.preview_args = SimpleNamespace(**vars(args))
+        self.controls = {}
+        layout = QVBoxLayout(self)
+        form = QFormLayout()
+        for name, label, minimum, maximum, default in SETTING_FIELDS:
+            control = QDoubleSpinBox() if isinstance(default, float) else QSpinBox()
+            control.setRange(minimum, maximum)
+            if isinstance(default, float):
+                control.setDecimals(1)
+                control.setSingleStep(0.5)
+            control.setValue(getattr(args, name))
+            self.controls[name] = control
+            control.valueChanged.connect(self.refresh_preview)
+            form.addRow(label, control)
+        layout.addLayout(form)
+        self.preview_label = QLabel()
+        self.preview_label.setMinimumSize(640, 180)
+        self.preview_label.setAlignment(Qt.AlignCenter)
+        layout.addWidget(self.preview_label)
+        self.feedback = QLabel()
+        self.feedback.setWordWrap(True)
+        layout.addWidget(self.feedback)
+        profile_row = QHBoxLayout()
+        for title, callback in (("Profil laden", self.load_profile),
+                                ("Profil speichern", self.save_profile),
+                                ("Standardwerte", self.reset_defaults)):
+            button = QPushButton(title)
+            button.clicked.connect(callback)
+            profile_row.addWidget(button)
+        layout.addLayout(profile_row)
+        self.buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        self.buttons.button(QDialogButtonBox.Ok).setText("Uebernehmen")
+        self.buttons.button(QDialogButtonBox.Cancel).setText("Abbrechen")
+        self.buttons.accepted.connect(self.accept)
+        self.buttons.rejected.connect(self.reject)
+        layout.addWidget(self.buttons)
+        self.refresh_preview()
+
+    def values(self):
+        return validate_settings({name: control.value() for name, control in self.controls.items()})
+
+    def refresh_preview(self):
+        try:
+            values = self.values()
+        except ValueError as exc:
+            self.feedback.setText(str(exc))
+            self.buttons.button(QDialogButtonBox.Ok).setEnabled(False)
+            return
+        self.buttons.button(QDialogButtonBox.Ok).setEnabled(True)
+        for name, value in values.items():
+            setattr(self.preview_args, name, value)
+        if self.preview_frame is None:
+            self.preview_label.setText("Fuer eine Vorschau zuerst ein Video starten.")
+            self.feedback.setText("Parameter gueltig. Alle Koordinaten beziehen sich auf das Anzeigebild.")
+            return
+        processor = ClassicBoatProcessor(self.preview_args)
+        overlay, diagnostics = processor.process(self.preview_frame.copy(), "overlay")
+        mask, _ = processor.process(self.preview_frame.copy(), "morph")
+        combined = numpy.hstack((overlay, mask))
+        rgb = cv2.cvtColor(combined, cv2.COLOR_BGR2RGB)
+        image = QImage(rgb.data, rgb.shape[1], rgb.shape[0], rgb.strides[0], QImage.Format_RGB888).copy()
+        self.preview_label.setPixmap(QPixmap.fromImage(image).scaled(640, 240, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+        self.feedback.setText(
+            f"Links: Overlay. Rechts: Morphologie. Kandidaten: {diagnostics['candidate_count']}. "
+            "Vorschau auf einem festen Frame; es werden keine Messpunkte gespeichert."
+        )
+
+    def reset_defaults(self):
+        self.set_values({name: default for name, _, _, _, default in SETTING_FIELDS})
+
+    def set_values(self, values):
+        for name, control in self.controls.items():
+            control.blockSignals(True)
+            control.setValue(values[name])
+            control.blockSignals(False)
+        self.refresh_preview()
+
+    def load_profile(self):
+        path, _ = QFileDialog.getOpenFileName(self, "Parameterprofil laden", str(BASE_DIR), "JSON (*.json)")
+        if not path:
+            return
+        try:
+            profile = json.loads(Path(path).read_text(encoding="utf-8"))
+            if not isinstance(profile, dict) or profile.get("schema_version") != 1:
+                raise ValueError("Unbekanntes Profilformat.")
+            self.set_values(validate_settings(profile.get("parameters")))
+        except (OSError, ValueError) as exc:
+            self.feedback.setText(f"Profil konnte nicht geladen werden: {exc}")
+
+    def save_profile(self):
+        try:
+            values = self.values()
+        except ValueError as exc:
+            self.feedback.setText(str(exc))
+            return
+        path, _ = QFileDialog.getSaveFileName(self, "Parameterprofil speichern", str(BASE_DIR / "classic_profile.json"), "JSON (*.json)")
+        if not path:
+            return
+        try:
+            Path(path).write_text(json.dumps({"schema_version": 1, "parameters": values}, indent=2) + "\n", encoding="utf-8")
+            self.feedback.setText(f"Profil gespeichert: {path}")
+        except OSError as exc:
+            self.feedback.setText(f"Profil konnte nicht gespeichert werden: {exc}")
 
 
 class VideoSandboxWidget(QWidget):
@@ -716,6 +892,12 @@ class VideoSandboxWidget(QWidget):
         self.is_paused = False
         self.resume_after_manual_selection = False
         self.classic_processor = ClassicBoatProcessor(args)
+        self.classic_tracker = ClassicTargetTracker()
+        self.classic_frame_records = []
+        self.current_frame_index = None
+        self.current_video_time = None
+        self.last_tracking_status = None
+        self.latest_measurement_status = "searching"
         self.classic_log_time = 0.0
         self.classic_last_log_key = None
         self.classic_no_candidate_logged = False
@@ -723,7 +905,10 @@ class VideoSandboxWidget(QWidget):
         self.trajectory_points = []
         self.classic_measurement_index = 0
         self.classic_loop_index = 0
+        self.classic_segment_index = 0
         self.map_margin = 16
+        self.calibration = None
+        self.calibration_registry = {}
 
         self.resize(1180, 720)
         self.setMinimumSize(980, 620)
@@ -746,7 +931,7 @@ class VideoSandboxWidget(QWidget):
         video_layout.setContentsMargins(0, 0, 0, 0)
         video_layout.setSpacing(10)
 
-        title = QLabel("Live Uebertragung")
+        title = QLabel("Video-Sandbox · klassische Bildverarbeitung")
         title.setAlignment(Qt.AlignCenter)
         title.setStyleSheet("font-size: 24px; font-weight: bold;")
         video_layout.addWidget(title)
@@ -762,7 +947,7 @@ class VideoSandboxWidget(QWidget):
         self.rubber_band = QRubberBand(QRubberBand.Rectangle, self.video_view.viewport())
         video_layout.addWidget(self.video_view, 1)
 
-        map_title = QLabel("Kartenansicht")
+        map_title = self.map_title = QLabel("Kartenansicht · Bildkoordinaten (Pixel)")
         map_title.setStyleSheet("font-size: 14px; font-weight: bold;")
         video_layout.addWidget(map_title)
 
@@ -791,6 +976,8 @@ class VideoSandboxWidget(QWidget):
         self.pause_button.clicked.connect(self.toggle_pause)
         self.manual_track_button.clicked.connect(self.activate_manual_selection)
         self.clear_tracking_button.clicked.connect(self.clear_manual_tracking)
+        if args.calibration_model is not None:
+            self.apply_calibration(args.calibration_model)
 
     def setup_logs_panel(self):
         self.logs_panel = QWidget(self)
@@ -863,6 +1050,8 @@ class VideoSandboxWidget(QWidget):
         status_row.addWidget(self.status_value_label)
 
         self.connect_button = QPushButton("Verbinden")
+        self.video_file_button = QPushButton("Video auswaehlen")
+        self.video_file_button.clicked.connect(self.select_video_file)
         self.pause_button = QPushButton("Pause")
         self.record_button = QPushButton("Aufnehmen")
         self.stop_record_button = QPushButton("Stop")
@@ -884,6 +1073,11 @@ class VideoSandboxWidget(QWidget):
         self.classic_view_combo.setEnabled(self.args.use_classic)
         self.classic_checkbox.stateChanged.connect(self.on_classic_enabled_changed)
         self.classic_view_combo.currentIndexChanged.connect(self.on_classic_view_changed)
+        self.classic_settings_button = QPushButton("Erkennung einstellen / Profile")
+        self.classic_settings_button.clicked.connect(self.edit_classic_settings)
+        self.restart_classic_tracking_button = QPushButton("Ziel neu erfassen")
+        self.restart_classic_tracking_button.clicked.connect(self.restart_classic_tracking)
+        self.tracking_status_label = QLabel("Tracking: searching")
         mapping_title = QLabel("Kartierung")
         mapping_title.setStyleSheet("font-weight: bold; margin-top: 4px;")
         self.trajectory_checkbox = QCheckBox("Linie im Video")
@@ -893,6 +1087,18 @@ class VideoSandboxWidget(QWidget):
         self.clear_measurements_button = QPushButton("Punkte loeschen")
         self.save_measurements_button.clicked.connect(self.save_classic_measurements)
         self.clear_measurements_button.clicked.connect(self.clear_classic_measurements)
+        self.save_frame_records_button = QPushButton("Frameprotokoll speichern")
+        self.save_frame_records_button.clicked.connect(self.save_frame_records)
+        self.calibration_status_label = QLabel("Keine Kalibrierung: Pixelkarte")
+        self.calibration_status_label.setWordWrap(True)
+        self.calibration_button = QPushButton("Bodenebene kalibrieren")
+        self.calibration_load_button = QPushButton("Kalibrierung laden")
+        self.calibration_clear_button = QPushButton("Pixelkarte verwenden")
+        self.calibration_button.clicked.connect(self.edit_calibration)
+        self.calibration_load_button.clicked.connect(self.load_calibration)
+        self.calibration_clear_button.clicked.connect(self.clear_calibration)
+        self.reference_button = QPushButton("Videoreferenzen markieren")
+        self.reference_button.clicked.connect(self.edit_references)
         measurement_row = QHBoxLayout()
         measurement_row.setSpacing(6)
         measurement_row.addWidget(self.save_measurements_button)
@@ -914,6 +1120,7 @@ class VideoSandboxWidget(QWidget):
 
         layout.addWidget(title)
         layout.addLayout(status_row)
+        layout.addWidget(self.video_file_button)
         layout.addWidget(self.connect_button)
         layout.addWidget(self.pause_button)
         layout.addLayout(record_row)
@@ -922,11 +1129,142 @@ class VideoSandboxWidget(QWidget):
         layout.addWidget(classic_title)
         layout.addWidget(self.classic_checkbox)
         layout.addWidget(self.classic_view_combo)
+        layout.addWidget(self.classic_settings_button)
+        layout.addWidget(self.tracking_status_label)
+        layout.addWidget(self.restart_classic_tracking_button)
         layout.addWidget(mapping_title)
         layout.addWidget(self.trajectory_checkbox)
         layout.addLayout(measurement_row)
+        layout.addWidget(self.save_frame_records_button)
+        layout.addWidget(self.calibration_status_label)
+        layout.addWidget(self.calibration_button)
+        layout.addWidget(self.calibration_load_button)
+        layout.addWidget(self.calibration_clear_button)
+        layout.addWidget(self.reference_button)
 
-        self.logs_layout.insertWidget(0, self.controls_panel)
+        controls_scroll = QScrollArea(self.logs_panel)
+        controls_scroll.setWidgetResizable(True)
+        controls_scroll.setWidget(self.controls_panel)
+        controls_scroll.setMinimumHeight(320)
+        controls_scroll.setMaximumHeight(530)
+        self.logs_layout.insertWidget(0, controls_scroll, 2)
+
+    def select_video_file(self):
+        if self.thread is not None:
+            self.add_log("Zum Videowechsel zuerst Trennen klicken.")
+            return
+        path, _ = QFileDialog.getOpenFileName(self, "Testvideo auswaehlen", str(BASE_DIR),
+                                            "Videos (*.mp4 *.avi *.mov *.mkv);;Alle Dateien (*)")
+        if path:
+            self.args.video_file = path
+            self.clear_calibration()
+            self.current_canvas_frame = None
+            self.start_measurement_segment()
+            self.add_log(f"Video ausgewaehlt: {path}")
+
+    def start_measurement_segment(self):
+        self.classic_segment_index += 1
+        self.trajectory_points.clear()
+        self.classic_tracker.reset()
+        self.last_tracking_status = None
+        self.latest_measurement_status = "searching"
+        if hasattr(self, "tracking_status_label"):
+            self.tracking_status_label.setText("Tracking: searching")
+        self.update_map_view()
+
+    def restart_classic_tracking(self):
+        self.start_measurement_segment()
+        self.add_log("Ziel neu erfassen: Warte auf einen eindeutigen, stabilen Kandidaten.")
+
+    def apply_calibration(self, calibration):
+        calibration.validate_context(video_digest(self.args.video_file), [self.args.display_width, self.args.display_height])
+        self.calibration = calibration
+        self.calibration_registry[calibration.calibration_id] = calibration.to_dict()
+        label = "Synthetische Demo (m)" if calibration.unit == "synthetic_m" else "Lokale Bodenkoordinaten (m)"
+        self.calibration_status_label.setText(f"{label}; Kontrollfehler max. {calibration.control_errors.max():.4f} m")
+        self.map_title.setText(f"Kartenansicht · {label}")
+        self.map_label.setMaximumHeight(260)
+        self.map_label.setMinimumHeight(220)
+        self.start_measurement_segment()
+
+    def clear_calibration(self):
+        self.calibration = None
+        self.calibration_status_label.setText("Keine Kalibrierung: Pixelkarte")
+        self.map_title.setText("Kartenansicht · Bildkoordinaten (Pixel)")
+        self.map_label.setMinimumHeight(135)
+        self.map_label.setMaximumHeight(170)
+        self.start_measurement_segment()
+
+    def load_calibration(self):
+        if not self.args.video_file:
+            self.add_log("Zuerst die zugehoerige Videodatei auswaehlen.")
+            return
+        filename, _ = QFileDialog.getOpenFileName(self, "Kalibrierung laden", str(BASE_DIR), "JSON (*.json)")
+        if filename:
+            try:
+                self.apply_calibration(PlanarCalibration.load(filename))
+            except (OSError, ValueError) as exc:
+                self.add_log(f"Kalibrierung nicht geladen: {exc}")
+
+    def edit_calibration(self):
+        if self.current_canvas_frame is None or self.current_frame_index is None:
+            self.add_log("Fuer die Kalibrierung zuerst ein Video starten und einen Referenzframe waehlen.")
+            return
+        resume = self.worker is not None and not self.is_paused
+        if resume:
+            self.set_paused(True, log_message=False)
+        try:
+            dialog = CalibrationDialog(self.current_canvas_frame, video_digest(self.args.video_file),
+                                       self.current_frame_index, self.calibration, self)
+            if dialog.exec() == QDialog.Accepted:
+                self.apply_calibration(dialog.calibration)
+        except (OSError, ValueError) as exc:
+            self.add_log(f"Kalibrierung nicht angewendet: {exc}")
+        finally:
+            if resume and self.worker is not None:
+                self.set_paused(False, log_message=False)
+
+    def edit_references(self):
+        if not self.args.video_file:
+            self.add_log("Fuer Referenzmarkierungen zuerst ein Video auswaehlen.")
+            return
+        resume = self.worker is not None and not self.is_paused
+        if resume:
+            self.set_paused(True, log_message=False)
+        try:
+            dialog = ReferenceDialog(self.args.video_file, [self.args.display_width, self.args.display_height],
+                                     fit_frame_to_canvas, self.current_frame_index or 0, self)
+            dialog.exec()
+        except (OSError, ValueError) as exc:
+            self.add_log(f"Referenzmarkierung nicht geoeffnet: {exc}")
+        finally:
+            if resume and self.worker is not None:
+                self.set_paused(False, log_message=False)
+
+    def ground_measurement(self, candidate):
+        calibration = self.calibration
+        point = calibration.project(candidate["measurement_point"]) if calibration and candidate else None
+        status = "pixel_only" if calibration is None else ("no_measurement" if candidate is None else
+                                                           ("inside_reference_area" if point is not None else "outside_reference_area"))
+        return {"calibration_id": calibration.calibration_id if calibration else None,
+                "ground_unit": calibration.unit if calibration else None,
+                "mapping_status": status, "ground_x_m": float(point[0]) if point is not None else None,
+                "ground_y_m": float(point[1]) if point is not None else None}
+
+    def edit_classic_settings(self):
+        resume = self.worker is not None and not self.is_paused
+        if resume:
+            self.set_paused(True, log_message=False)
+        dialog = ClassicSettingsDialog(self.args, self.current_canvas_frame, self)
+        if dialog.exec() == QDialog.Accepted:
+            values = dialog.values()
+            if values != settings_from_args(self.args):
+                for name, value in values.items():
+                    setattr(self.args, name, value)
+                self.start_measurement_segment()
+                self.add_log("Erkennung angepasst; neuer Messabschnitt. Bisherige CSV-Messpunkte bleiben erhalten.")
+        if resume and self.worker is not None:
+            self.set_paused(False, log_message=False)
 
     def add_log(self, text):
         timestamp = datetime.now().strftime("%H:%M:%S")
@@ -982,6 +1320,7 @@ class VideoSandboxWidget(QWidget):
         self.args.use_classic = enabled
         self.classic_view_combo.setEnabled(enabled)
         self.classic_no_candidate_logged = False
+        self.start_measurement_segment()
         if enabled:
             self.add_log(
                 "Klassische Bildverarbeitung aktiviert: Grau -> Gauss -> Maske -> Morphologie -> Konturen."
@@ -994,9 +1333,22 @@ class VideoSandboxWidget(QWidget):
         self.args.classic_view = view
         self.add_log(f"Klassische Ansicht: {self.classic_view_combo.currentText()}")
 
-    def apply_classic_processing(self, frame):
-        output, diagnostics = self.classic_processor.process(frame, self.current_classic_view())
+    def process_classic_frame(self, frame, view_name, frame_index=None, video_time=None):
+        # A direct still-image preview has no source clock and stays detection-only.
+        tracker = self.classic_tracker if video_time is not None else None
+        output, diagnostics = self.classic_processor.process(frame, view_name, tracker, video_time)
+        diagnostics.update(frame_index=frame_index, video_time_seconds=video_time)
         self.record_classic_measurement(diagnostics)
+        status = diagnostics["track_status"]
+        self.tracking_status_label.setText(f"Tracking: {status}  ID: {diagnostics['track_id'] or '-'}")
+        if tracker is not None and status != self.last_tracking_status:
+            self.add_log(f"Tracking: {status} ({diagnostics['track_reason']})")
+            self.last_tracking_status = status
+        return output, diagnostics
+
+    def apply_classic_processing(self, frame):
+        output, diagnostics = self.process_classic_frame(frame, self.current_classic_view(),
+                                                       self.current_frame_index, self.current_video_time)
         self.draw_trajectory(output)
         self.update_map_view()
         self.log_classic_diagnostics(diagnostics)
@@ -1004,7 +1356,30 @@ class VideoSandboxWidget(QWidget):
 
     def record_classic_measurement(self, diagnostics):
         candidate = diagnostics.get("candidate")
+        ground = self.ground_measurement(candidate)
+        self.latest_measurement_status = diagnostics.get("track_status", "detection_only")
+        self.classic_frame_records.append({
+            "frame_index": diagnostics.get("frame_index"),
+            "video_time_seconds": diagnostics.get("video_time_seconds"),
+            "loop": self.classic_loop_index, "segment": self.classic_segment_index,
+            "video_file": str(Path(self.args.video_file).resolve()) if self.args.video_file else "",
+            "candidate_count": diagnostics.get("candidate_count", 0),
+            "measured": int(candidate is not None),
+            "track_status": diagnostics.get("track_status", "detection_only"),
+            "track_reason": diagnostics.get("track_reason", "largest_candidate"),
+            "track_id": diagnostics.get("track_id"),
+            "measurement_x": candidate["measurement_point"][0] if candidate else None,
+            "measurement_y": candidate["measurement_point"][1] if candidate else None,
+            **self.refinement_record(candidate),
+        })
+        self.classic_frame_records[-1].update(settings_from_args(self.args))
+        self.classic_frame_records[-1].update(ground)
+        self.classic_frame_records[-1].update(canvas_width=self.args.display_width,
+                                             canvas_height=self.args.display_height)
+        self.classic_frame_records[-1].update({f"tracking_{key}": value for key, value in asdict(self.classic_tracker.config).items()})
         if candidate is None:
+            if self.trajectory_points and self.trajectory_points[-1] is not None:
+                self.trajectory_points.append(None)
             return
 
         x, y, width, height = candidate["bbox"]
@@ -1019,8 +1394,16 @@ class VideoSandboxWidget(QWidget):
         self.classic_measurement_index += 1
         row = {
             "index": self.classic_measurement_index,
+            "frame_index": diagnostics.get("frame_index"),
+            "video_time_seconds": diagnostics.get("video_time_seconds"),
+            "track_id": diagnostics.get("track_id"),
+            "track_status": diagnostics.get("track_status", "detection_only"),
             "timestamp": datetime.now().isoformat(timespec="milliseconds"),
             "loop": self.classic_loop_index,
+            "segment": self.classic_segment_index,
+            "video_file": str(Path(self.args.video_file).resolve()) if self.args.video_file else "",
+            "canvas_width": self.args.display_width,
+            "canvas_height": self.args.display_height,
             "label": self.args.classic_label,
             "origin": "roi_bottom_right",
             "roi_axis_x": "left",
@@ -1041,23 +1424,50 @@ class VideoSandboxWidget(QWidget):
             "roi_measurement_y": roi_measurement_y,
             "area": round(candidate["area"], 2),
             "view": diagnostics.get("view", ""),
+            **self.refinement_record(candidate),
         }
+        row.update(settings_from_args(self.args))
+        row.update(ground)
+        row.update({f"tracking_{key}": value for key, value in asdict(self.classic_tracker.config).items()})
         self.classic_measurements.append(row)
         self.trajectory_points.append((measurement_x, measurement_y))
 
         if len(self.trajectory_points) > 600:
             self.trajectory_points = self.trajectory_points[-600:]
 
+    @staticmethod
+    def refinement_record(candidate):
+        seed = candidate.get("seed_measurement_point", candidate["measurement_point"]) if candidate else (None, None)
+        box = candidate.get("measurement_bbox", candidate["bbox"]) if candidate else (None,)*4
+        return dict(seed_measurement_x=seed[0], seed_measurement_y=seed[1],
+                    measurement_bbox_x=box[0], measurement_bbox_y=box[1],
+                    measurement_bbox_w=box[2], measurement_bbox_h=box[3],
+                    refinement_status=candidate.get("refinement_status", "disabled") if candidate else "no_measurement")
+
     def draw_trajectory(self, frame):
         if not self.trajectory_checkbox.isChecked() or len(self.trajectory_points) < 2:
             return
 
-        points = self.smoothed_points(self.trajectory_points[-300:])
-        for start, end in zip(points, points[1:]):
-            cv2.line(frame, start, end, (255, 180, 0), 2, cv2.LINE_AA)
+        segments = self.trajectory_segments(300)
+        for points in segments:
+            for start, end in zip(points, points[1:]):
+                cv2.line(frame, start, end, (255, 180, 0), 2, cv2.LINE_AA)
 
-        last_point = points[-1]
-        cv2.circle(frame, last_point, 5, (255, 255, 255), 1, cv2.LINE_AA)
+        if segments and self.trajectory_points[-1] is not None:
+            cv2.circle(frame, segments[-1][-1], 5, (255, 255, 255), 1, cv2.LINE_AA)
+
+    def trajectory_segments(self, limit=600):
+        segments, current = [], []
+        for point in self.trajectory_points[-limit:]:
+            if point is None:
+                if current:
+                    segments.append(self.smoothed_points(current))
+                    current = []
+            else:
+                current.append(point)
+        if current:
+            segments.append(self.smoothed_points(current))
+        return segments
 
     def smoothed_points(self, points):
         window = max(1, int(getattr(self.args, "map_smoothing", 1)))
@@ -1108,6 +1518,12 @@ class VideoSandboxWidget(QWidget):
         return x, y
 
     def build_map_frame(self, width, height):
+        if self.calibration is not None:
+            status = self.latest_measurement_status
+            if self.trajectory_points and self.trajectory_points[-1] is not None and self.calibration.project(self.trajectory_points[-1]) is None:
+                status += " / ausserhalb Referenzflaeche"
+            return render_ground_map(self.calibration, self.trajectory_points[-600:], width, height,
+                                     status, self.args.map_smoothing)
         frame = numpy.full((height, width, 3), (245, 245, 245), dtype=numpy.uint8)
         margin = self.map_margin
         available_rect = (margin, margin + 8, width - margin, height - margin)
@@ -1139,24 +1555,23 @@ class VideoSandboxWidget(QWidget):
             cv2.line(frame, (gx, y1), (gx, y2), (215, 215, 215), 1)
             cv2.line(frame, (x1, gy), (x2, gy), (215, 215, 215), 1)
 
-        display_points = self.smoothed_points(self.trajectory_points[-600:])
-        mapped_points = [
-            self.map_point_from_video_point(point, roi, map_rect)
-            for point in display_points
-        ]
-
-        if len(mapped_points) >= 2:
-            polyline = numpy.array(mapped_points, dtype=numpy.int32).reshape((-1, 1, 2))
-            cv2.polylines(frame, [polyline], False, (0, 145, 255), 2, cv2.LINE_AA)
+        mapped_segments = [[self.map_point_from_video_point(point, roi, map_rect) for point in segment]
+                           for segment in self.trajectory_segments()]
+        for mapped_points in mapped_segments:
+            if len(mapped_points) >= 2:
+                polyline = numpy.array(mapped_points, dtype=numpy.int32).reshape((-1, 1, 2))
+                cv2.polylines(frame, [polyline], False, (0, 145, 255), 2, cv2.LINE_AA)
             cv2.circle(frame, mapped_points[0], 4, (70, 130, 70), -1, cv2.LINE_AA)
 
-        if mapped_points:
-            cv2.line(frame, origin, mapped_points[-1], (0, 190, 255), 2, cv2.LINE_AA)
-            cv2.circle(frame, mapped_points[-1], 5, (0, 0, 220), -1, cv2.LINE_AA)
-            cv2.circle(frame, mapped_points[-1], 7, (255, 255, 255), 1, cv2.LINE_AA)
+        if mapped_segments and self.trajectory_points[-1] is not None:
+            current_point = mapped_segments[-1][-1]
+            cv2.line(frame, origin, current_point, (0, 190, 255), 2, cv2.LINE_AA)
+            cv2.circle(frame, current_point, 5, (0, 0, 220), -1, cv2.LINE_AA)
+            cv2.circle(frame, current_point, 7, (255, 255, 255), 1, cv2.LINE_AA)
             cv2.circle(frame, origin, 4, (40, 40, 40), -1, cv2.LINE_AA)
 
-        status = f"Loop {self.classic_loop_index}  Punkte {len(self.trajectory_points)}"
+        point_count = sum(len(segment) for segment in mapped_segments)
+        status = f"Loop {self.classic_loop_index}  Punkte {point_count}  {self.latest_measurement_status}"
         cv2.putText(
             frame,
             status,
@@ -1206,16 +1621,38 @@ class VideoSandboxWidget(QWidget):
             writer = csv.DictWriter(csv_file, fieldnames=fieldnames)
             writer.writeheader()
             writer.writerows(self.classic_measurements)
+        self.save_calibration_sidecar(file_name)
 
         self.add_log(f"Messpunkte gespeichert: {file_name}")
 
     def clear_classic_measurements(self):
         self.classic_measurements.clear()
+        self.classic_frame_records.clear()
         self.trajectory_points.clear()
         self.classic_measurement_index = 0
         self.classic_loop_index = 0
-        self.update_map_view()
+        self.start_measurement_segment()
         self.add_log("Messpunkte und Trajektorie geloescht.")
+
+    def save_frame_records(self):
+        if not self.classic_frame_records:
+            self.add_log("Keine Frames zum Speichern.")
+            return
+        file_name, _ = QFileDialog.getSaveFileName(self, "Frameprotokoll speichern",
+            str(BASE_DIR / f"frames_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv"), "CSV-Dateien (*.csv)")
+        if not file_name:
+            return
+        with Path(file_name).open("w", newline="", encoding="utf-8") as output:
+            writer = csv.DictWriter(output, fieldnames=list(self.classic_frame_records[0]))
+            writer.writeheader()
+            writer.writerows(self.classic_frame_records)
+        self.save_calibration_sidecar(file_name)
+        self.add_log(f"Frameprotokoll gespeichert: {file_name}")
+
+    def save_calibration_sidecar(self, filename):
+        if self.calibration_registry:
+            Path(filename).with_suffix(".calibrations.json").write_text(
+                json.dumps(self.calibration_registry, indent=2) + "\n", encoding="utf-8")
 
     def log_classic_diagnostics(self, diagnostics):
         candidate = diagnostics.get("candidate")
@@ -1396,6 +1833,17 @@ class VideoSandboxWidget(QWidget):
             self.stop_video()
 
     def start_video(self):
+        if not self.args.video_file:
+            self.select_video_file()
+            if not self.args.video_file:
+                return
+        if self.calibration is not None:
+            try:
+                self.calibration.validate_context(video_digest(self.args.video_file), [self.args.display_width, self.args.display_height])
+            except (OSError, ValueError) as exc:
+                self.clear_calibration()
+                self.add_log(f"Kalibrierung deaktiviert: {exc}")
+        self.start_measurement_segment()
         self.update_status(STATUS[2])
         self.is_paused = False
         self.pause_button.setText("Pause")
@@ -1442,8 +1890,7 @@ class VideoSandboxWidget(QWidget):
     def on_loop_restarted(self):
         self.clear_manual_tracking("Manuelles Tracking geloescht: Video startet von vorne.")
         self.classic_loop_index += 1
-        self.trajectory_points.clear()
-        self.update_map_view()
+        self.start_measurement_segment()
         self.add_log(f"Trajektorie neu gestartet: Loop {self.classic_loop_index}.")
 
     def toggle_pause(self):
@@ -1494,7 +1941,9 @@ class VideoSandboxWidget(QWidget):
         self.is_recording_requested = False
         self.add_log("Aufnahme stoppen angefordert.")
 
-    def update_frame(self, frame):
+    def update_frame(self, frame, frame_index=None, video_time=None):
+        self.current_frame_index = frame_index
+        self.current_video_time = video_time
         raw_frame = fit_frame_to_canvas(frame, self.args.display_width, self.args.display_height)
         raw_frame = numpy.ascontiguousarray(raw_frame)
         self.current_canvas_frame = raw_frame.copy()

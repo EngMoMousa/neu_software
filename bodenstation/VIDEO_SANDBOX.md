@@ -1,5 +1,94 @@
 # Video-Sandbox ohne GStreamer
 
+## Weiterentwicklung ab 20.10.2026
+
+Eine dritte, zuvor unbenutzte Aufnahme ist mit unveraenderten Profilen geprueft.
+`bash run_demo.sh --clip 50259 --gui` oeffnet sie mit dem Farbprofil.
+Ergebnis, reproduzierbarer Prueflauf und archivierter Quellstand:
+[Transfercheck](video_sandbox/TRANSFER_TEST.md).
+
+Neu: Mit `Videoreferenzen markieren` lassen sich Rohbilder unabhaengig von
+Detektions-Overlays mit Rumpfboxen, Abwesenheit oder nicht beurteilbaren Zielen
+markieren. `bash run_evaluation.sh --refresh` im Sandboxordner berechnet den
+festen Vergleich von sieben Varianten. Neu ist eine zuschaltbare lokale
+Rumpfschaetzung (`classic_refine_hull=1`, Profil `mixkit_1911_hull.json`).
+Violett zeigt die geschaetzte Messbox; die zeitliche Zuordnung nutzt weiterhin
+den urspruenglichen Farbkandidaten. Bedienung und Ergebnisse:
+[Referenzauswertung](video_sandbox/AUSWERTUNG.md).
+
+Unter `Kartierung` stehen jetzt `Bodenebene kalibrieren`, `Kalibrierung laden`
+und `Pixelkarte verwenden` bereit. Die Transformation ist an Video und
+Canvasgroesse gebunden und benoetigt bekannte Bodenreferenzen sowie eine
+feste Kamera. Eine synthetische Demo mit bekanntem Massstab prueft den gesamten
+Weg bis in den Export. Bedienung und Grenzen: [Kalibrierung](video_sandbox/KALIBRIERUNG.md).
+
+Aktuell sind zeitliche Zuordnung, Verluststatus, unterbrochene Kartenlinien
+und HSV-Farbfenster implementiert. Quellframe und Videozeit werden bis in den
+Export durchgereicht. Verhalten, Nachweise und aktuelle Ergebnisvideos stehen
+im [Tracking-Test](video_sandbox/TRACKING_TEST.md). Mit `Ziel neu erfassen`
+beginnt nach einem Verlust eine neue automatische Zielbestaetigung.
+`Frameprotokoll speichern` exportiert auch Frames ohne Messung.
+
+Die Sandbox ist der aktuelle Entwicklungsschwerpunkt. Der Ablauf bis zur Abgabe
+steht in [PROJEKTPLAN.md](../PROJEKTPLAN.md).
+
+Inzwischen sind zwei Internetvideos lokal getestet. Mit `bash run_demo.sh --gui`
+im Sandboxordner startet die gepruefte Segelboot-Demo automatisch mit passendem
+Parameterprofil. Fehlende Videos werden geladen und per SHA-256 geprueft.
+Ergebnisse und Gegenprobe: [REALVIDEO_TEST.md](video_sandbox/REALVIDEO_TEST.md).
+
+Auf macOS/Linux aus dem Projektordner starten:
+
+```bash
+cd bodenstation/video_sandbox
+bash start_video_sandbox.sh
+```
+
+Auf Windows im selben Unterordner `./start_video_sandbox.ps1` ausfuehren.
+Beide Skripte verwenden jetzt eine eigene `.venv` im Sandboxordner und
+`requirements.txt`. YOLO ist standardmaessig aus und wird nur bei
+`DISABLE_YOLO=0` zusaetzlich installiert. Fuer die klassische Pipeline sind weder
+Modellgewichte noch GStreamer erforderlich.
+
+1. `Video auswaehlen` waehlen und eine lokale Videodatei oeffnen.
+2. Mit `Verbinden` die Wiedergabe starten.
+3. `Erkennung einstellen / Profile` oeffnen (rechts gegebenenfalls scrollen).
+4. ROI-Grenzen in Prozent des Anzeigebilds, Helligkeit, Saettigung und Flaechen
+   einstellen. Links erscheint das Overlay, rechts die Morphologie-Maske.
+5. Mit `Uebernehmen` anwenden oder mit `Abbrechen` verwerfen.
+6. Unter `Kartierung` die Messpunkte als CSV speichern.
+
+Beim Einstellen pausiert eine laufende Wiedergabe. Die Vorschau arbeitet auf
+einem festen Frame und erzeugt keine Messpunkte. Danach wird die Wiedergabe
+fortgesetzt, falls sie zuvor lief. `Profil speichern` und `Profil laden` verwenden
+JSON mit `schema_version: 1` und einem `parameters`-Objekt. Ein Profil speichert
+die Erkennungsparameter; Videoquelle und Kalibrierung gehoeren nicht dazu.
+
+Beim Anwenden geaenderter Parameter, beim Videowechsel und bei einem neuen Start
+beginnt ein neuer Messabschnitt (`segment`). Die bisherige sichtbare Linie wird
+zurueckgesetzt. Vorhandene CSV-Zeilen bleiben erhalten und enthalten neben den
+bisherigen Feldern jetzt auch `segment`, `video_file`, `canvas_width`,
+`canvas_height` und die Erkennungsparameter. Prozentangaben beziehen sich
+auf den gesamten Canvas, einschliesslich moeglicher schwarzer Raender.
+
+Die Karte zeigt weiterhin **Pixel**, keine Meter oder GPS-Koordinaten.
+Ein Kandidat ist eine Detektion nach den Filtern, kein unabhaengiger Nachweis
+fuer eine korrekte Objektzuordnung.
+
+Automatische Tests mit synthetischen Bildern (aus dem Projektordner):
+
+```bash
+QT_QPA_PLATFORM=offscreen bodenstation/video_sandbox/.venv/bin/python -m unittest discover -s bodenstation/video_sandbox -p 'test_*.py' -v
+```
+
+Die folgenden Abschnitte beschreiben den bisherigen Bootvideo-Stand. Die oben
+beschriebenen Startskripte und die Videoauswahl ersetzen die bisherige Bindung
+an die Empfaenger-Umgebung. Der urspruengliche Videodatensatz muss separat
+bereitgestellt werden; seine historischen Kennzahlen wurden noch nicht mit
+dieser Erweiterung reproduziert.
+
+## Bisheriger Bootvideo-Stand
+
 Diese Sandbox ist fuer Windows gedacht, wenn der echte Empfaenger wegen fehlendem `gi`/PyGObject nicht startet.
 
 Der Fehler

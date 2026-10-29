@@ -9,7 +9,44 @@ Diese Anleitung ist der praktische Ablauf fuer spaetere Tests, wenn:
 
 Der alte Signaling-Server `46.225.21.2:8080` war am 10.08.2026 nicht erreichbar. Deshalb wird der Signaling-Server lokal auf der Bodenstation gestartet und der Jetson verbindet sich ueber die Tailscale-IP des Laptops.
 
-## Arbeitsstand am 15.10.2026: Mac eingerichtet, Jetson noch nicht verfuegbar
+## Liveanzeige im Browser: vorbereiteter Empfangsweg
+
+Die C922-USB-Kamera wurde auf dem Jetson mit Rohbild YUY2, 640 × 480 und
+30 fps aufgenommen und lokal mit `ximagesink` angezeigt. Ein Browser-Empfaenger
+fuer den Mac ist jetzt unter `http://127.0.0.1:8081` vorbereitet.
+Start und aktueller Nachweis: [USB-Kamera im Mac-Browser](BROWSER_LIVE.md).
+Das echte Jetson-Livebild auf dem Mac ist noch zu pruefen.
+
+## Arbeitsstand am 29.10.2026: Beide Geraete im selben Tailnet
+
+- Mac: `macbook-pro-von-mo`, Tailscale-IP `100.89.99.65`.
+- Jetson: `mb-desktop`, Tailscale-IP `100.64.225.27`.
+- Beide Geraete wurden in der Tailscale-App online angezeigt.
+- Vom Benutzer auf dem Mac ausgefuehrt: `ping -c 4 100.64.225.27`;
+  vier Antworten, 0 % Paketverlust, RTT 42,164 bis 682,234 ms.
+  Die IP-Verbindung ist damit belegt; Livevideo wurde dadurch noch nicht getestet.
+- Beim Serverstart fehlten Node.js und npm auf dem Mac. Node.js 22.23.4 mit
+  npm 10.9.9 wurde aus dem offiziellen, SHA-256-geprueften macOS-Intel-Archiv
+  im Benutzerordner installiert. `~/.local/bin` wird ueber `~/.zprofile`
+  zum Suchpfad hinzugefuegt; das Serverstartskript erkennt diesen Pfad auch
+  in bereits geoeffneten Terminals.
+- `npm ci` und der Signaling-Integrationstest (`npm test`, SDP/ICE-Weiterleitung,
+  ungueltige Nachrichten und Wiederverbindung) sind auf diesem Mac bestanden.
+- Signaling-Server gestartet: `ws://0.0.0.0:8080`. Lokale TCP-Pruefungen auf
+  `127.0.0.1:8080` und `100.89.99.65:8080` sind erfolgreich.
+- Vom Benutzer auf dem Jetson ausgefuehrt:
+  `nc -vz 100.89.99.65 8080` meldet `succeeded`.
+  Der Signaling-Port ist somit ueber Tailscale vom Jetson erreichbar.
+- Ein erneuter Mac-Serverstart meldet erwartungsgemaess einen belegten Port;
+  der bestehende Node-Prozess lauscht bereits auf TCP 8080 und wird weiterverwendet.
+- Naechste Huerde: Der native WebRTC-Empfaenger ist auf diesem Mac noch nicht
+  eingerichtet. In der geprueften System-Python-Umgebung fehlen `gi`, PySide6,
+  OpenCV und websockets; `gst-launch-1.0` sowie eine Empfaenger-`.venv` sind
+  nicht vorhanden. Die getrennte Video-Sandbox ersetzt diese WebRTC-Abhaengigkeiten
+  nicht. Kamera/Plugins auf dem Jetson und native Empfangsumgebung auf dem Mac
+  sind vor dem Livevideonachweis zu pruefen beziehungsweise einzurichten.
+
+## Historischer Arbeitsstand am 15.10.2026: Mac eingerichtet, Jetson noch nicht verfuegbar
 
 - Tailscale ist auf dem Mac installiert und erfolgreich angemeldet.
 - Laut Screenshot ist `macbook-pro-von-mo` online, Tailscale-IP: `100.89.99.65`.

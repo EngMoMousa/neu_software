@@ -1,0 +1,27 @@
+{
+  "reference_kind": "synthetic",
+  "frames": 120,
+  "measurements": 118,
+  "provenance": {
+    "video_sha256": "49919037aaca2acfdb6076acce5d9d3466e8fb2957854b5d66f302f11baec31c",
+    "calibration_sha256": "f71f9bd7a6351a60a3d72bf3701e58d8abee9bd12537ba2d59eee9e997f09d19",
+    "pipeline_sha256": "de0aa63f280740a73d1dd86ed3c9524ec5523439c71d96cf949373c043984338",
+    "generator_sha256": "017bb2461cdb45678fca6325fb99c9d1279161235f00a3811f42bbcb264b51e4"
+  },
+  "artifacts": {
+    "measurements.csv": "baf76486ac7e8b71447cd97082604e727b0ebe31549fc2bf9b7038e1134a6c11",
+    "frames.csv": "e302cb6d4e75c8a4013a00fcfb398ceade3520e24699d34a4251cffdfef082ec",
+    "annotated.mp4": "14462ea24e5875dbfa992df34788e1631717bbddbb3a1522357c13b450eacbf2",
+    "ground_truth.csv": "f49f1d7e5919db6384cd232073fbe39042051d92e22518bfc972d404b661c1a3"
+  },
+  "unit": "synthetic_m",
+  "plane_size_m": [
+    20,
+    12
+  ],
+  "trajectory_error_rms_m": 0.01953074255868811,
+  "trajectory_error_max_m": 0.02861459630339176,
+  "control_error_max_m": 9.739636741317752e-15,
+  "calibration_id": "cfe73bda1b14400695c6",
+  "limitation": "Known synthetic camera and plane only; not real-world measurement accuracy."
+}

@@ -1,0 +1,251 @@
+{
+  "schema_version": 1,
+  "protocol": {
+    "schema_version": 1,
+    "clip": "50259",
+    "declared_before_raw_review_and_detector_run_utc": "2026-10-20T18:17:13.168821+00:00",
+    "video_sha256": "9d191d6d6e8f608745c8ca88ef3e44d93c0c0c46fc323d225d1eefd98f0371f9",
+    "pipeline_sha256": "de0aa63f280740a73d1dd86ed3c9524ec5523439c71d96cf949373c043984338",
+    "evaluator_sha256": "7aa03ff30caf68b3d2474d4e811a239ed6be72ad9086040b8d6abbb517ea8bdb",
+    "canvas_size": [
+      640,
+      360
+    ],
+    "frame_count": 559,
+    "fps": 23.976023976023978,
+    "tolerance_px": 8.0,
+    "sample_indices": [
+      0,
+      50,
+      101,
+      152,
+      202,
+      253,
+      304,
+      355,
+      405,
+      456,
+      507,
+      558
+    ],
+    "annotation_file": "mixkit_50259.json",
+    "annotation_sha256": "999d680341af1eb5a2014bcb9804a9313f6fdfebe39d7111b4d07c4e7420bab2",
+    "variants": [
+      {
+        "run_id": "detection_color",
+        "baseline": true,
+        "profile": "mixkit_1911.json",
+        "profile_sha256": "66a16fdac0d2b29127f774c6f7f670be6db8abbe3664a838a0d95219ca70d949"
+      },
+      {
+        "run_id": "detection_hull",
+        "baseline": true,
+        "profile": "mixkit_1911_hull.json",
+        "profile_sha256": "3ad235864f1feb497deb8304ef16930ac092d7e24862663854d54de899b4930f"
+      },
+      {
+        "run_id": "tracking_color",
+        "baseline": false,
+        "profile": "mixkit_1911.json",
+        "profile_sha256": "66a16fdac0d2b29127f774c6f7f670be6db8abbe3664a838a0d95219ca70d949"
+      },
+      {
+        "run_id": "tracking_hull",
+        "baseline": false,
+        "profile": "mixkit_1911_hull.json",
+        "profile_sha256": "3ad235864f1feb497deb8304ef16930ac092d7e24862663854d54de899b4930f"
+      }
+    ],
+    "scope": "One previously unused source. Sparse Codex visual annotations, not independent human ground truth. Any later tuning makes this source development data.",
+    "references_locked_before_detector_run_utc": "2026-10-20T18:19:08.617694+00:00"
+  },
+  "protocol_sha256": "a5b819539056e170fe52ad505fa65dd829a243b5fa283337d7e08d5363b6e6dd",
+  "source": {
+    "title": "Two people paddling near a paradise beach",
+    "page": "https://mixkit.co/free-stock-video/two-people-paddling-near-a-paradise-beach-50259/",
+    "download": "https://assets.mixkit.co/videos/50259/50259-720.mp4",
+    "sha256": "9d191d6d6e8f608745c8ca88ef3e44d93c0c0c46fc323d225d1eefd98f0371f9",
+    "license": "https://mixkit.co/license/#videoFree",
+    "download_date": "2026-10-20",
+    "default_profile": "mixkit_1911.json",
+    "evaluation_role": "initial transfer check; no detector tuning on this clip"
+  },
+  "runner_sha256": "ef29341ad844bc91df4cdff759275af7ba816dd183f481ff9553bcb241bb49ac",
+  "protocol_validator_sha256": "9d519d4c1cd32b6dffbb93e95775def644072750e0c49de8316aba6f1cc86d74",
+  "gui_validation": {
+    "protocol_sha256": "a5b819539056e170fe52ad505fa65dd829a243b5fa283337d7e08d5363b6e6dd",
+    "gui_check_sha256": "2af8625fa96e2a740b7cf35d2d01128ee9313c3dd2d28f4030ade1066685dfec",
+    "screenshot_sha256": "fe305b64ec25bb2d9138f95780b8e875e6737dbb1c6ff5d3caa18dd2bf8b8241"
+  },
+  "snapshot_sha256": "42afd8067ebc6907b912d13323ca94421460519ad6a1d7020406cb21893c6a1b",
+  "runs": [
+    {
+      "run_id": "detection_color",
+      "baseline": true,
+      "profile": "mixkit_1911.json",
+      "profile_sha256": "66a16fdac0d2b29127f774c6f7f670be6db8abbe3664a838a0d95219ca70d949",
+      "metrics": {
+        "sample_count": 12,
+        "tolerance_px": 8.0,
+        "matched": 12,
+        "mislocalized": 0,
+        "missed": 0,
+        "false_positive": 0,
+        "correct_absence": 0,
+        "excluded": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "position_error_mean_px": 3.968715201698771,
+        "position_error_rms_px": 4.301162633521314,
+        "position_error_max_px": 7.280109889280519,
+        "frames": 559,
+        "raw_detection_frames": 559,
+        "measurement_frames": 559,
+        "longest_measurement_gap_frames": 0,
+        "longest_measurement_gap_seconds": 0.0,
+        "limitation": "One previously unused source. Sparse Codex visual annotations, not independent human ground truth. Any later tuning makes this source development data."
+      },
+      "tracking_states": {
+        "detection_only": 559
+      },
+      "candidate_count_histogram": {
+        "2": 83,
+        "1": 476
+      },
+      "summary_sha256": "7328fea1132bc79f721f3fb2a88cd02293e190cbc35858a4e4386a44511738e5",
+      "artifacts": {
+        "measurements.csv": "e1f1de375b6c0926ced97d59989d40a529dd77687a4914665f57d7ef3a0fdec5",
+        "frames.csv": "091e1511e8ea1fd2d61bf50b3235a10ae3c7670a9114815efa0c65d8541b97b2",
+        "annotated.mp4": "4ff7c4b4a46256fee23a78ddb6139a57d603db4e7f2fe395f973786d044c2f24"
+      }
+    },
+    {
+      "run_id": "detection_hull",
+      "baseline": true,
+      "profile": "mixkit_1911_hull.json",
+      "profile_sha256": "3ad235864f1feb497deb8304ef16930ac092d7e24862663854d54de899b4930f",
+      "metrics": {
+        "sample_count": 12,
+        "tolerance_px": 8.0,
+        "matched": 12,
+        "mislocalized": 0,
+        "missed": 0,
+        "false_positive": 0,
+        "correct_absence": 0,
+        "excluded": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "position_error_mean_px": 5.026858338188801,
+        "position_error_rms_px": 5.377421934967226,
+        "position_error_max_px": 7.211102550927979,
+        "frames": 559,
+        "raw_detection_frames": 559,
+        "measurement_frames": 559,
+        "longest_measurement_gap_frames": 0,
+        "longest_measurement_gap_seconds": 0.0,
+        "limitation": "One previously unused source. Sparse Codex visual annotations, not independent human ground truth. Any later tuning makes this source development data."
+      },
+      "tracking_states": {
+        "detection_only": 559
+      },
+      "candidate_count_histogram": {
+        "2": 83,
+        "1": 476
+      },
+      "summary_sha256": "70097a26e5220d0322a9a3c3c990cbda7e21e86b1864b3786dc9292dbfdce890",
+      "artifacts": {
+        "measurements.csv": "dd342c6074edd7f8cda9b31d752a93e2c945e1eb42a7bdccb2d7120f824afa37",
+        "frames.csv": "d2fcf8f5d01b742736bfde02f5b4770974b7db85836bd9719023185b8d842268",
+        "annotated.mp4": "95ecd8a875e4d7b1ee9deacb4512cc290e74ebf601a9009e75e26a34b7791c36"
+      }
+    },
+    {
+      "run_id": "tracking_color",
+      "baseline": false,
+      "profile": "mixkit_1911.json",
+      "profile_sha256": "66a16fdac0d2b29127f774c6f7f670be6db8abbe3664a838a0d95219ca70d949",
+      "metrics": {
+        "sample_count": 12,
+        "tolerance_px": 8.0,
+        "matched": 11,
+        "mislocalized": 0,
+        "missed": 1,
+        "false_positive": 0,
+        "correct_absence": 0,
+        "excluded": 0,
+        "precision": 1.0,
+        "recall": 0.9166666666666666,
+        "f1": 0.9565217391304348,
+        "position_error_mean_px": 3.8659602642538604,
+        "position_error_rms_px": 4.221158824088691,
+        "position_error_max_px": 7.280109889280519,
+        "frames": 559,
+        "raw_detection_frames": 559,
+        "measurement_frames": 550,
+        "longest_measurement_gap_frames": 9,
+        "longest_measurement_gap_seconds": 0.37537499999999996,
+        "limitation": "One previously unused source. Sparse Codex visual annotations, not independent human ground truth. Any later tuning makes this source development data."
+      },
+      "tracking_states": {
+        "searching": 7,
+        "acquiring": 2,
+        "tracking": 550
+      },
+      "candidate_count_histogram": {
+        "2": 83,
+        "1": 476
+      },
+      "summary_sha256": "332d25fd6da0553dc4441013d32f865410a9a526eb3ea69361e27e1a08a8ac5a",
+      "artifacts": {
+        "measurements.csv": "e3214f403db3f35b5d6dd9deb0e8ce05adfdf937b896ead8e49211ecee823eba",
+        "frames.csv": "8675fd454dbd07607e0939964f6aef84fb698c212eb71c57918d6c31e126f2c3",
+        "annotated.mp4": "af68f90fd2f1a274b794364ed6ca1fcd56182a95ac76fe11c9ebf55e41075e60"
+      }
+    },
+    {
+      "run_id": "tracking_hull",
+      "baseline": false,
+      "profile": "mixkit_1911_hull.json",
+      "profile_sha256": "3ad235864f1feb497deb8304ef16930ac092d7e24862663854d54de899b4930f",
+      "metrics": {
+        "sample_count": 12,
+        "tolerance_px": 8.0,
+        "matched": 11,
+        "mislocalized": 0,
+        "missed": 1,
+        "false_positive": 0,
+        "correct_absence": 0,
+        "excluded": 0,
+        "precision": 1.0,
+        "recall": 0.9166666666666666,
+        "f1": 0.9565217391304348,
+        "position_error_mean_px": 4.82829068248524,
+        "position_error_rms_px": 5.178627406773132,
+        "position_error_max_px": 7.0,
+        "frames": 559,
+        "raw_detection_frames": 559,
+        "measurement_frames": 550,
+        "longest_measurement_gap_frames": 9,
+        "longest_measurement_gap_seconds": 0.37537499999999996,
+        "limitation": "One previously unused source. Sparse Codex visual annotations, not independent human ground truth. Any later tuning makes this source development data."
+      },
+      "tracking_states": {
+        "searching": 7,
+        "acquiring": 2,
+        "tracking": 550
+      },
+      "candidate_count_histogram": {
+        "2": 83,
+        "1": 476
+      },
+      "summary_sha256": "24bbfc57f7e17959acdac1cb2ccf6dad790c782c48e2cabf0d20da52d539df17",
+      "artifacts": {
+        "measurements.csv": "cdc89f25cc8eaae781f63d9f188d8ef0f076c007bcd2cc8280f0f7f2ac3de9f5",
+        "frames.csv": "c16b240daedee8497262fc39f276622d522ec8ab4cb4a9c5ec129e48472c4f9d",
+        "annotated.mp4": "1ccb08c8e671cc8baedcf690d83ec2901b4dcf24b60a63be230e9c7d5db19df3"
+      }
+    }
+  ]
+}

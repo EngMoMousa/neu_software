@@ -1,0 +1,15 @@
+frame_index,video_time_seconds,visibility,reference_x,reference_y,measurement_x,measurement_y,track_id,error_px,outcome,notes
+0,0.0,visible,145.5,121.0,145.0,115.0,,6.020797289396147,matched,
+75,1.25125,visible,202.0,122.0,198.0,124.0,,4.47213595499958,matched,
+150,2.5025,visible,256.0,126.0,252.0,122.0,,5.656854249492381,matched,
+225,3.75375,visible,312.0,129.0,302.0,124.0,,11.180339887498949,mislocalized,
+301,5.021683333333334,visible,367.5,130.0,368.0,126.0,,4.031128874149275,matched,
+376,6.2729333333333335,visible,428.5,135.0,427.0,129.0,,6.18465843842649,matched,
+451,7.524183333333333,visible,485.5,135.0,488.0,133.0,,3.2015621187164243,matched,
+526,8.775433333333334,visible,545.5,138.0,546.0,134.0,,4.031128874149275,matched,
+602,10.043366666666667,visible,600.0,139.0,601.0,136.0,,3.1622776601683795,matched,
+650,10.844166666666666,uncertain,,,631.0,135.0,,,excluded,Hull clipped at right image boundary; full-hull anchor not observable
+669,11.161150000000001,uncertain,,,638.0,132.0,,,excluded,Only a small border fragment remains
+677,11.294616666666666,absent,,,,,,,correct_absence,
+752,12.545866666666667,absent,,,,,,,correct_absence,
+828,13.8138,absent,,,,,,,correct_absence,

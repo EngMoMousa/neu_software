@@ -1,0 +1,10 @@
+{
+  "archive_sha256": "42afd8067ebc6907b912d13323ca94421460519ad6a1d7020406cb21893c6a1b",
+  "all_archived_file_hashes_verified": true,
+  "fresh_video_download_and_full_replay_passed": true,
+  "variant_metrics_identical": true,
+  "replay_directory": "/var/folders/sy/8jnpb9t51b17zt57fxw6sqbr0000gn/T/drone_transfer_replay_1aw9x51e",
+  "frames_per_variant": 559,
+  "variants": 4,
+  "recreated_archive_byte_identical": true
+}

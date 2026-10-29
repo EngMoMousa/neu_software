@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jetson · Livebild</title><link rel="stylesheet" href="/style.css">
+<main>
+  <header><div><p class="eyebrow">DROHNE / BODENSTATION</p><h1>Jetson Livebild</h1></div><span id="badge">Getrennt</span></header>
+  <section class="screen"><video id="video" autoplay playsinline muted controls></video>
+    <div id="placeholder"><span class="camera">◉</span><h2>Bereit für die USB-Kamera</h2><p>Zuerst verbinden, danach den Sender auf dem Jetson starten.</p></div>
+  </section>
+  <section class="toolbar"><div><button id="connect">Empfang verbinden</button><button id="disconnect" disabled>Trennen</button><button id="play" hidden>Bild starten</button></div><p id="stats">Noch keine Videobilder</p></section>
+  <p id="status" role="status">Der Empfang ist noch nicht gestartet.</p>
+  <section class="steps"><div><span>01</span><h3>Mac verbinden</h3><p>„Empfang verbinden“ öffnet die Verbindung zum laufenden Signaling-Server.</p></div><div><span>02</span><h3>Jetson starten</h3><p>Lokalen Kameratest mit Strg+C beenden. Dann den vorbereiteten Sender starten.</p></div><div><span>03</span><h3>Livebild prüfen</h3><p>Erst neue Videobilder bestätigen den Empfang. Ein Porttest allein reicht nicht.</p></div></section>
+  <details><summary>Verbindungseinstellungen</summary><div class="settings">
+    <label>Signaling-Server<input id="url" value="ws://127.0.0.1:8080"></label>
+    <label>Empfänger-ID<input id="receiver" value="pcB"></label><label>Sender-ID<input id="sender" value="pcA"></label>
+  </div></details>
+  <details><summary>Verbindungsprotokoll</summary><pre id="log"></pre></details>
+  <footer>Liveanzeige · keine Aufnahme gespeichert · Kartierung und Bildverarbeitung bleiben in der separaten Sandbox.</footer>
+</main><script src="/receiver.js"></script><script src="/app.js"></script>
+</html>

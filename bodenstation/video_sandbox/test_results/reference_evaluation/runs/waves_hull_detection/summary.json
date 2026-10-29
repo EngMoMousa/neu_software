@@ -1,0 +1,89 @@
+{
+  "source": {
+    "title": "Boat in the open sea",
+    "page": "https://mixkit.co/free-stock-video/boat-in-the-open-sea-1911/",
+    "download": "https://assets.mixkit.co/videos/1911/1911-720.mp4",
+    "sha256": "aaccaeaab5fa0a85fde79b58bf6ec9969dba5cd531e208a58565b929fd56637a",
+    "license": "https://mixkit.co/license/#videoFree",
+    "download_date": "2026-10-20"
+  },
+  "profile": {
+    "schema_version": 1,
+    "parameters": {
+      "classic_roi_left": 0.0,
+      "classic_roi_top": 5.0,
+      "classic_roi_right": 100.0,
+      "classic_roi_bottom": 65.0,
+      "classic_bright_min": 110,
+      "classic_saturation_max": 255,
+      "classic_min_area": 8,
+      "classic_max_area": 3000,
+      "classic_hue_min": 5,
+      "classic_hue_max": 50,
+      "classic_saturation_min": 20,
+      "classic_max_aspect": 8.0,
+      "classic_refine_hull": 1
+    }
+  },
+  "effective_classic_parameters": {
+    "classic_roi_left": 0.0,
+    "classic_roi_top": 5.0,
+    "classic_roi_right": 100.0,
+    "classic_roi_bottom": 65.0,
+    "classic_bright_min": 110,
+    "classic_saturation_max": 255,
+    "classic_min_area": 8,
+    "classic_max_area": 3000,
+    "classic_hue_min": 5,
+    "classic_hue_max": 50,
+    "classic_saturation_min": 20,
+    "classic_max_aspect": 8.0,
+    "classic_refine_hull": 1
+  },
+  "provenance": {
+    "video_sha256": "aaccaeaab5fa0a85fde79b58bf6ec9969dba5cd531e208a58565b929fd56637a",
+    "profile_sha256": "3ad235864f1feb497deb8304ef16930ac092d7e24862663854d54de899b4930f",
+    "pipeline_sha256": "de0aa63f280740a73d1dd86ed3c9524ec5523439c71d96cf949373c043984338"
+  },
+  "artifacts": {
+    "measurements.csv": "71e5aa5665493c9a917f9085d311f20dd3ee9a3082a7fce762e994539c46e79d",
+    "frames.csv": "36ecc26a19b7544662cf152bff021c17753bf63c33b604640a1adb07c9670b03",
+    "annotated.mp4": "0f7ad2fed05c2af57c194ab550d923e53fec084f4f67ca5d9f9131a03463db31"
+  },
+  "source_size": [
+    1280,
+    720
+  ],
+  "canvas_size": [
+    640,
+    360
+  ],
+  "fps": 59.94005994005994,
+  "frames_expected": 829,
+  "frames_decoded": 829,
+  "duration_seconds": 13.830483333333333,
+  "frames_with_candidate": 670,
+  "frames_with_raw_candidates": 670,
+  "frames_with_measurement": 670,
+  "association_mode": "largest_candidate",
+  "tracking_config": {
+    "max_speed": 120.0,
+    "position_tolerance": 6.0,
+    "max_gap": 0.35,
+    "area_ratio": 2.5,
+    "confirm_seconds": 0.08,
+    "confirm_samples": 3
+  },
+  "tracking_states": {
+    "detection_only": 829
+  },
+  "detection_coverage_percent": 80.82026537997588,
+  "raw_detection_coverage_percent": 80.82026537997588,
+  "measurement_coverage_percent": 80.82026537997588,
+  "candidate_count_max": 1,
+  "pipeline_ms_median": 4.13812800000013,
+  "pipeline_ms_p95": 5.004584200000295,
+  "timing_scope": "processing, association and record creation; excludes decode, map, GUI rendering and video encoding",
+  "units": "pixels; image-relative, no camera-motion compensation or metric calibration",
+  "validation_limit": "coverage is not detection accuracy; twelve snapshots available for visual review"
+}

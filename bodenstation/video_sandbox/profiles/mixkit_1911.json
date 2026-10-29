@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "parameters": {
+    "classic_roi_left": 0.0,
+    "classic_roi_top": 5.0,
+    "classic_roi_right": 100.0,
+    "classic_roi_bottom": 65.0,
+    "classic_bright_min": 110,
+    "classic_saturation_max": 255,
+    "classic_min_area": 8,
+    "classic_max_area": 3000,
+    "classic_hue_min": 5,
+    "classic_hue_max": 50,
+    "classic_saturation_min": 20,
+    "classic_max_aspect": 8.0
+  }
+}

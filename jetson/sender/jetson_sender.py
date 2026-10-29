@@ -3,6 +3,9 @@ import asyncio
 import json
 import os
 import threading
+import faulthandler
+
+from jetson_pipeline import build_pipeline
 
 import gi
 import websockets
@@ -26,6 +29,8 @@ def parse_args():
     parser.add_argument("--device", default=env("CAMERA_DEVICE", "/dev/video0"))
     parser.add_argument("--width", type=int, default=int(env("VIDEO_WIDTH", "1280")))
     parser.add_argument("--height", type=int, default=int(env("VIDEO_HEIGHT", "720")))
+    parser.add_argument("--raw-format", default=env("RAW_FORMAT", "YUY2"))
+    parser.add_argument("--check-pipeline", action="store_true", help="30 Kamerabilder bis zum RTP-Encoder ohne WebRTC pruefen")
     parser.add_argument("--fps", type=int, default=int(env("VIDEO_FPS", "30")))
     parser.add_argument("--bitrate-kbps", type=int, default=int(env("BITRATE_KBPS", "4000")))
     parser.add_argument(
@@ -48,8 +53,13 @@ class JetsonSender:
         self.negotiation_started = False
         self.remote_desc_set = False
         self.pending_remote_ice = []
+        self.offer_promise = None
+        self.local_offer = None
+        self.remote_answer = None
+        self.remote_promise = None
 
         Gst.init(None)
+        print("GStreamer:", Gst.version_string(), flush=True)
         self.glib_loop = GLib.MainLoop()
         threading.Thread(target=self.glib_loop.run, daemon=True).start()
 
@@ -71,63 +81,7 @@ class JetsonSender:
         bus.connect("message", self.on_bus_message)
 
     def pipeline_description(self):
-        source_mode = "usb-mjpeg" if self.args.source == "usb" else self.args.source
-
-        if source_mode == "csi":
-            source = (
-                "nvarguscamerasrc ! "
-                f"video/x-raw(memory:NVMM),width={self.args.width},height={self.args.height},"
-                f"framerate={self.args.fps}/1 ! "
-            )
-        elif source_mode == "usb-mjpeg":
-            source = (
-                f"v4l2src device={self.args.device} do-timestamp=true ! "
-                f"image/jpeg,width={self.args.width},height={self.args.height},"
-                f"framerate={self.args.fps}/1 ! "
-                "jpegdec ! "
-            )
-        else:
-            source = (
-                f"v4l2src device={self.args.device} do-timestamp=true ! "
-                "videoconvert ! videoscale ! "
-                f"video/x-raw,width={self.args.width},height={self.args.height},"
-                f"framerate={self.args.fps}/1,format=I420 ! "
-            )
-
-        if self.args.encoder == "nvv4l2h264enc":
-            if source_mode == "csi":
-                convert_and_encode = (
-                    "nvvidconv ! video/x-raw(memory:NVMM),format=NV12 ! "
-                    f"nvv4l2h264enc bitrate={self.args.bitrate_kbps * 1000} "
-                    f"insert-sps-pps=true iframeinterval={self.args.fps} idrinterval={self.args.fps} ! "
-                )
-            else:
-                convert_and_encode = (
-                    "videoconvert ! nvvidconv ! video/x-raw(memory:NVMM),format=NV12 ! "
-                    f"nvv4l2h264enc bitrate={self.args.bitrate_kbps * 1000} "
-                    f"insert-sps-pps=true iframeinterval={self.args.fps} idrinterval={self.args.fps} ! "
-                )
-        else:
-            if source_mode == "csi":
-                convert_and_encode = "nvvidconv ! video/x-raw,format=I420 ! "
-            elif source_mode == "usb-mjpeg":
-                convert_and_encode = "videoconvert ! video/x-raw,format=I420 ! "
-            else:
-                convert_and_encode = ""
-
-            convert_and_encode += (
-                f"x264enc tune=zerolatency speed-preset=ultrafast bitrate={self.args.bitrate_kbps} "
-                f"key-int-max={self.args.fps} ! "
-            )
-
-        return (
-            source
-            + convert_and_encode
-            + "h264parse config-interval=-1 ! "
-            + "rtph264pay pt=96 config-interval=-1 mtu=1200 ! "
-            + "application/x-rtp,media=video,encoding-name=H264,payload=96 ! "
-            + f"webrtcbin name=sendrecv stun-server={self.args.stun_server}"
-        )
+        return build_pipeline(self.args)
 
     def on_bus_message(self, bus, message):
         if message.type == Gst.MessageType.ERROR:
@@ -148,11 +102,14 @@ class JetsonSender:
         if self.negotiation_started:
             return
         self.negotiation_started = True
-        promise = Gst.Promise.new_with_change_func(self.on_offer_created, element)
-        element.emit("create-offer", None, promise)
+        print("WebRTC: GStreamer meldet Aushandlungsbedarf; erstelle Angebot.", flush=True)
+        self.offer_promise = Gst.Promise.new_with_change_func(self.on_offer_created, element, None)
+        element.emit("create-offer", None, self.offer_promise)
 
-    def on_offer_created(self, promise, element):
-        promise.wait()
+    def on_offer_created(self, promise, element, _notify=None):
+        if promise.wait() != Gst.PromiseResult.REPLIED:
+            print("Offer promise was not replied.", flush=True)
+            return
         reply = promise.get_reply()
         if not reply:
             print("No offer reply from GStreamer.")
@@ -163,17 +120,17 @@ class JetsonSender:
             print("Offer creation failed.")
             return
 
-        element.emit("set-local-description", offer, None)
+        # Boxed SDP belongs to the native promise reply. Read it while that
+        # reply is alive; never capture it for a later asyncio callback.
+        self.local_offer = offer.copy()
+        sdp_text = self.local_offer.sdp.as_text()
+        local_promise = Gst.Promise.new()
+        element.emit("set-local-description", self.local_offer, local_promise)
+        local_promise.interrupt()
+        message = {"to": self.args.receiver_id, "type": "offer", "sdp": sdp_text}
+        print("WebRTC: lokales Angebot erstellt; sende SDP.", flush=True)
         self.loop.call_soon_threadsafe(
-            lambda: self.loop.create_task(
-                self.send_signaling(
-                    {
-                        "to": self.args.receiver_id,
-                        "type": "offer",
-                        "sdp": offer.sdp.as_text(),
-                    }
-                )
-            )
+            lambda: self.loop.create_task(self.send_signaling(message))
         )
 
     def on_ice_candidate(self, element, mlineindex, candidate):
@@ -201,14 +158,21 @@ class JetsonSender:
             print("Could not parse SDP answer.")
             return
 
-        answer = GstWebRTC.WebRTCSessionDescription.new(
+        self.remote_answer = GstWebRTC.WebRTCSessionDescription.new(
             GstWebRTC.WebRTCSDPType.ANSWER,
             sdpmsg,
         )
-        promise = Gst.Promise.new_with_change_func(self.on_remote_desc_set, None)
-        self.webrtc.emit("set-remote-description", answer, promise)
+        self.remote_promise = Gst.Promise.new_with_change_func(self.on_remote_desc_set, None, None)
+        self.webrtc.emit("set-remote-description", self.remote_answer, self.remote_promise)
 
-    def on_remote_desc_set(self, promise, _):
+    def on_remote_desc_set(self, promise, _, _notify=None):
+        if promise.wait() != Gst.PromiseResult.REPLIED:
+            print("Remote description promise was not replied.", flush=True)
+            return
+        reply = promise.get_reply()
+        if reply is not None and reply.has_field("error"):
+            print("Remote description rejected:", reply.get_value("error"), flush=True)
+            return
         print("Answer accepted.")
         self.remote_desc_set = True
 
@@ -246,7 +210,7 @@ class JetsonSender:
 
             result = self.pipeline.set_state(Gst.State.PLAYING)
             print("Pipeline state change:", result)
-            GLib.idle_add(lambda: (self.on_negotiation_needed(self.webrtc), False)[1])
+            # Negotiate only when webrtcbin signals that its RTP caps are ready.
 
             async for raw_message in ws:
                 data = json.loads(raw_message)
@@ -263,5 +227,34 @@ class JetsonSender:
             self.glib_loop.quit()
 
 
+def check_pipeline(args):
+    """Separate the tested camera/encoder/RTP path from native WebRTC startup."""
+    Gst.init(None)
+    description = build_pipeline(args).rsplit("webrtcbin name=sendrecv", 1)[0] + "fakesink sync=false"
+    for source in ("v4l2src ", "nvarguscamerasrc "):
+        if source in description:
+            description = description.replace(source, source + "num-buffers=30 ", 1)
+            break
+    print("Pruefe 30 Kamerabilder mit Encoder und RTP, ohne WebRTC ...", flush=True)
+    pipeline = Gst.parse_launch(description)
+    try:
+        if pipeline.set_state(Gst.State.PLAYING) == Gst.StateChangeReturn.FAILURE:
+            raise RuntimeError("Encoder-Test konnte nicht gestartet werden.")
+        message = pipeline.get_bus().timed_pop_filtered(15 * Gst.SECOND, Gst.MessageType.ERROR | Gst.MessageType.EOS)
+        if message is None:
+            raise RuntimeError("Encoder-Test: nach 15 Sekunden kein regulaeres Ende.")
+        if message.type == Gst.MessageType.ERROR:
+            error, debug = message.parse_error()
+            raise RuntimeError("Encoder-Test: {} ({})".format(error, debug))
+        print("Encoder-Test erfolgreich: 30 Kamerabilder bis RTP verarbeitet.", flush=True)
+    finally:
+        pipeline.set_state(Gst.State.NULL)
+
+
 if __name__ == "__main__":
-    JetsonSender(parse_args()).run()
+    faulthandler.enable()
+    arguments = parse_args()
+    if arguments.check_pipeline:
+        check_pipeline(arguments)
+    else:
+        JetsonSender(arguments).run()

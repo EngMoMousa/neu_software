@@ -1,0 +1,93 @@
+qt.qpa.fonts: Populating font family aliases took 244 ms. Replace uses of missing font family "Segoe UI" with one that exists to avoid this cost. 
+{
+  "source": {
+    "title": "Two people paddling near a paradise beach",
+    "page": "https://mixkit.co/free-stock-video/two-people-paddling-near-a-paradise-beach-50259/",
+    "download": "https://assets.mixkit.co/videos/50259/50259-720.mp4",
+    "sha256": "9d191d6d6e8f608745c8ca88ef3e44d93c0c0c46fc323d225d1eefd98f0371f9",
+    "license": "https://mixkit.co/license/#videoFree",
+    "download_date": "2026-10-20",
+    "default_profile": "mixkit_1911_hull.json",
+    "evaluation_role": "initial transfer check; no detector tuning on this clip"
+  },
+  "profile": {
+    "schema_version": 1,
+    "parameters": {
+      "classic_roi_left": 0.0,
+      "classic_roi_top": 5.0,
+      "classic_roi_right": 100.0,
+      "classic_roi_bottom": 65.0,
+      "classic_bright_min": 110,
+      "classic_saturation_max": 255,
+      "classic_min_area": 8,
+      "classic_max_area": 3000,
+      "classic_hue_min": 5,
+      "classic_hue_max": 50,
+      "classic_saturation_min": 20,
+      "classic_max_aspect": 8.0,
+      "classic_refine_hull": 1
+    }
+  },
+  "effective_classic_parameters": {
+    "classic_roi_left": 0.0,
+    "classic_roi_top": 5.0,
+    "classic_roi_right": 100.0,
+    "classic_roi_bottom": 65.0,
+    "classic_bright_min": 110,
+    "classic_saturation_max": 255,
+    "classic_min_area": 8,
+    "classic_max_area": 3000,
+    "classic_hue_min": 5,
+    "classic_hue_max": 50,
+    "classic_saturation_min": 20,
+    "classic_max_aspect": 8.0,
+    "classic_refine_hull": 1
+  },
+  "provenance": {
+    "video_sha256": "9d191d6d6e8f608745c8ca88ef3e44d93c0c0c46fc323d225d1eefd98f0371f9",
+    "profile_sha256": "3ad235864f1feb497deb8304ef16930ac092d7e24862663854d54de899b4930f",
+    "pipeline_sha256": "de0aa63f280740a73d1dd86ed3c9524ec5523439c71d96cf949373c043984338"
+  },
+  "artifacts": {
+    "measurements.csv": "dd342c6074edd7f8cda9b31d752a93e2c945e1eb42a7bdccb2d7120f824afa37",
+    "frames.csv": "d2fcf8f5d01b742736bfde02f5b4770974b7db85836bd9719023185b8d842268",
+    "annotated.mp4": "95ecd8a875e4d7b1ee9deacb4512cc290e74ebf601a9009e75e26a34b7791c36"
+  },
+  "source_size": [
+    1280,
+    720
+  ],
+  "canvas_size": [
+    640,
+    360
+  ],
+  "fps": 23.976023976023978,
+  "frames_expected": 559,
+  "frames_decoded": 559,
+  "duration_seconds": 23.314958333333333,
+  "frames_with_candidate": 559,
+  "frames_with_raw_candidates": 559,
+  "frames_with_measurement": 559,
+  "association_mode": "largest_candidate",
+  "tracking_config": {
+    "max_speed": 120.0,
+    "position_tolerance": 6.0,
+    "max_gap": 0.35,
+    "area_ratio": 2.5,
+    "confirm_seconds": 0.08,
+    "confirm_samples": 3
+  },
+  "tracking_states": {
+    "detection_only": 559
+  },
+  "detection_coverage_percent": 100.0,
+  "raw_detection_coverage_percent": 100.0,
+  "measurement_coverage_percent": 100.0,
+  "candidate_count_max": 2,
+  "pipeline_ms_median": 4.4616760000000255,
+  "pipeline_ms_p95": 5.488578499999264,
+  "timing_scope": "processing, association and record creation; excludes decode, map, GUI rendering and video encoding",
+  "units": "pixels; image-relative, no camera-motion compensation or metric calibration",
+  "validation_limit": "coverage is not detection accuracy; twelve snapshots available for visual review"
+}
+Ergebnisse: /Users/momousa/FH/Projekte/Drohne/neu_software/bodenstation/video_sandbox/test_results/transfer_evaluation/runs/detection_hull

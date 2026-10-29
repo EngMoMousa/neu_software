@@ -1,0 +1,9 @@
+# Keep executable sources and fingerprinted profiles stable across platforms.
+*.py text eol=lf
+*.sh text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+
+# Preserve original evidence bytes, including CSV CRLF and captured log spacing.
+# Their SHA-256 checksums must survive checkouts on different operating systems.
+bodenstation/video_sandbox/test_results/** -text -whitespace

@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "video_sha256": "aaccaeaab5fa0a85fde79b58bf6ec9969dba5cd531e208a58565b929fd56637a",
+  "canvas_size": [640, 360],
+  "point_definition": "hull_bbox_bottom_center",
+  "annotator": "Codex: visual review of raw source crops with pixel grid; no detector overlays used",
+  "estimated_annotation_uncertainty_px": 3,
+  "notes": "Sparse development references for the whole visible hull, excluding mast and wake. A color-only contour may cover only part of this hull. Border-clipped samples are explicitly excluded.",
+  "samples": [
+    {"frame_index": 0, "visibility": "visible", "bbox": [123, 103, 45, 18]},
+    {"frame_index": 75, "visibility": "visible", "bbox": [177, 102, 50, 20]},
+    {"frame_index": 150, "visibility": "visible", "bbox": [231, 107, 50, 19]},
+    {"frame_index": 225, "visibility": "visible", "bbox": [286, 109, 52, 20]},
+    {"frame_index": 301, "visibility": "visible", "bbox": [343, 116, 49, 14]},
+    {"frame_index": 376, "visibility": "visible", "bbox": [396, 119, 65, 16]},
+    {"frame_index": 451, "visibility": "visible", "bbox": [453, 122, 65, 13]},
+    {"frame_index": 526, "visibility": "visible", "bbox": [517, 123, 57, 15]},
+    {"frame_index": 602, "visibility": "visible", "bbox": [568, 123, 64, 16]},
+    {"frame_index": 650, "visibility": "uncertain", "notes": "Hull clipped at right image boundary; full-hull anchor not observable"},
+    {"frame_index": 669, "visibility": "uncertain", "notes": "Only a small border fragment remains"},
+    {"frame_index": 677, "visibility": "absent"},
+    {"frame_index": 752, "visibility": "absent"},
+    {"frame_index": 828, "visibility": "absent"}
+  ]
+}

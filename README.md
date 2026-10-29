@@ -11,7 +11,68 @@ neu_software/
     sender/
 ```
 
-## Aktueller Wiedereinstieg (15.10.2026)
+## Aktueller Schwerpunkt (20.10.2026)
+
+Ergaenzung vom 29.10.2026: Tailscale-Verbindung und Signaling-Port zwischen
+Mac und Jetson sind geprueft. Die USB-Kamera zeigt lokal ein Bild. Fuer den
+naechsten Test ist ein [Browser-Empfaenger auf dem Mac](bodenstation/BROWSER_LIVE.md)
+vorbereitet; die echte Jetson-Videouebertragung auf den Mac ist noch offen.
+
+Neu ist ein erster Transfercheck mit einer zuvor unbenutzten dritten Aufnahme:
+Die vorhandenen Profile erreichen dort 11 von 12 Referenztreffern mit Tracking.
+Die Rumpfschaetzung ist in diesem Clip weniger genau als der reine Farbfilter;
+sie bleibt optional. Protokoll, Ergebnisse und eingefrorener Replay-Quellstand:
+[Transfercheck](bodenstation/video_sandbox/TRANSFER_TEST.md).
+
+Die Referenzauswertung ist hinzugekommen: Rohbild-Markierungen in der GUI,
+sieben getrennte Verarbeitungsvarianten und ein reproduzierbarer Vergleich von
+Positionsfehlern, Ausfaellen und falschen Treffern. Der Vergleich zeigt auch
+den Versatz des Farbkontur-Messpunkts gegenueber dem ganzen sichtbaren Rumpf.
+Eine zuschaltbare lokale Rumpfschaetzung verringert diesen Fehler im Entwicklungsclip;
+der Vergleich behaelt die bisherigen Varianten und unveraenderten Referenzen bei. Bedienung und Befunde: [Auswertung](bodenstation/video_sandbox/AUSWERTUNG.md).
+
+Neu ist eine gepruefte Kalibrierung fuer eine feste Kamera und eine lokale
+Bodenebene: Referenzpunkte im Standbild, unabhaengige Kontrollpunkte,
+speicherbare Profile und Bodenkoordinaten im Export. Ein kompletter
+synthetischer Durchlauf mit bekanntem Massstab ist ausgefuehrt; fuer die
+Internetvideos bleiben die Werte ohne vermessene Referenzen in Pixeln.
+Bedienung und Nachweis: [Kalibrierung](bodenstation/video_sandbox/KALIBRIERUNG.md).
+Video-Sandbox: 65 automatische Tests. Zusaetzlich sind zehn Tests fuer
+Jetson-Pipeline und Sender-Callbacks sowie acht Signaling-/Browser-Tests lokal bestanden.
+
+Die Sandbox verfolgt Ziele inzwischen zeitlich, protokolliert Quellframe und
+Videozeit und unterbricht Kartenlinien bei Messausfaellen. Ein HSV-Farbfenster
+erfasst jetzt auch den gelblichen Bootsrumpf in der Aufnahme mit Wellen.
+Fuer die Trackingstufe geprueft: komplette Offline- und GUI-Laeufe beider
+Videos. Aktuelle Ergebnisse: [Tracking-Test](bodenstation/video_sandbox/TRACKING_TEST.md).
+
+Wir entwickeln die lokale Video-Sandbox mit klassischer Bildverarbeitung und
+Kartierung weiter. Der [Arbeitsplan bis zur Abgabe](PROJEKTPLAN.md) beschreibt
+Reihenfolge, Abnahmekriterien und offene Nachweise. Die Sandbox bietet jetzt
+Videoauswahl, einen Einstelldialog mit Vorschau und speicherbare Parameterprofile.
+
+Start auf macOS/Linux:
+
+```bash
+cd bodenstation/video_sandbox
+bash start_video_sandbox.sh
+```
+
+Danach `Video auswaehlen`, `Verbinden` und `Erkennung einstellen / Profile` nutzen.
+Details: [Video-Sandbox](bodenstation/VIDEO_SANDBOX.md).
+Das urspruengliche Testvideo ist nicht im Repository enthalten.
+
+Ein erster [Realvideotest ohne zeitliche Zuordnung](bodenstation/video_sandbox/REALVIDEO_TEST.md) ist
+vollstaendig ausgefuehrt: Segelbootaufnahme mit 240/240 Frames und 240 Messpunkten,
+zusaetzlicher GUI-Durchlauf sowie eine schwierige Gegenprobe mit dokumentierten
+Fehlzuordnungen. Videos werden bei Bedarf mit Pruefsummen nachgeladen:
+
+```bash
+cd bodenstation/video_sandbox
+bash run_demo.sh --gui
+```
+
+## Zurueckgestellter Liveverbindungsstand (15.10.2026)
 
 Tailscale ist auf dem Mac eingerichtet (zuletzt `100.89.99.65`). Der Jetson ist
 noch nicht verfuegbar; Netzwerk- und Livevideotest mit ihm stehen aus.
