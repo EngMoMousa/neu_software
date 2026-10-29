@@ -9,13 +9,15 @@ Diese Anleitung ist der praktische Ablauf fuer spaetere Tests, wenn:
 
 Der alte Signaling-Server `46.225.21.2:8080` war am 10.08.2026 nicht erreichbar. Deshalb wird der Signaling-Server lokal auf der Bodenstation gestartet und der Jetson verbindet sich ueber die Tailscale-IP des Laptops.
 
-## Liveanzeige im Browser: vorbereiteter Empfangsweg
+## Liveanzeige im Browser: erfolgreicher Benutzerlauf
 
 Die C922-USB-Kamera wurde auf dem Jetson mit Rohbild YUY2, 640 × 480 und
-30 fps aufgenommen und lokal mit `ximagesink` angezeigt. Ein Browser-Empfaenger
-fuer den Mac ist jetzt unter `http://127.0.0.1:8081` vorbereitet.
+30 fps aufgenommen und lokal mit `ximagesink` angezeigt. Der Benutzer bestaetigt
+nach dem Start des aktualisierten Senderordners mit `bash start_browser_stream.sh`
+auch die Uebertragung des Kamerabilds auf den Mac. Der Browser-Empfaenger ist
+unter `http://127.0.0.1:8081` erreichbar.
 Start und aktueller Nachweis: [USB-Kamera im Mac-Browser](BROWSER_LIVE.md).
-Das echte Jetson-Livebild auf dem Mac ist noch zu pruefen.
+Noch offen: gemessene Verzoegerung, empfangene Bildrate, Dauerstabilitaet und Wiederanlauf.
 
 ## Arbeitsstand am 29.10.2026: Beide Geraete im selben Tailnet
 
@@ -39,12 +41,12 @@ Das echte Jetson-Livebild auf dem Mac ist noch zu pruefen.
   Der Signaling-Port ist somit ueber Tailscale vom Jetson erreichbar.
 - Ein erneuter Mac-Serverstart meldet erwartungsgemaess einen belegten Port;
   der bestehende Node-Prozess lauscht bereits auf TCP 8080 und wird weiterverwendet.
-- Naechste Huerde: Der native WebRTC-Empfaenger ist auf diesem Mac noch nicht
+- Der native Qt-WebRTC-Empfaenger ist auf diesem Mac weiterhin nicht
   eingerichtet. In der geprueften System-Python-Umgebung fehlen `gi`, PySide6,
   OpenCV und websockets; `gst-launch-1.0` sowie eine Empfaenger-`.venv` sind
   nicht vorhanden. Die getrennte Video-Sandbox ersetzt diese WebRTC-Abhaengigkeiten
-  nicht. Kamera/Plugins auf dem Jetson und native Empfangsumgebung auf dem Mac
-  sind vor dem Livevideonachweis zu pruefen beziehungsweise einzurichten.
+  nicht. Der bestaetigte Livevideonachweis verwendet den zusaetzlichen
+  Browser-Empfaenger und benoetigt diese nativen Mac-Abhaengigkeiten nicht.
 
 ## Historischer Arbeitsstand am 15.10.2026: Mac eingerichtet, Jetson noch nicht verfuegbar
 

@@ -16,9 +16,17 @@ Bildverarbeitungs-Sandbox bleiben getrennte Anwendungen.
 - `jpegdec` fehlt auf dem Jetson. Der hier vorbereitete Start verwendet deshalb
   das bestaetigte Rohformat und keinen JPEG-Decoder.
 
-Ein echtes Jetson-Kamerabild auf dem Mac ist **noch nicht bestaetigt**.
-Browserdarstellung, H.264-Aushandlung und ICE-Medienweg muessen am laufenden
-Jetson geprueft werden. Die lokalen Tests verwenden keine Jetson-Hardware.
+**Liveuebertragung vom Jetson auf den Mac vom Benutzer bestaetigt.** Nach dem
+Download des aktualisierten Senderordners und `bash start_browser_stream.sh`
+meldet der Benutzer, dass die USB-Kamera auf den Mac uebertragen wird. Damit
+ist der grundlegende reale Empfangsweg bestaetigt, zusaetzlich zu den lokalen
+Softwaretests. Der Nachweis beruht auf der Rueckmeldung, nicht auf einer hier
+aufgezeichneten Video- oder Statistikdatei.
+
+Die Startkonfiguration betraegt 640 × 480 bei 30 fps; tatsaechliche Empfangsrate,
+Bitrate, Ende-zu-Ende-Verzoegerung, Dauerstabilitaet und Wiederanlauf nach einer
+Unterbrechung wurden noch nicht gemessen. Ob Tailscale direkt oder ueber Relay
+transportiert, wurde fuer diesen erfolgreichen Lauf ebenfalls nicht festgehalten.
 
 Beim ersten Benutzerlauf erreicht der Jetson den Server, registriert sich als
 `pcA` und meldet `GST_STATE_CHANGE_SUCCESS`. Danach endet der native Sender
@@ -29,7 +37,9 @@ SDP-Objekt spaeter im asyncio-Thread auszulesen. Ausserdem entfaellt die manuell
 erzwungene Aushandlung vor der Bereitschaftsmeldung von `webrtcbin`.
 Die Promise-Verwendung folgt dem
 [offiziellen GStreamer-Python-Beispiel](https://github.com/GStreamer/gst-examples/blob/master/webrtc/sendrecv/gst/webrtc_sendrecv.py).
-Ob dies den nativen Jetson-Absturz behebt, ist im naechsten Benutzerlauf zu pruefen.
+Der anschliessend gemeldete erfolgreiche Benutzerlauf belegt, dass der aktuelle
+Sender in dieser Konfiguration Livebilder liefern kann. Die genaue Ursache des
+vorherigen nativen Absturzes und allgemeine Absturzfreiheit sind damit nicht bewiesen.
 
 ## Mac
 

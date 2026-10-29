@@ -4,6 +4,14 @@ Stand: 20.10.2026. Aktueller Schwerpunkt: lokale Video-Sandbox mit klassischer
 Bildverarbeitung, Objektverfolgung und Kartierung. Jetson und Liveuebertragung
 sind fuer diese Arbeitsschritte keine Voraussetzung.
 
+Ergaenzung vom 29.10.2026: Parallel zur Sandbox ist die reale USB-Kamera am
+Jetson ueber Tailscale und WebRTC mit einem zusaetzlichen Browser-Empfaenger
+auf dem Mac verbunden. Der Benutzer bestaetigt das Livebild nach Start des
+aktuellen Senderordners. Der grundlegende Uebertragungsweg ist damit vorgefuehrt;
+Verzoegerung, Dauerstabilitaet und Wiederverbindung sind noch nicht gemessen.
+Die klassische Bildverarbeitung ist noch nicht an diesen Livestrom angeschlossen.
+Bedienung und Nachweis: [Liveempfang](bodenstation/BROWSER_LIVE.md).
+
 ## Ziel und Nachweis
 
 Eine vorfuehrbare Anwendung soll ein Zielobjekt in einem gespeicherten Luftvideo

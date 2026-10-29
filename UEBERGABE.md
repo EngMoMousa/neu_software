@@ -7,14 +7,15 @@ weggelassen: Videos, Aufnahmen, Modellgewichte, virtuelle Umgebungen,
 
 Erzeugt mit [make_uebergabe.py](make_uebergabe.py).
 
-## Ergaenzung: erster Liveempfang im Mac-Browser
+## Ergaenzung: bestaetigter Liveempfang im Mac-Browser
 
 Fuer den aktuellen Tailscale-Aufbau steht ein zusaetzlicher Browser-Empfaenger
 bereit. Er nutzt den vorhandenen Signaling-Server auf Port 8080 und eine lokale
 Oberflaeche auf Port 8081. Der vorbereitete Jetson-Start verwendet die bestaetigte
 USB-Kamera ohne JPEG-Decoder mit YUY2, 640 × 480 und 30 fps.
 Bedienung und Grenzen: [USB-Kamera im Mac-Browser](bodenstation/BROWSER_LIVE.md).
-Das echte Jetson-Livebild auf dem Mac ist noch nicht bestaetigt.
+Der Benutzer bestaetigt die echte Kamerauebertragung vom Jetson auf den Mac.
+Empfangsrate, Verzoegerung, Dauerstabilitaet und Wiederanlauf sind noch nicht gemessen.
 
 ## Was drin ist
 
@@ -104,21 +105,21 @@ export SIGNALING_URL=ws://IP_DER_BODENSTATION:8080
 | Schritt-fuer-Schritt-Test mit Tailscale | [bodenstation/ANLEITUNG_TAILSCALE_TEST.md](bodenstation/ANLEITUNG_TAILSCALE_TEST.md) |
 | Bedienung der Video-Sandbox, alle Parameter | [bodenstation/VIDEO_SANDBOX.md](bodenstation/VIDEO_SANDBOX.md) |
 
-## Aktueller Kommunikationsstand (15.10.2026)
+## Aktueller Kommunikationsstand (29.10.2026)
 
-Tailscale ist auf dem Mac installiert und laut Screenshot online
-(`macbook-pro-von-mo`, `100.89.99.65`). Der Jetson ist derzeit nicht verfuegbar
-und wurde noch nicht eingerichtet. Die Verbindung beider Geraete und das
-Livevideo sind noch nicht getestet. Beim Wiedereinstieg zuerst den neuen
-Arbeitsstand mit Mac-/Linux-Schritten in
+Mac (`macbook-pro-von-mo`, `100.89.99.65`) und Jetson (`mb-desktop`,
+`100.64.225.27`) sind ueber Tailscale verbunden. Ping und Signaling-Porttest
+sind erfolgreich. Nach dem Start des aktuellen Senderordners bestaetigt der
+Benutzer das Livebild der USB-Kamera im Mac-Browser. Beim Wiedereinstieg den
+funktionierenden Ablauf in [bodenstation/BROWSER_LIVE.md](bodenstation/BROWSER_LIVE.md)
+und den Arbeitsstand in
 [bodenstation/ANLEITUNG_TAILSCALE_TEST.md](bodenstation/ANLEITUNG_TAILSCALE_TEST.md) lesen.
 
 ## Offene Punkte
 
-1. **Verbindung Jetson und Bodenstation.** Der Jetson haengt ueber LTE hinter
-   CGNAT und ist von aussen nicht erreichbar. Der Signaling-Server des
-   Vorgaengerprojekts (`46.225.21.2:8080`) war am 10.08.2026 nicht mehr
-   erreichbar. Naechster Test: Tailscale als VPN-Overlay.
+1. **Qualitaet der Liveverbindung.** Der grundlegende Empfang ueber Tailscale
+   funktioniert laut Benutzer. Empfangsrate, Verzoegerung, Dauerstabilitaet und
+   Wiederverbindung nach Unterbrechungen muessen noch erfasst werden.
 2. **Kein TURN-Server konfiguriert.** Beide Programme setzen nur STUN. Faellt
    der direkte WebRTC-Pfad aus, gibt es keine Rueckfallebene. Die
    `turn-server`-Eigenschaft von `webrtcbin` wird nirgends gesetzt.

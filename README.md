@@ -11,12 +11,13 @@ neu_software/
     sender/
 ```
 
-## Aktueller Schwerpunkt (20.10.2026)
+## Aktueller Schwerpunkt (29.10.2026)
 
 Ergaenzung vom 29.10.2026: Tailscale-Verbindung und Signaling-Port zwischen
-Mac und Jetson sind geprueft. Die USB-Kamera zeigt lokal ein Bild. Fuer den
-naechsten Test ist ein [Browser-Empfaenger auf dem Mac](bodenstation/BROWSER_LIVE.md)
-vorbereitet; die echte Jetson-Videouebertragung auf den Mac ist noch offen.
+Mac und Jetson sind geprueft. Der Benutzer bestaetigt jetzt auch das echte
+Livebild der Jetson-USB-Kamera im [Mac-Browser](bodenstation/BROWSER_LIVE.md).
+Verzoegerung, Dauerstabilitaet und Wiederverbindung sind noch zu messen;
+klassische Bildverarbeitung und Kartierung laufen bisher separat in der Sandbox.
 
 Neu ist ein erster Transfercheck mit einer zuvor unbenutzten dritten Aufnahme:
 Die vorhandenen Profile erreichen dort 11 von 12 Referenztreffern mit Tracking.
