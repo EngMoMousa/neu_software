@@ -84,11 +84,13 @@ bash start_live_analysis.sh --self-test
 bash start_live_analysis.sh --benchmark
 ```
 
-85 Sandbox-Tests, 23 Node-Signaling-/Browser-Tests und 10 Sender-Tests sind
-bestanden. Die 20 Python-Tests der Liveanalyse pruefen unter anderem echte HTTP-Anfragen,
+94 Sandbox-Tests, 27 Node-Signaling-/Browser-Tests und 10 Sender-Tests sind
+bestanden. Die 22 Python-Tests der Liveanalyse pruefen unter anderem echte HTTP-Anfragen,
 Ursprungspruefung, Reihenfolge, begrenzte Bildwarteschlange, Exportmetadaten,
 Zielverlust und Streamwechsel. 15 JavaScript-Tests der Uebergabe pruefen die
-Stichprobenlogik mit Testobjekten.
+Stichprobenlogik mit Testobjekten; vier weitere pruefen den unabhaengigen
+Diagnosekanal. Sieben Python-Tests pruefen strukturierte Logs, Rotation,
+Browserberichte, deren Validierung und echte Diagnose-HTTP-Anfragen.
 
 Der synthetische HTTP-/GUI-Durchlauf liefert 30 verarbeitete Bilder und
 28 bestaetigte Messungen. Belege:
@@ -187,3 +189,58 @@ Diese Korrektur betrifft nur die Browseruebergabe. Zum Laden der neuen
 JavaScript-Datei die Empfangsseite neu laden, Empfang verbinden, danach den
 Jetson-Sender neu starten und Analyse einschalten. Das Analysefenster kann
 mit seinen bisherigen Messdaten geoeffnet bleiben.
+
+## Diagnose bei stockendem Bild
+
+Nach dem Update Analysefenster neu starten und Browserseite neu laden.
+Die neue HTTP-Route fuer Browserdiagnosen wird vom Analysedienst bereitgestellt.
+Der uebliche Ablauf bleibt: Empfang verbinden, danach Jetson-Sender starten,
+Analyse einschalten. Messpunkte vor dem Schliessen bei Bedarf exportieren.
+
+Im Analysefenster das Register **Protokoll** waehlen. Oben steht der aktuelle
+Diagnosehinweis. **Diagnose speichern** erzeugt eine ZIP-Datei mit dem
+aktuellen Zustand, den letzten strukturierten Ereignissen und den verfuegbaren
+Sitzungslogs. Der normale Speichern-Knopf darunter speichert nur den sichtbaren
+Textverlauf. Der Diagnosebericht ist fuer die Fehlersuche vollstaendiger.
+
+Automatische Dateien liegen in `bodenstation/video_sandbox/logs/` und heissen
+`live_analysis_DATUM_UHRZEIT_PROZESS.jsonl`. Jeder Start erzeugt eine eigene
+Sitzung; Zeitstempel tragen die Zeitzone Europe/Berlin. Pro Sitzung rotieren
+bis zu drei Dateien mit jeweils etwa 2 MB. Die Oberflaeche behaelt 500 Zeilen,
+der Diagnose-Export ausserdem bis zu 1000 aktuelle strukturierte Ereignisse.
+Die Dateien enthalten technische Zustandswerte und Softwarepruefsummen, aber keine Kamera-JPEGs, Bildpixel, Passwoerter oder Zugangstoken.
+Laufzeitlogs sind von Git ausgeschlossen.
+
+| Kennung im Log | Bedeutung |
+|---|---|
+| `BROWSER_STATE` / `BROWSER_METRICS` | Browser meldet Sichtbarkeit, Videozustand, WebRTC-Dekodierzaehler, Versandzaehler, uebersprungene Versuche, Medienzeiten sowie JPEG-/HTTP-Dauer. |
+| `HTTP_REJECT` | Ein Bild oder Diagnosebericht wurde abgewiesen; Statuscode und konkreter Grund stehen dabei, etwa zurueckspringende Zeitwerte oder angehaltene Analyse. |
+| `HTTP_RESPONSE_ABORTED` | Der Client hat vor dem Ende der Serverantwort die Verbindung geschlossen. Das kann auch nach einem bereits angenommenen Bild passieren. |
+| `FRAME_GAP` / `STREAM_RESUMED` | Dauer und letztes Bild einer Verarbeitungsluecke sowie spaetere Wiederaufnahme. Der Bericht enthaelt den letzten Browserzustand und dessen Alter. |
+| `FRAME_EXPIRED` / `overwritten` | Ein bereits empfangenes Bild war zu alt oder wurde durch ein neueres ersetzt. Ersetzte Bilder werden als Zaehler zusammengefasst. |
+| `GUI_EVENT_LOOP_DELAY` | Das Analysefenster hatte mindestens 250 ms keinen Verarbeitungstakt. Das belegt eine GUI-Verzoegerung, noch nicht deren Ursache. |
+| `PROCESSING_SLOW` | Ein Bild benoetigte mehr als 50 ms fuer Verarbeitung und Anzeigevorbereitung. |
+| `PROCESSING_ERROR` | Python-Ausnahme mit Frameindex und Stacktrace. Die Analyse wird ausdruecklich angehalten; Neustart ueber Analyse starten. |
+| `TRACKING_CHANGED` | Zielsuche, Bestaetigung, Verfolgung oder Verlust mit Grund und Track-ID. Das ist getrennt von der Bilduebergabe. |
+| `PIPELINE_METRICS` | Alle fuenf Sekunden Empfangsrate, angenommene/verarbeitete/abgewiesene Bilder, Ersetzungen, Laufzeiten und aktueller Browserbericht. |
+
+Der Browser sendet ungefaehr einmal/s einen kleinen Diagnosebericht ueber
+einen eigenen HTTP-Pfad. Dadurch kann ein JPEG-/Bildversandproblem gemeldet
+werden, waehrend der Diagnosekanal weiterlaeuft. Auch dieser Kanal ist begrenzt
+und kann ausfallen. Fehlt er seit mehr als drei Sekunden, wird das ausdruecklich
+benannt; daraus wird keine unbewiesene Browser- oder Netzwerkursache abgeleitet.
+Browser und Analysedienst verwenden keine gemeinsame Aufnahmeuhr. Browserdauern
+werden als berichtete Messwerte gespeichert; empfangene Berichte erhalten einen
+lokalen Zeitstempel. Die Softwarefingerprints im Sitzungsstart helfen, alte
+laufende Programmstaende zu erkennen.
+
+Im Browser steht zusaetzlich unter **Verbindungsprotokoll** alle fuenf Sekunden
+eine kompakte Analyse-Diagnose. Dort erscheinen auch Fehler des Diagnosekanals,
+selbst wenn der Analysedienst nicht erreichbar ist.
+
+Pruefung: Der synthetische HTTP-/GUI-Test sendet einen klar gekennzeichneten
+Browserfehler und zeigt ihn beim Bildausfall im Analyseprotokoll.
+[Protokollvorschau](video_sandbox/test_results/live_analysis/diagnostics_gui.png),
+[strukturierte Testereignisse](video_sandbox/test_results/live_analysis/diagnostic_events.jsonl).
+Der Test bleibt ein lokaler synthetischer Nachweis; reale Ursachen werden erst
+mit dem Diagnosebericht des betroffenen Kameralaufs bestimmt.

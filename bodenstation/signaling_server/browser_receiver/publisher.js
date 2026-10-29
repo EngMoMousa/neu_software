@@ -16,6 +16,9 @@ class AnalysisPublisher {
     this.lastSample = -Infinity; this.lastMedia = -1; this.sequence = 0; this.request = null;
     this.setTargetFps(targetFps);
     this.lastReport = -Infinity;
+    this.counters = { sent: 0, errors: 0, skipped_busy: 0, skipped_rate: 0, skipped_not_ready: 0,
+      skipped_media_clock: 0, skipped_decoded_static: 0, skipped_no_counter: 0,
+      presentation_callbacks: 0, watchdog_ticks: 0 };
   }
   setTargetFps(value) {
     if (!Number.isInteger(value) || value < 1 || value > 30) throw new Error('Analyserate muss zwischen 1 und 30 Bilder/s liegen.');
@@ -52,7 +55,7 @@ class AnalysisPublisher {
     // Compositor callbacks can pause when another window covers the video.
     // Use a separate timer, but only send if the decoded-frame counter advances.
     this.phase = 'waiting'; this.lastSuccessAt = null; this.lastError = null;
-    this.watchdog = this.every(() => { this.reportStatus(); return this.sampleDecoded(); }, 20);
+    this.watchdog = this.every(() => { this.counters.watchdog_ticks++; this.reportStatus(); return this.sampleDecoded(); }, 20);
     this.lastReport = -Infinity;
     this.onStatus(`Analyse bereit: Ziel ${this.targetFps} Bilder/s.`); this.schedule();
   }
@@ -95,29 +98,35 @@ class AnalysisPublisher {
   }
   sampleDecoded() {
     const count = this.decodedCount();
-    if (count === null || count <= 0 || (this.lastDecoded !== null && count <= this.lastDecoded)) return;
+    if (count === null) { this.counters.skipped_no_counter++; return; }
+    if (count <= 0 || (this.lastDecoded !== null && count <= this.lastDecoded)) { this.counters.skipped_decoded_static++; return; }
     return this.sample(this.now(), { mediaTime: this.video.currentTime });
   }
   schedule() {
     const generation = this.generation;
     const next = (now, metadata) => {
       if (generation !== this.generation || !this.enabled || !this.stream) return;
+      this.counters.presentation_callbacks++; this.lastCallbackAt = this.now();
+      this.lastPresentedMedia = metadata?.mediaTime ?? null;
       this.request = null; this.schedule();
       this.sample(now, metadata || { mediaTime: this.video.currentTime }, generation);
     };
     this.request = this.video.requestVideoFrameCallback ? this.video.requestVideoFrameCallback(next) : requestAnimationFrame(next);
   }
   async sample(now, metadata, generation = this.generation) {
-    if (!this.enabled || !this.stream || this.inFlight || now < this.nextSample ||
-        this.video.readyState < 2 || !this.video.videoWidth || !this.video.videoHeight ||
-        !Number.isFinite(metadata.mediaTime) || metadata.mediaTime <= this.lastMedia) return;
+    if (!this.enabled || !this.stream) return;
+    if (this.inFlight) { this.counters.skipped_busy++; return; }
+    if (now < this.nextSample) { this.counters.skipped_rate++; return; }
+    if (this.video.readyState < 2 || !this.video.videoWidth || !this.video.videoHeight) { this.counters.skipped_not_ready++; return; }
+    this.lastSampleMedia = metadata.mediaTime;
+    if (!Number.isFinite(metadata.mediaTime) || metadata.mediaTime <= this.lastMedia) { this.counters.skipped_media_clock++; return; }
     this.inFlight = true; this.lastSample = now;
     const interval = 1000/this.targetFps;
     this.nextSample = !Number.isFinite(this.nextSample) || now-this.nextSample > interval ? now+interval : this.nextSample+interval;
     this.lastDecoded = this.decodedCount();
     const streamId = this.streamId, index = this.sequence++;
     const capturedAt = this.now();
-    const operation = { controller: new AbortController() };
+    const operation = { controller: new AbortController(), started: capturedAt };
     this.operation = operation;
     try {
       const scale = Math.min(1, 640/this.video.videoWidth, 480/this.video.videoHeight);
@@ -129,8 +138,10 @@ class AnalysisPublisher {
       this.phase = 'encoding';
       const jpeg = await this.bounded(() => this.encode(this.canvas), this.encodeTimeoutMs, operation,
         'JPEG-Vorbereitung hat zu lange gedauert');
+      this.lastEncodeMs = this.now()-capturedAt;
       if (generation !== this.generation || !this.enabled || this.now()-capturedAt > 1000) return;
       this.phase = 'sending';
+      const sendStarted = this.now();
       const message = { stream_id: streamId, frame_index: index,
         media_time_seconds: metadata.mediaTime,
         presented_frames: Number.isInteger(metadata.presentedFrames) ? metadata.presentedFrames : null,
@@ -142,12 +153,15 @@ class AnalysisPublisher {
         }
         return result;
       }, this.sendTimeoutMs, operation, 'Lokale Analyse antwortet nicht rechtzeitig');
+      this.lastHttpMs = this.now()-sendStarted;
       if (generation !== this.generation || !this.enabled) return;
       this.lastMedia = metadata.mediaTime;
       this.lastSuccessAt = this.now(); this.lastSuccessIndex = index; this.lastError = null;
+      this.counters.sent++;
       this.phase = 'waiting'; this.reportStatus();
     } catch (error) {
       if (generation === this.generation && this.enabled) {
+        this.counters.errors++;
         this.nextSample = this.now()+200;
         this.lastError = error.message; this.lastReport = -Infinity; this.phase = 'waiting';
         this.reportStatus();
@@ -155,6 +169,25 @@ class AnalysisPublisher {
     } finally {
       if (this.operation === operation) { this.operation = null; this.inFlight = false; this.phase = 'waiting'; }
     }
+  }
+  diagnostics() {
+    const now = this.now();
+    const number = value => Number.isFinite(value) && value >= 0 ? value : null;
+    const age = value => value === undefined || value === null ? null : Math.max(0, now-value);
+    return { schema_version: 1, stream_id: this.streamId || null, enabled: this.enabled,
+      phase: this.enabled ? this.phase || 'waiting' : 'off', ...this.counters,
+      target_fps: this.targetFps, sampled: this.sequence,
+      video_paused: !!this.video.paused, video_ready_state: number(this.video.readyState),
+      video_width: number(this.video.videoWidth), video_height: number(this.video.videoHeight),
+      frame_callback_api: this.video.requestVideoFrameCallback ? 'rvfc' : 'raf',
+      decode_counter_api: this.video.getVideoPlaybackQuality ? 'quality' : 'webkitDecodedFrameCount' in this.video ? 'webkit' : 'none',
+      decoded_frames: number(this.decodedCount()), media_time_seconds: number(this.video.currentTime),
+      last_sent_media_time_seconds: number(this.lastMedia), last_sample_media_time_seconds: number(this.lastSampleMedia),
+      last_presented_media_time_seconds: number(this.lastPresentedMedia),
+      last_success_age_ms: age(this.lastSuccessAt), last_callback_age_ms: age(this.lastCallbackAt),
+      in_flight_age_ms: this.operation ? age(this.operation.started) : null,
+      encode_ms: number(this.lastEncodeMs), http_ms: number(this.lastHttpMs),
+      last_error: this.lastError ? String(this.lastError).slice(0, 240) : null };
   }
 }
 if (typeof module !== 'undefined') module.exports = { AnalysisPublisher };

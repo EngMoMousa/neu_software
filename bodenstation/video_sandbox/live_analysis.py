@@ -1,12 +1,15 @@
 """Reuse sandbox processing on sampled browser frames, with explicit clock/source labels."""
 
 import time
+import traceback
 from collections import deque
 
 from PySide6.QtCore import QEvent, Qt, QTimer
 from PySide6.QtGui import QColor, QImage, QPainter, QPixmap
+from PySide6.QtWidgets import QFileDialog, QListWidgetItem
 
 from video_file_receiver import VideoSandboxWidget, STATUS
+from live_logging import diagnostic_hint
 
 
 class LiveAnalysisWidget(VideoSandboxWidget):
@@ -23,6 +26,12 @@ class LiveAnalysisWidget(VideoSandboxWidget):
         self.last_map_refresh = 0.
         self.last_metrics_refresh = 0.
         self.map_dirty = False
+        self.last_log_sequence = 0
+        self.last_summary_at = 0.
+        self.last_poll_at = None
+        self.processed_total = 0
+        self.closed = False
+        self.logged_tracking_status = None
         super().__init__(args)
         self.setWindowTitle("Drohne · Liveanalyse und Pixelkarte")
         for button in (self.video_file_button, self.pause_button, self.manual_track_button,
@@ -33,7 +42,7 @@ class LiveAnalysisWidget(VideoSandboxWidget):
         from live_layout import build_live_layout
         build_live_layout(self)
         self.live_ready = True
-        self.live_tabs.currentChanged.connect(lambda *_: self.update_map_view(force=True))
+        self.live_tabs.currentChanged.connect(self.on_live_tab_changed)
         self.live_splitter.splitterMoved.connect(lambda *_: self.fit_video())
         self.timer = QTimer(self)
         self.timer.setTimerType(Qt.PreciseTimer)
@@ -63,9 +72,20 @@ class LiveAnalysisWidget(VideoSandboxWidget):
         self.pause_button.setEnabled(False)
 
     def poll_frames(self):
+        tick = time.monotonic()
+        if self.last_poll_at is not None and tick-self.last_poll_at > .25:
+            self.store.diagnostics.record("GUI_EVENT_LOOP_DELAY", "Oberflaeche hat laenger als 250 ms keinen Verarbeitungstakt ausgefuehrt.",
+                "WARNING", throttle="gui_delay", gap_ms=round((tick-self.last_poll_at)*1000, 1))
+        self.last_poll_at = tick
         packet = self.store.take()
         if packet is not None:
-            self.consume(packet)
+            try:
+                self.consume(packet)
+            except Exception as exc:
+                self.store.diagnostics.record("PROCESSING_ERROR", f"Bildverarbeitung fehlgeschlagen: {type(exc).__name__}: {exc}",
+                    "ERROR", frame_index=packet.frame_index, traceback=traceback.format_exc()[-6000:])
+                self.stop_video()
+                self.status_value_label.setText("Analysefehler · Protokoll")
         elif self.last_received is not None and time.monotonic()-self.last_received > .8:
             self.mark_stream_stale()
         now = time.monotonic()
@@ -73,6 +93,61 @@ class LiveAnalysisWidget(VideoSandboxWidget):
             self.update_map_view()
         if now-self.last_metrics_refresh >= .25:
             self.refresh_metrics(now)
+        if now-self.last_summary_at >= 5:
+            self.last_summary_at = now
+            self.store.diagnostics.record("PIPELINE_METRICS", "Empfang und Verarbeitung: 5-Sekunden-Status.",
+                processed_total=self.processed_total, processing_ms_mean=round(sum(self.process_times)/len(self.process_times), 2) if self.process_times else None,
+                processing_ms_max=round(max(self.process_times), 2) if self.process_times else None,
+                measurements=len(self.classic_measurements), tracking=self.latest_measurement_status, **self.store.status())
+        self.drain_diagnostics()
+
+    def add_log(self, text):
+        self.store.diagnostics.record("ANALYSIS_NOTE", text)
+        if self.live_ready:
+            self.drain_diagnostics()
+
+    def drain_diagnostics(self):
+        events = self.store.diagnostics.since(self.last_log_sequence)
+        if not events:
+            return
+        for event in events:
+            self.last_log_sequence = event["sequence"]
+            details = event["details"]
+            keys = ("frame_index", "gap_seconds", "gap_ms", "processing_ms", "processed_total", "accepted",
+                    "receive_fps", "overwritten", "expired", "rejected", "responses_aborted", "http_status",
+                    "phase", "visibility", "sent", "errors", "decoded_frames", "webrtc_frames_decoded",
+                    "encode_ms", "http_ms", "skipped_media_clock")
+            suffix = "; ".join(f"{key}={details[key]}" for key in keys if key in details and details[key] is not None)
+            line = f"[{event['time'][11:23]}] [{event['level']}] [{event['code']}] {event['message']}"
+            if suffix:
+                line += " | "+suffix
+            self.log_lines.append(line)
+            item = QListWidgetItem(line)
+            if event["level"] == "WARNING":
+                item.setForeground(QColor("#9b5700"))
+            elif event["level"] == "ERROR":
+                item.setForeground(QColor("#b52b35"))
+            self.logs_text.addItem(item)
+        while len(self.log_lines) > 500:
+            self.log_lines.pop(0)
+            self.logs_text.takeItem(0)
+        if self.logs_text.count():
+            self.logs_text.scrollToBottom()
+
+    def export_diagnostics(self, filename=None):
+        if not filename:
+            filename, _ = QFileDialog.getSaveFileName(self, "Diagnosebericht speichern",
+                "live_diagnose.zip", "Diagnosebericht (*.zip)")
+        if not filename:
+            return
+        try:
+            self.store.diagnostics.export(str(filename), dict(bridge=self.store.status(),
+                processed_total=self.processed_total, tracking=self.latest_measurement_status,
+                hint=diagnostic_hint(self.store.status()),
+                limitations="Browser reports describe observed states; no source capture latency or guaranteed root cause."))
+            self.add_log(f"Diagnosebericht gespeichert: {filename}")
+        except OSError as exc:
+            self.add_log(f"Diagnosebericht konnte nicht gespeichert werden: {exc}")
 
     def update_status(self, text):
         super().update_status(text)
@@ -92,6 +167,11 @@ class LiveAnalysisWidget(VideoSandboxWidget):
         if self.live_ready:
             self.video_view.fitInView(self.scene.sceneRect(), Qt.KeepAspectRatio)
 
+    def on_live_tab_changed(self, index):
+        self.update_map_view(force=True)
+        if index == 2:
+            QTimer.singleShot(0, self.logs_text.scrollToBottom)
+
     def eventFilter(self, watched, event):
         if self.live_ready and watched is self.video_view.viewport() and event.type() == QEvent.Resize:
             QTimer.singleShot(0, self.fit_video)
@@ -100,6 +180,10 @@ class LiveAnalysisWidget(VideoSandboxWidget):
     def refresh_metrics(self, now):
         self.last_metrics_refresh = now
         status = self.store.status()
+        if hasattr(self, "diagnostic_summary_label"):
+            age = status["last_frame_age_seconds"]
+            self.diagnostic_summary_label.setText(diagnostic_hint(status) if self.stream_stale or age is None or age > .8 else
+                "Bildempfang aktiv. Details und Warnungen stehen unten; Diagnosebericht enthaelt auch die Browserzaehler.")
         self.rate_labels["input"].setText(f"{status['receive_fps']:.1f} Bilder/s")
         while self.processed_at and now-self.processed_at[0] > 2:
             self.processed_at.popleft()
@@ -122,9 +206,14 @@ class LiveAnalysisWidget(VideoSandboxWidget):
 
     def consume(self, packet):
         started = time.monotonic()
+        if self.stream_stale and self.last_received is not None:
+            self.store.diagnostics.record("STREAM_RESUMED", "Nach der Bildluecke werden wieder Bilder verarbeitet.",
+                frame_index=packet.frame_index, gap_seconds=round(packet.received_monotonic-self.last_received, 3))
         if packet.stream_id != self.active_stream:
             self.start_measurement_segment()
             self.active_stream = packet.stream_id
+            self.store.diagnostics.record("STREAM_STARTED", "Neuer Bildstream: Tracking wird neu bestaetigt.",
+                stream_id=packet.stream_id, frame_index=packet.frame_index)
             self.add_log("Neuer Browserstream: neuer Messabschnitt und neue Zielbestaetigung.")
         self.packet = packet
         self.last_received = packet.received_monotonic
@@ -137,12 +226,24 @@ class LiveAnalysisWidget(VideoSandboxWidget):
         self.status_value_label.setStyleSheet("color: #087e86; font-weight: 600;")
         self.update_frame(packet.frame, packet.frame_index, packet.media_time_seconds)
         self.last_display_image = self.pixmap_item.pixmap().toImage()
-        self.process_times.append((time.monotonic()-started)*1000)
+        duration = (time.monotonic()-started)*1000
+        self.process_times.append(duration)
+        self.processed_total += 1
+        if duration > 50:
+            self.store.diagnostics.record("PROCESSING_SLOW", "Verarbeitung eines Bildes dauerte laenger als das 20-FPS-Zeitbudget.",
+                "WARNING", throttle="processing_slow", processing_ms=round(duration, 2), frame_index=packet.frame_index)
         self.processed_at.append(time.monotonic())
 
     def record_classic_measurement(self, diagnostics):
         count = len(self.classic_measurements)
         super().record_classic_measurement(diagnostics)
+        status = diagnostics.get("track_status")
+        if status != self.logged_tracking_status:
+            self.logged_tracking_status = status
+            self.store.diagnostics.record("TRACKING_CHANGED", f"Zielverfolgung: {status}",
+                "WARNING" if status == "lost" else "INFO", tracking=status,
+                track_reason=diagnostics.get("track_reason"), track_id=diagnostics.get("track_id"),
+                candidate_count=diagnostics.get("candidate_count"), frame_index=diagnostics.get("frame_index"))
         packet = self.packet
         if packet is None:
             return
@@ -160,6 +261,11 @@ class LiveAnalysisWidget(VideoSandboxWidget):
         if self.stream_stale:
             return
         self.stream_stale = True
+        snapshot = self.store.status()
+        self.store.diagnostics.record("FRAME_GAP", diagnostic_hint(snapshot), "WARNING",
+            frame_index=self.packet.frame_index if self.packet else None,
+            gap_seconds=round(time.monotonic()-self.last_received, 3) if self.last_received is not None else None,
+            **snapshot)
         self.latest_measurement_status = "stream_missing"
         if self.trajectory_points and self.trajectory_points[-1] is not None:
             self.trajectory_points.append(None)
@@ -167,7 +273,7 @@ class LiveAnalysisWidget(VideoSandboxWidget):
         self.tracking_status_label.setText("Bilduebergabe pausiert — letztes Bild veraltet, Messpfad unterbrochen")
         self.status_value_label.setText("Bilduebergabe pausiert")
         self.status_value_label.setStyleSheet("color: #b26700")
-        self.frame_notice.setText("Letztes Bild veraltet. Browser sichtbar lassen und die Bildübergabe dort prüfen.")
+        self.frame_notice.setText("Letztes Bild veraltet. Im Register Protokoll stehen Diagnosehinweise.")
         self.position_label.setText("Keine aktuelle Position · Bildübergabe pausiert")
         image = self.last_display_image.copy() if self.last_display_image is not None else QImage(
             self.args.display_width, self.args.display_height, QImage.Format_RGB888)
@@ -177,13 +283,17 @@ class LiveAnalysisWidget(VideoSandboxWidget):
         painter.fillRect(0, 0, image.width(), 64, QColor(35, 25, 0, 235))
         painter.setPen(QColor(255, 210, 70))
         painter.drawText(14, 26, "LETZTES BILD VERALTET - KEINE AKTUELLEN MESSUNGEN")
-        painter.drawText(14, 49, "Browser sichtbar lassen; Analyse einschalten und Status dort pruefen.")
+        painter.drawText(14, 49, "Register Protokoll: Ursache eingrenzen und Diagnose speichern.")
         painter.end()
         self.pixmap_item.setPixmap(QPixmap.fromImage(image))
         self.add_log("Browserbilder ausgeblieben. Keine aktuellen Messpunkte; Quelle und Tracking pruefen.")
 
     def shutdown(self):
+        if self.closed:
+            return
+        self.closed = True
         if hasattr(self, "timer"):
             self.timer.stop()
         self.store.enable(False)
+        self.store.diagnostics.record("ANALYSIS_CLOSED", "Analysefenster beendet.", processed_total=self.processed_total)
         super().shutdown()

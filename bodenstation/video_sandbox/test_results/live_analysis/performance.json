@@ -11,12 +11,17 @@
     "overwritten": 0,
     "expired": 0,
     "pending": 0,
-    "receive_fps": 19.97,
+    "rejected": 0,
+    "responses_aborted": 0,
+    "browser": null,
+    "last_frame_index": 79,
+    "stream_id": "paced-synthetic-http",
+    "receive_fps": 20.07,
     "last_frame_age_seconds": 0.015,
-    "last_frame_gap_seconds": 0.052
+    "last_frame_gap_seconds": 0.05
   },
-  "processing_ms_p50": 8.36,
-  "processing_ms_p95": 11.47,
-  "local_receipt_to_render_ms_p95": 19.93,
+  "processing_ms_p50": 7.33,
+  "processing_ms_p95": 10.21,
+  "local_receipt_to_render_ms_p95": 17.66,
   "limitations": "No browser capture/encoding, real display refresh or Jetson included; not an end-to-end latency or camera-FPS result."
 }

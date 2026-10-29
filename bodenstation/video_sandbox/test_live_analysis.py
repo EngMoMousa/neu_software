@@ -4,10 +4,12 @@ import json
 import os
 from pathlib import Path
 import time
+import tempfile
 import unittest
 from unittest.mock import patch
 import urllib.error
 import urllib.request
+import zipfile
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
@@ -250,6 +252,36 @@ class LiveWidgetTests(unittest.TestCase):
         self.widget.refresh_metrics(time.monotonic())
         self.assertEqual(self.widget.tracking_status_label.text(), "Erkennung ausgeschaltet")
         self.assertEqual(self.widget.position_label.text(), "Keine aktuelle Analyseposition")
+
+    def test_frame_gap_and_recovery_are_recorded_and_export_contains_browser_evidence(self):
+        from test_live_diagnostics import browser_report
+        self.store.browser_report(dict(browser_report(), last_error="HTTP-Zeitlimit im Browser"))
+        for i in range(3):
+            self.feed(i)
+        self.widget.last_received = time.monotonic()-2
+        self.widget.poll_frames()
+        self.assertTrue(any("HTTP-Zeitlimit" in line for line in self.widget.log_lines))
+        self.feed(3)
+        self.widget.drain_diagnostics()
+        self.assertTrue(any("STREAM_RESUMED" in line for line in self.widget.log_lines))
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "diagnose.zip"
+            self.widget.export_diagnostics(target)
+            with zipfile.ZipFile(target) as archive:
+                status = json.loads(archive.read("status.json"))
+                self.assertEqual(status["bridge"]["browser"]["last_error"], "HTTP-Zeitlimit im Browser")
+                self.assertIn(b'FRAME_GAP', archive.read("recent_events.jsonl"))
+        self.assertEqual(len(self.widget.classic_frame_records), 4)
+
+    def test_processing_exception_is_logged_and_explicitly_stops_the_analysis(self):
+        self.store.accept(payload())
+        with patch.object(self.widget, "update_frame", side_effect=RuntimeError("test processing failure")):
+            self.widget.poll_frames()
+        self.assertFalse(self.store.status()["enabled"])
+        errors = [event for event in self.store.diagnostics.since(0) if event["code"] == "PROCESSING_ERROR"]
+        self.assertEqual(len(errors), 1)
+        self.assertIn("RuntimeError", errors[0]["details"]["traceback"])
+        self.assertIn("Analysefehler", self.widget.status_value_label.text())
 
 
 if __name__ == "__main__":

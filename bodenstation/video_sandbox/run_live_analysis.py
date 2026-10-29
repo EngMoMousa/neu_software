@@ -3,14 +3,18 @@
 import argparse
 import base64
 import json
+import hashlib
+from datetime import datetime
 import os
 from pathlib import Path
 import signal
 import sys
 import time
 import urllib.request
+from zoneinfo import ZoneInfo
 
 from live_frame_bridge import LatestFrames, start_bridge
+from live_logging import LiveDiagnostics
 
 BASE = Path(__file__).resolve().parent
 
@@ -37,18 +41,26 @@ def main():
     parser.add_argument("--profile", default=str(BASE / "profiles/live_white.json"))
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--benchmark", action="store_true", help="Paced synthetic 20-FPS HTTP/GUI test; no camera latency measurement")
+    parser.add_argument("--log-dir", default=str(BASE / "logs"))
     options = parser.parse_args()
     if options.self_test or options.benchmark:
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     from PySide6.QtCore import QTimer
     from PySide6.QtWidgets import QApplication
     from live_analysis import LiveAnalysisWidget
-    store = LatestFrames()
+    path = Path(options.log_dir) / f"live_analysis_{datetime.now(ZoneInfo('Europe/Berlin')):%Y%m%d_%H%M%S}_{os.getpid()}.jsonl"
+    diagnostics = LiveDiagnostics(path)
+    diagnostics.record("SESSION_STARTED", "Liveanalyse-Diagnose gestartet.",
+        synthetic=options.self_test or options.benchmark,
+        fingerprints={name: hashlib.sha256((BASE / name).read_bytes()).hexdigest()
+                      for name in ("live_analysis.py", "live_frame_bridge.py", "live_logging.py")})
+    store = LatestFrames(diagnostics)
     server = start_bridge(store, 0 if options.self_test or options.benchmark else options.port)
     app = QApplication.instance() or QApplication([])
     widget = LiveAnalysisWidget(sandbox_args(Path(options.profile)), store)
     widget.show()
     print(f"Liveanalyse bereit: http://127.0.0.1:{server.server_port}/health", flush=True)
+    print(f"Diagnoselog: {path}", flush=True)
     print("Im Mac-Browser 'Analyse einschalten'; im Analysefenster Erkennung einstellen.", flush=True)
     try:
         if options.benchmark:
@@ -67,6 +79,7 @@ def main():
         widget.shutdown()
         server.shutdown()
         server.server_close()
+        diagnostics.close()
 
 
 def self_test(app, widget, server):
@@ -99,14 +112,34 @@ def self_test(app, widget, server):
     widget.grab().save(str(output / "live_gui.png"))
     write_csv(output / "frames.csv", records)
     write_csv(output / "measurements.csv", widget.classic_measurements)
+    report = dict(schema_version=1, stream_id="synthetic-http-demo", enabled=True, phase="waiting",
+        visibility="visible", video_paused=False, webrtc_state="connected", sent=30, errors=1,
+        decoded_frames=180, webrtc_frames_decoded=180,
+        last_error="Synthetischer Test: HTTP-Antwort hat das Zeitlimit ueberschritten")
+    request = urllib.request.Request(f"http://127.0.0.1:{server.server_port}/diagnostics",
+        json.dumps(report).encode(), headers={"Origin": "http://127.0.0.1:8081", "Content-Type": "application/json"})
+    with urllib.request.urlopen(request, timeout=3) as response:
+        if response.status != 202:
+            raise RuntimeError("Synthetische Browserdiagnose wurde nicht angenommen.")
     widget.last_received = time.monotonic()-2
     widget.poll_frames()
     if not widget.stream_stale or widget.trajectory_points[-1] is not None:
         raise RuntimeError("Bei Streamausfall bleibt ein aktueller Messpunkt stehen.")
     widget.grab().save(str(output / "stream_missing.png"))
+    widget.refresh_metrics(time.monotonic())
+    widget.live_tabs.setCurrentIndex(2)
+    app.processEvents()
+    widget.drain_diagnostics()
+    widget.logs_text.scrollToBottom()
+    app.processEvents()
+    widget.grab().save(str(output / "diagnostics_gui.png"))
+    events = widget.store.diagnostics.since(0)
+    (output / "diagnostic_events.jsonl").write_text("".join(json.dumps(event, ensure_ascii=False)+"\n" for event in events))
+    if not any(event["code"] == "FRAME_GAP" and "Synthetischer Test" in event["message"] for event in events):
+        raise RuntimeError("Browserfehler wurde beim Bildausfall nicht im Diagnoseprotokoll sichtbar.")
     summary = dict(input="synthetic JPEGs over actual loopback HTTP", frames=30, measurements=28,
         clock="synthetic browser media time, 0.2-second steps; not real capture timing",
-        stream_gap_removes_current_point=True, received=widget.store.status(),
+        stream_gap_removes_current_point=True, browser_diagnostics_received=True, received=widget.store.status(),
         limitations="No real browser or Jetson in this test; no real accuracy or latency claim.")
     (output / "summary.json").write_text(json.dumps(summary, indent=2)+"\n")
     print(json.dumps(summary, indent=2), flush=True)

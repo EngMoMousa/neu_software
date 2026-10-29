@@ -3,7 +3,7 @@
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
-    QFrame, QHBoxLayout, QLabel, QSizePolicy, QSplitter, QTabWidget, QVBoxLayout, QWidget,
+    QFrame, QHBoxLayout, QLabel, QPushButton, QSizePolicy, QSplitter, QTabWidget, QVBoxLayout, QWidget,
 )
 
 
@@ -167,7 +167,16 @@ def build_live_layout(w):
     logs.setStyleSheet("background: white;")
     log_layout = QVBoxLayout(logs)
     log_layout.setContentsMargins(12, 16, 12, 12)
+    w.diagnostic_summary_label = label("Noch keine Browserdiagnose empfangen.", "muted")
+    w.diagnostic_summary_label.setTextFormat(Qt.PlainText)
+    w.diagnostic_summary_label.setWordWrap(True)
+    log_layout.addWidget(w.diagnostic_summary_label)
+    w.export_diagnostics_button = QPushButton("Diagnose speichern")
+    w.export_diagnostics_button.setToolTip("ZIP mit Browserstatus, HTTP-/Analyseereignissen und Sitzungslogs speichern")
+    w.export_diagnostics_button.clicked.connect(w.export_diagnostics)
+    log_layout.addWidget(w.export_diagnostics_button)
     log_layout.addWidget(w.logs_checkbox)
+    w.logs_text.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
     log_layout.addWidget(w.logs_text, 1)
     log_actions = QHBoxLayout()
     for button in (w.copy_logs_button, w.save_logs_button, w.clear_logs_button):

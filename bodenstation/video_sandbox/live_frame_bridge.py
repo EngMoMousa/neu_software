@@ -13,9 +13,56 @@ from collections import deque
 
 import cv2
 import numpy as np
+from live_logging import LiveDiagnostics
 
 ALLOWED_ORIGINS = {"http://127.0.0.1:8081", "http://localhost:8081"}
 MAX_BODY = 600000
+MAX_DIAGNOSTIC_BODY = 12000
+
+
+def validate_browser_report(data):
+    if not isinstance(data, dict) or isinstance(data.get("schema_version"), bool) or data.get("schema_version") != 1:
+        raise ValueError("Ungueltiges Browser-Diagnoseformat.")
+    report = {"schema_version": 1}
+    stream = data.get("stream_id")
+    if stream is not None and (not isinstance(stream, str) or not re.fullmatch(r"[A-Za-z0-9_-]{8,100}", stream)):
+        raise ValueError("Ungueltige Diagnose-Streamkennung.")
+    report["stream_id"] = stream
+    for key in ("enabled", "video_paused"):
+        if not isinstance(data.get(key), bool):
+            raise ValueError("Ungueltiger Diagnose-Schalter: "+key)
+        report[key] = data[key]
+    for key, values in (("phase", {"off", "waiting", "encoding", "sending"}),
+                        ("visibility", {"visible", "hidden", "unknown"}),
+                        ("webrtc_state", {"new", "connecting", "connected", "disconnected", "failed", "closed", "unknown"})):
+        if not isinstance(data.get(key), str) or data[key] not in values:
+            raise ValueError("Ungueltiger Diagnose-Status: "+key)
+        report[key] = data[key]
+    numeric = ("target_fps", "sampled", "sent", "errors", "skipped_busy", "skipped_rate",
+        "skipped_not_ready", "skipped_media_clock", "skipped_decoded_static", "skipped_no_counter",
+        "presentation_callbacks", "watchdog_ticks", "decoded_frames", "webrtc_frames_decoded",
+        "video_ready_state", "video_width", "video_height", "media_time_seconds",
+        "last_sent_media_time_seconds", "last_sample_media_time_seconds", "last_presented_media_time_seconds",
+        "last_success_age_ms", "in_flight_age_ms", "last_callback_age_ms", "encode_ms", "http_ms")
+    for key in numeric:
+        value = data.get(key)
+        if value is not None and (isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or not 0 <= value <= 2**53-1):
+            raise ValueError("Ungueltiger Diagnosewert: "+key)
+        report[key] = value
+    error = data.get("last_error")
+    if error is not None and (not isinstance(error, str) or len(error) > 240):
+        raise ValueError("Ungueltiger Diagnosefehler.")
+    report["last_error"] = " ".join(error.split()) if error else None
+    for key, values in (("frame_callback_api", {"rvfc", "raf"}), ("decode_counter_api", {"quality", "webkit", "none"})):
+        value = data.get(key)
+        if value is not None and (not isinstance(value, str) or value not in values):
+            raise ValueError("Ungueltige Diagnose-API: "+key)
+        report[key] = value
+    browser = data.get("browser_user_agent")
+    if browser is not None and (not isinstance(browser, str) or len(browser) > 240):
+        raise ValueError("Ungueltige Browserkennung.")
+    report["browser_user_agent"] = browser
+    return report
 
 
 @dataclass
@@ -31,7 +78,7 @@ class LivePacket:
 
 
 class LatestFrames:
-    def __init__(self):
+    def __init__(self, diagnostics=None):
         self.lock = threading.Lock()
         self.enabled = True
         self.latest = None
@@ -43,6 +90,36 @@ class LatestFrames:
         self.last_received = None
         self.last_gap = None
         self.received_at = deque(maxlen=180)
+        self.diagnostics = diagnostics or LiveDiagnostics()
+        self.browser = None
+        self.browser_report_at = None
+        self.browser_state_key = None
+        self.rejected = 0
+        self.responses_aborted = 0
+
+    def browser_report(self, data):
+        report = validate_browser_report(data)
+        state = tuple(report[key] for key in ("stream_id", "enabled", "visibility", "last_error", "webrtc_state", "video_paused", "video_ready_state"))
+        with self.lock:
+            changed = state != self.browser_state_key
+            self.browser, self.browser_report_at = report, time.monotonic()
+            self.browser_state_key = state
+        self.diagnostics.record("BROWSER_STATE" if changed else "BROWSER_METRICS",
+            "Browserstatus geaendert" if changed else "Browser: Zaehler und Laufzeiten",
+            level="WARNING" if report["last_error"] else "INFO",
+            throttle=None if changed else "browser_metrics", **report)
+
+    def reject(self, code, message, path="/frame"):
+        with self.lock:
+            self.rejected += 1
+        self.diagnostics.record("HTTP_REJECT", message, "WARNING", throttle=("reject", code, message[:100]),
+                                http_status=code, path=path[:100])
+
+    def response_aborted(self):
+        with self.lock:
+            self.responses_aborted += 1
+        self.diagnostics.record("HTTP_RESPONSE_ABORTED", "Client hat die Verbindung vor Ende der HTTP-Antwort geschlossen.",
+                                "WARNING", throttle="response_aborted")
 
     def accept(self, data):
         if not isinstance(data, dict):
@@ -105,6 +182,9 @@ class LatestFrames:
             packet, self.latest = self.latest, None
             if packet is not None and time.monotonic()-packet.received_monotonic > max_age:
                 self.expired += 1
+                self.diagnostics.record("FRAME_EXPIRED", "Empfangenes Bild war vor der GUI-Verarbeitung zu alt.",
+                    "WARNING", throttle="expired", frame_index=packet.frame_index,
+                    age_ms=round((time.monotonic()-packet.received_monotonic)*1000, 1))
                 return None
             return packet
 
@@ -112,6 +192,8 @@ class LatestFrames:
         with self.lock:
             self.enabled = value
             self.latest = None
+        self.diagnostics.record("ANALYSIS_ENABLED" if value else "ANALYSIS_DISABLED",
+                                "Analyse nimmt Browserbilder an." if value else "Analyse wurde im Analysefenster angehalten.")
 
     def status(self):
         with self.lock:
@@ -119,8 +201,12 @@ class LatestFrames:
             while self.received_at and now-self.received_at[0] > 2:
                 self.received_at.popleft()
             rate = (len(self.received_at)-1)/(self.received_at[-1]-self.received_at[0]) if len(self.received_at) > 1 and now-self.received_at[-1] < .8 else 0.
+            browser = dict(self.browser, report_age_seconds=round(now-self.browser_report_at, 3),
+                matches_active_stream=None if self.stream_id is None else self.browser["stream_id"] == self.stream_id) if self.browser else None
             return dict(enabled=self.enabled, accepted=self.accepted, overwritten=self.overwritten,
                         expired=self.expired, pending=int(self.latest is not None),
+                        rejected=self.rejected, responses_aborted=self.responses_aborted, browser=browser,
+                        last_frame_index=self.last_index, stream_id=self.stream_id,
                         receive_fps=round(rate, 2),
                         last_frame_age_seconds=None if self.last_received is None else
                         round(time.monotonic()-self.last_received, 3),
@@ -134,19 +220,23 @@ def start_bridge(store, port=8082):
 
         def reply(self, code, data):
             body = json.dumps(data).encode()
-            self.send_response(code)
-            origin = self.headers.get("Origin")
-            if origin in ALLOWED_ORIGINS:
-                self.send_header("Access-Control-Allow-Origin", origin)
-                self.send_header("Vary", "Origin")
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(body)))
-            self.send_header("Cache-Control", "no-store")
-            self.end_headers()
-            self.wfile.write(body)
+            try:
+                self.send_response(code)
+                origin = self.headers.get("Origin")
+                if origin in ALLOWED_ORIGINS:
+                    self.send_header("Access-Control-Allow-Origin", origin)
+                    self.send_header("Vary", "Origin")
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(body)
+            except OSError:
+                store.response_aborted()
 
         def do_OPTIONS(self):
-            if self.headers.get("Origin") not in ALLOWED_ORIGINS or self.path != "/frame":
+            if self.headers.get("Origin") not in ALLOWED_ORIGINS or self.path not in {"/frame", "/diagnostics"}:
+                store.reject(403, "Browser-Ursprung fuer Preflight nicht freigegeben.", self.path)
                 self.reply(403, {"error": "Herkunft nicht freigegeben."})
                 return
             self.send_response(204)
@@ -162,27 +252,37 @@ def start_bridge(store, port=8082):
                        store.status() if self.path == "/health" else {"error": "Unbekannter Pfad."})
 
         def do_POST(self):
-            if self.path != "/frame" or self.headers.get("Origin") not in ALLOWED_ORIGINS:
+            if self.path not in {"/frame", "/diagnostics"} or self.headers.get("Origin") not in ALLOWED_ORIGINS:
+                store.reject(403, "HTTP-Anfrage stammt nicht von der lokalen Empfangsseite.", self.path)
                 self.reply(403, {"error": "Nur die lokale Empfangsseite darf Bilder senden."})
                 return
             if self.headers.get_content_type() != "application/json":
+                store.reject(415, "HTTP-Anfrage enthaelt kein JSON.", self.path)
                 self.reply(415, {"error": "JSON erwartet."})
                 return
             try:
                 length = int(self.headers.get("Content-Length", "0"))
-                if not 0 < length <= MAX_BODY:
+                if not 0 < length <= (MAX_BODY if self.path == "/frame" else MAX_DIAGNOSTIC_BODY):
+                    store.reject(413, "HTTP-Nachricht ist zu gross oder leer.", self.path)
                     self.reply(413, {"error": "Bildnachricht ist zu gross oder leer."})
                     return
                 self.connection.settimeout(3)
                 body = self.rfile.read(length)
                 if len(body) != length:
                     raise ValueError("Unvollstaendige Bildnachricht.")
-                packet = store.accept(json.loads(body))
-                self.reply(202, {"accepted": True, "frame_index": packet.frame_index})
+                data = json.loads(body)
+                if self.path == "/diagnostics":
+                    store.browser_report(data)
+                    self.reply(202, {"accepted": True})
+                else:
+                    packet = store.accept(data)
+                    self.reply(202, {"accepted": True, "frame_index": packet.frame_index})
             except (ValueError, OSError) as exc:
+                store.reject(400, str(exc)[:240], self.path)
                 self.reply(400, {"error": str(exc)})
 
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     server.daemon_threads = True
     threading.Thread(target=server.serve_forever, daemon=True).start()
+    store.diagnostics.record("BRIDGE_STARTED", "Lokale HTTP-Bruecke gestartet.", host="127.0.0.1", port=server.server_port)
     return server

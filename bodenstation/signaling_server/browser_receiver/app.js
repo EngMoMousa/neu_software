@@ -14,9 +14,11 @@ function log(message) {
   el('log').textContent = lines.slice(-70).join('\n');
 }
 function status(message) { el('status').textContent = message; log(message); }
+let decodedForDiagnostics = null;
 const session = new ReceiverSession({
   onStatus: status, onLog: log,
   onStream(stream) {
+    decodedForDiagnostics = null;
     video.srcObject = stream;
     publisher.setStream(stream); el('analysis').disabled = !stream;
     lastFrames = 0; lastAdvance = 0; previousBytes = 0; previousTime = 0;
@@ -44,6 +46,15 @@ el('connect').onclick = () => {
 el('disconnect').onclick = () => { session.stop(); status('Empfang beendet.'); };
 el('play').onclick = () => video.play().then(() => { el('play').hidden = true; }).catch((error) => status(error.message));
 window.addEventListener('beforeunload', () => { publisher.enable(false); session.stop(); });
+const diagnostics = new DiagnosticsReporter({ onLog: log, snapshot: () => ({ ...publisher.diagnostics(),
+  browser_user_agent: navigator.userAgent.slice(0, 240),
+  visibility: document.visibilityState === 'visible' ? 'visible' : 'hidden',
+  webrtc_state: session.peer?.connectionState || 'unknown', webrtc_frames_decoded: decodedForDiagnostics }) });
+setInterval(() => diagnostics.report(), 1000);
+document.addEventListener('visibilitychange', () => { log('Browser sichtbar: '+document.visibilityState); diagnostics.report(); });
+for (const event of ['playing', 'pause', 'waiting', 'stalled', 'ended', 'error']) {
+  video.addEventListener(event, () => { log('Videoereignis: '+event); diagnostics.report(); });
+}
 setInterval(async () => {
   const peer = session.peer; if (!peer) return;
   try {
@@ -51,6 +62,7 @@ setInterval(async () => {
     for (const row of reports.values()) {
       if (row.type !== 'inbound-rtp' || (row.kind || row.mediaType) !== 'video') continue;
       const frames = row.framesDecoded || 0;
+      decodedForDiagnostics = frames;
       if (frames > lastFrames) {
         lastAdvance = Date.now(); el('placeholder').hidden = true;
         el('badge').textContent = 'Live'; el('badge').dataset.live = 'true';
