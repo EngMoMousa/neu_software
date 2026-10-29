@@ -1,0 +1,56 @@
+{
+  "date": "2026-10-29",
+  "timezone": "Europe/Berlin",
+  "result": "User confirms video works after returning from Safari to VS Code integrated browser.",
+  "initial_vscode_diagnosis": {
+    "source": "local live_diagnose.zip",
+    "source_sha256": "1779187c14f55fa206ff4884679a625ef47bb9e666fc5a9f99a0bc290c71bc87",
+    "frame_gaps": 22,
+    "gaps_with_browser_hidden": 22,
+    "accepted": 687,
+    "processed": 687,
+    "overwritten": 0,
+    "rejected": 0,
+    "expired": 0
+  },
+  "safari_attempt": {
+    "source": "user-pasted Safari log, 16:05:06–16:07:11 Europe/Berlin",
+    "source_sha256": "dfcb1f6458804d9a1a2b99d097d9ab0c56842650e7f65b39218e6993c14f6042",
+    "first_transport": {
+      "bytes": 24316219,
+      "packets": 46994,
+      "frames": 4849,
+      "keyframes": 960,
+      "nack": 0,
+      "pli": 1012,
+      "codec": "video/H264"
+    },
+    "last_transport": {
+      "bytes": 42142321,
+      "packets": 80732,
+      "frames": 8378,
+      "keyframes": 1585,
+      "nack": 0,
+      "pli": 1725,
+      "codec": "video/H264"
+    },
+    "observation": "Transport counters increase; waiting/pause events recur; no displayed/captured video is reported.",
+    "root_cause": "Exact Safari/WebKit/decoder cause not proven."
+  },
+  "successful_return_to_vscode": {
+    "user_confirmation": "okay hat funktioniert fehler lag im saFARI DOKUMENTI3RE DAS ALLES",
+    "browser": "VS Code integrated browser in a separate window",
+    "source_log": "live_analysis_20261029_161250_12520.jsonl",
+    "start": "2026-10-29T16:14:45.683+01:00",
+    "checkpoint": "2026-10-29T16:15:54.457+01:00",
+    "selected_events_sha256": "1ee622d274f15a6fed8b483967706ebf9ecbb6187c565317cc8da1ccf96e1d60",
+    "accepted": 45,
+    "processed": 44,
+    "overwritten": 1,
+    "expired": 0,
+    "rejected": 0,
+    "target_measurements": 0,
+    "receive_fps_snapshot": 20.2,
+    "limitations": "Short functional confirmation. Hidden-state gaps remain observable; this is not a stability, capture-latency or target-accuracy validation."
+  }
+}

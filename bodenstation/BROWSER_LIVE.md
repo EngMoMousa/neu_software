@@ -1,17 +1,27 @@
 # USB-Kamera des Jetson im Mac-Browser anzeigen
 
-Stand: 29.10.2026. Dies ist ein zusaetzlicher WebRTC-Empfaenger fuer die erste
-Liveanzeige. Er benoetigt auf dem Mac Node.js und einen WebRTC-faehigen Browser,
+Stand: 29.10.2026. **Erfolgreicher Wiederanlauf vom Benutzer bestaetigt:**
+Nach dem Wechsel von Safari zurueck zum integrierten VS-Code-Browser
+funktionieren Liveempfang und Bilduebergabe wieder. Safari ist fuer diesen
+Aufbau derzeit nicht der funktionierende Empfangsweg.
+
+Dies ist ein zusaetzlicher WebRTC-Empfaenger fuer die Liveanzeige. Er benoetigt auf dem Mac Node.js und einen WebRTC-faehigen Browser,
 aber kein GStreamer/PyGObject. Der native Qt-Empfaenger und die lokale
 Bildverarbeitungs-Sandbox bleiben getrennte Anwendungen.
 
-## Aktueller Weg: VS-Code-Browser im eigenen Fenster
+## Bestaetigter Ablauf: VS-Code-Browser im eigenen Fenster
 
 Nach dem Safari-Gegenversuch wird auf Wunsch des Benutzers wieder der
 integrierte VS-Code-Browser verwendet. Im Safari-Protokoll steigen Bytes,
 Pakete und empfangene H.264-Frames, aber es werden keine darstellbaren
 Videobilder an die Liveanalyse uebergeben. Die konkrete Ursache dieses
-Safari-Verhaltens ist noch offen.
+Safari-Verhaltens ist noch offen. Der Benutzer bestaetigt anschliessend:
+„okay hat funktioniert fehler lag im saFARI“. Fuer die Bedienung ist damit
+der VS-Code-Browser der bestaetigte Weg; ein bestimmter Safari-/WebKit- oder
+H.264-Fehler ist technisch noch nicht isoliert.
+
+Die drei Mac-Dienste vorher wie im Abschnitt [Mac starten](#mac-starten)
+starten beziehungsweise bereits laufende Instanzen weiterverwenden.
 
 1. In der bisherigen Safari-Empfangsseite **Trennen** waehlen und diese
    Empfangsseite schliessen, damit nur ein Empfaenger als `pcB` aktiv ist.
@@ -37,9 +47,58 @@ localhost-Links und verwendet den integrierten Browser auch fuer Simple Browser.
 Bereits geoeffnete Browser-Tabs werden dadurch nicht automatisch umgezogen.
 Ein eigener Browserdialog soll verhindern, dass die Empfangsseite beim
 Wechsel auf einen Code-Tab ausgeblendet wird. Er garantiert keine ausgeschaltete
-Electron-Drosselung bei Minimieren oder vollstaendigem Verdecken. Ob die
-frueher gemessenen Aussetzer damit ausbleiben, ist im realen Lauf noch zu pruefen.
+Electron-Drosselung bei Minimieren oder vollstaendigem Verdecken. Der
+Wiederanlauf ist bestaetigt; ein unterbrechungsfreier Dauerlauf ist noch
+nicht nachgewiesen.
 Befehle und Fenstermodus: [offizielle VS-Code-Dokumentation](https://code.visualstudio.com/docs/debugtest/integrated-browser).
+
+## Adressen und Ports
+
+| Aufgabe | Adresse |
+|---|---|
+| Empfangsseite im VS-Code-Browser auf dem Mac | `http://127.0.0.1:8081` |
+| Signaling-Adresse innerhalb dieser Empfangsseite | `ws://127.0.0.1:8080` |
+| Signaling-Ziel des Jetson ueber Tailscale | `ws://100.89.99.65:8080` |
+| Lokale HTTP-Bruecke zur Liveanalyse | `http://127.0.0.1:8082/health` |
+| Jetson im Tailnet | `100.64.225.27` |
+
+`127.0.0.1` bezeichnet immer das jeweilige Geraet selbst. Auf dem Mac ist
+es richtig, den eigenen Signaling-Server so anzusprechen. Der Jetson muss
+dafuer die Tailscale-IP des Mac verwenden. Die Ports 8080 und 8081 werden
+nicht gegeneinander ausgetauscht.
+
+```mermaid
+flowchart LR
+  J[Jetson · USB-Kamera] -->|SDP / ICE · Mac:8080| S[Signaling-Server]
+  B[VS-Code-Browser · Seite:8081] -->|SDP / ICE · localhost:8080| S
+  J -->|H.264-Video · WebRTC ueber Tailscale| B
+  B -->|JPEG-Bilder · localhost:8082| A[Liveanalyse · Erkennung und Pixelkarte]
+```
+
+Signaling uebermittelt die Aushandlung. Die Videobilder laufen ueber WebRTC;
+die klassische Verarbeitung erhaelt ausgewaehlte Browserbilder ueber 8082.
+
+## Ergebnis und Belege vom 29.10.2026
+
+- Benutzer bestaetigt das funktionierende Bild nach Rueckwechsel zu VS Code.
+- Im nachfolgenden kurzen Protokollausschnitt: **45 Bilder angenommen,
+  44 verarbeitet, ein Zwischenbild ersetzt**, keine abgewiesenen oder
+  abgelaufenen Bilder. Die begrenzte Warteschlange ersetzt bei Bedarf ein
+  aelteres Zwischenbild, statt einen Rueckstau anzulegen.
+- Eine Empfangsraten-Momentaufnahme liegt bei **20,2 Bilder/s**. Das ist keine
+  garantierte Dauerbildrate und keine Messung der Kamera-Gesamtlatenz.
+- Im Safari-Versuch stiegen Videobytes und Paketzaehler weiter. Es fehlten
+  darstellbare Bilder; die Portadressen waren dabei richtig.
+- Die fruehere `hidden`-Drosselung im VS-Code-Browser ist getrennt zu beachten.
+  Im kurzen Wiederanlauf wurden bei `hidden` erneut Luecken beobachtet.
+- Im Ausschnitt nach dem Rueckwechsel sind noch keine bestaetigten
+  Ziel-Messpunkte erfasst. Ein geeignetes Erkennungsprofil und ein gezielter
+  Zielversuch sind der naechste fachliche Schritt.
+
+Ausfuehrlicher Verlauf: [Live-Diagnose](video_sandbox/LIVE_DIAGNOSE_2026-10-29.md).
+Dauerhaft gespeicherte technische Zusammenfassung:
+[Browservergleich](video_sandbox/test_results/live_analysis/browser_comparison_2026-10-29.json).
+Die urspruenglichen Laufzeitlogs und Diagnose-ZIPs bleiben lokal.
 
 ## Bereits nachgewiesen
 
@@ -59,9 +118,10 @@ ist der grundlegende reale Empfangsweg bestaetigt, zusaetzlich zu den lokalen
 Softwaretests. Der Nachweis beruht auf der Rueckmeldung, nicht auf einer hier
 aufgezeichneten Video- oder Statistikdatei.
 
-Die Startkonfiguration betraegt 640 × 480 bei 30 fps; tatsaechliche Empfangsrate,
-Bitrate, Ende-zu-Ende-Verzoegerung, Dauerstabilitaet und Wiederanlauf nach einer
-Unterbrechung wurden noch nicht gemessen. Ob Tailscale direkt oder ueber Relay
+Die Startkonfiguration betraegt 640 × 480 bei 30 fps. Ein Wiederanlauf und
+kurze lokale Raten-Stichproben sind inzwischen dokumentiert. Durchgaengige
+Empfangsrate, Bitrate, Ende-zu-Ende-Verzoegerung und Dauerstabilitaet sind
+noch nicht systematisch gemessen. Ob Tailscale direkt oder ueber Relay
 transportiert, wurde fuer diesen erfolgreichen Lauf ebenfalls nicht festgehalten.
 
 Beim ersten Benutzerlauf erreicht der Jetson den Server, registriert sich als
@@ -77,26 +137,45 @@ Der anschliessend gemeldete erfolgreiche Benutzerlauf belegt, dass der aktuelle
 Sender in dieser Konfiguration Livebilder liefern kann. Die genaue Ursache des
 vorherigen nativen Absturzes und allgemeine Absturzfreiheit sind damit nicht bewiesen.
 
-## Mac
+## Mac starten
 
-Den bereits laufenden Signaling-Server auf 8080 weiterverwenden. Falls er
-beendet wurde, im Ordner `bodenstation/signaling_server` starten:
+Alle drei Dienste laufen auf dem Mac. Die Terminalfenster geoeffnet lassen.
+
+**Terminal 1: Signaling auf 8080**
 
 ```bash
+cd /Users/momousa/FH/Projekte/Drohne/neu_software/bodenstation/signaling_server
 bash start_server.sh
 ```
 
-In einem weiteren Terminal im selben Ordner:
+**Terminal 2: Empfangsseite auf 8081**
 
 ```bash
+cd /Users/momousa/FH/Projekte/Drohne/neu_software/bodenstation/signaling_server
 bash start_browser_receiver.sh
 ```
 
-Auf dem Mac [http://127.0.0.1:8081](http://127.0.0.1:8081) oeffnen und
+**Terminal 3: Liveanalyse auf 8082**
+
+```bash
+cd /Users/momousa/FH/Projekte/Drohne/neu_software/bodenstation/video_sandbox
+bash start_live_analysis.sh
+```
+
+`EADDRINUSE` beziehungsweise „Port is already in use“ bedeutet, dass dieser
+Port bereits belegt ist. Wenn die zugehoerige Seite beziehungsweise der
+bekannte Server schon laeuft, diese Instanz weiterverwenden. Pruefung:
+
+```bash
+lsof -nP -iTCP:8080 -iTCP:8081 -iTCP:8082 -sTCP:LISTEN
+```
+
+Danach den VS-Code-Browser oeffnen, `http://127.0.0.1:8081` aufrufen und
 **Empfang verbinden** klicken. Der Empfang registriert sich als `pcB` beim
 Signaling-Server auf `ws://127.0.0.1:8080`; der Jetson sendet als `pcA`.
 Die Meldung „Signaling verbunden“ belegt noch keine Videouebertragung.
-Erst ansteigende dekodierte Frames schalten die Anzeige auf „Live“.
+Erst neue darstellbare Videobilder bestaetigen den Empfang. Danach
+**Analyse einschalten** waehlen, standardmaessig mit Zielrate 20 Bilder/s.
 
 ## Jetson
 
@@ -171,7 +250,35 @@ Dieser Empfaenger zeigt Bilder an und speichert keine Videoaufnahme. Ueber
 **Analyse einschalten** koennen Browser-Stichproben an die lokale klassische
 Verarbeitung mit Pixelkarte uebergeben werden. Dafuer zuerst auf dem Mac
 `bash start_live_analysis.sh` im Ordner `bodenstation/video_sandbox` starten.
-Bedienung und noch offene reale Pruefung: [Liveanalyse](LIVE_ANALYSE.md).
+Bedienung, Diagnose-Export und Grenzen: [Liveanalyse](LIVE_ANALYSE.md).
+
+## Besondere Fehler dieses Aufbaus
+
+| Beobachtung | Einordnung und Vorgehen |
+|---|---|
+| `Signaling nicht erreichbar` | Mac-Server auf 8080 pruefen/starten; Browserseite allein auf 8081 reicht nicht. |
+| `EADDRINUSE ... 8081` | Bereits laufende Empfangsseite weiterverwenden; keinen zweiten HTTP-Server starten. |
+| Safari empfaengt Pakete, zeigt aber kein Livebild | Im bestaetigten Aufbau zu VS Code im eigenen Browserfenster wechseln; Safari-Empfang vorher trennen. |
+| `Bilduebergabe pausiert` | Seit 0,8 s kein aktuelles Bild in der Analyse. Das ist keine Pause wegen einer neuen Erkennung. Protokoll und `visibility` pruefen. |
+| `visibility=hidden` | Empfangsseite aktiv und eigenes Browserfenster neben der Analyse sichtbar halten. Der Fenstermodus schaltet die Drosselung nicht pauschal ab. |
+| Jetson meldet `Answer accepted` / `ICE ... CONNECTED` | Aushandlung ist erfolgt. Das ist noch kein Nachweis fortlaufend dekodierter oder angezeigter Bilder. |
+| Jetson meldet WebSocket-Fehler `1006` | Signaling-Verbindung wurde unregulaer geschlossen. Die genaue Ursache ist daraus nicht ablesbar. Server/Tailscale pruefen, Empfaenger verbinden, dann Sender neu starten. Automatische Wiederverbindung ist im aktuellen Sender nicht implementiert. |
+| Strg+C beendet den Sender nicht | Zweites Jetson-Terminal: `pkill -TERM -f '[j]etson_sender.py'`. Danach im Senderordner neu starten. |
+| Bild laeuft, aber keine Zielpunkte | Erkennung einschalten, ROI und Profil fuer das reale Ziel einstellen. Videoempfang und Zielerkennung sind getrennte Nachweise. |
+
+Im Jetson-Terminal Netzwerk und Mac-Server pruefen:
+
+```bash
+tailscale status
+tailscale ip -4
+tailscale ping 100.89.99.65
+nc -vz -w 5 100.89.99.65 8080
+```
+
+Ein erfolgreicher TCP-Test bestaetigt die Erreichbarkeit des Signaling-Ports,
+noch keine laufende Videodekodierung. Fuer die Fehlersuche im Analysefenster
+**Protokoll → Diagnose speichern** verwenden. Automatische JSONL-Sitzungslogs
+liegen in `bodenstation/video_sandbox/logs/` und werden nicht hochgeladen.
 
 ## Lokale Pruefung
 

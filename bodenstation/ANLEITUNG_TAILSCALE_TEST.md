@@ -9,6 +9,15 @@ Diese Anleitung ist der praktische Ablauf fuer spaetere Tests, wenn:
 
 Der alte Signaling-Server `46.225.21.2:8080` war am 10.08.2026 nicht erreichbar. Deshalb wird der Signaling-Server lokal auf der Bodenstation gestartet und der Jetson verbindet sich ueber die Tailscale-IP des Laptops.
 
+## Aktueller bestaetigter Stand am 29.10.2026
+
+Livebild und Bilduebergabe funktionieren nach Benutzerbestaetigung im
+integrierten VS-Code-Browser im eigenen Fenster. Der Safari-Gegenversuch ist
+abgeschlossen: Daten kommen an, ein nutzbares Livebild bleibt aus. Fuer den
+weiteren Betrieb den [bestaetigten Ablauf](BROWSER_LIVE.md) verwenden.
+Die genaue technische Safari-Ursache und ein unterbrechungsfreier Dauerlauf
+sind noch offen. Alle Befunde: [Live-Diagnose](video_sandbox/LIVE_DIAGNOSE_2026-10-29.md).
+
 ## Liveanzeige im Browser: erfolgreicher Benutzerlauf
 
 Die C922-USB-Kamera wurde auf dem Jetson mit Rohbild YUY2, 640 × 480 und
@@ -17,9 +26,11 @@ nach dem Start des aktualisierten Senderordners mit `bash start_browser_stream.s
 auch die Uebertragung des Kamerabilds auf den Mac. Der Browser-Empfaenger ist
 unter `http://127.0.0.1:8081` erreichbar.
 Start und aktueller Nachweis: [USB-Kamera im Mac-Browser](BROWSER_LIVE.md).
-Optional folgt die [klassische Liveanalyse mit Pixelkarte](LIVE_ANALYSE.md);
-deren echter Kameralauf ist nach den lokalen Softwaretests noch zu pruefen.
-Noch offen: gemessene Verzoegerung, empfangene Bildrate, Dauerstabilitaet und Wiederanlauf.
+Die [klassische Liveanalyse mit Pixelkarte](LIVE_ANALYSE.md) erhaelt bereits
+reale Browserbilder. Ein kurzer Kontrollstand dokumentiert 45 angenommene
+und 44 verarbeitete Bilder bei einem ersetzten Zwischenbild. Noch offen sind
+Zielerkennung am realen Versuchsobjekt, Gesamtlatenz, Dauerbildrate und
+Wiederanlauf nach systematisch herbeigefuehrten Netzwerkunterbrechungen.
 
 ## Arbeitsstand am 29.10.2026: Beide Geraete im selben Tailnet
 

@@ -1,5 +1,16 @@
 # Verbindung Bodenstation <-> Jetson
 
+**Aktueller Mac-/Jetson-Stand vom 29.10.2026:** Der Benutzer bestaetigt das
+funktionierende Bild nach Rueckwechsel von Safari zum integrierten
+VS-Code-Browser im eigenen Fenster. Der praktische [Startablauf](BROWSER_LIVE.md)
+ist die aktuelle Bedienanleitung; [Diagnose und Abschluss](video_sandbox/LIVE_DIAGNOSE_2026-10-29.md)
+dokumentieren das Safari-Problem und die Loesung im vorliegenden Aufbau.
+
+Mac: Tailscale `100.89.99.65`; Jetson: `100.64.225.27`.
+Empfangsseite `http://127.0.0.1:8081`, lokales Signaling `ws://127.0.0.1:8080`,
+Jetson-Ziel `ws://100.89.99.65:8080`, lokale Liveanalyse auf 8082.
+Die folgenden Windows-/allgemeinen Netzwerkhinweise bleiben als Referenz erhalten.
+
 Diese Notiz beschreibt die Verbindung, wenn die Bodenstation auf dem Windows-Rechner laeuft und der NVIDIA Jetson in einem anderen Netz oder ueber ein eigenes Internet-Modem online ist.
 
 Eine ausfuehrlichere technische Beschreibung von WebRTC, Signaling, GStreamer und der aktuellen LTE/Hotspot-Situation steht in [NETZWERK_UND_KOMMUNIKATION.md](NETZWERK_UND_KOMMUNIKATION.md).

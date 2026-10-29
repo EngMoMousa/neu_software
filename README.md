@@ -13,15 +13,23 @@ neu_software/
 
 ## Aktueller Schwerpunkt (29.10.2026)
 
-Ergaenzung vom 29.10.2026: Tailscale-Verbindung und Signaling-Port zwischen
-Mac und Jetson sind geprueft. Der Benutzer bestaetigt jetzt auch das echte
-Livebild der Jetson-USB-Kamera im [Mac-Browser](bodenstation/BROWSER_LIVE.md).
-Verzoegerung, Dauerstabilitaet und Wiederverbindung sind noch zu messen;
-die optionale [Liveanalyse mit Pixelkarte](bodenstation/LIVE_ANALYSE.md) verbindet
-jetzt Browserbilder mit der klassischen Sandbox. Nach der Rueckmeldung zu
-stockenden Analysebildern sind 20 Bilder/s als Zielrate und ein neues
-Live-Layout mit Ratenanzeige verfuegbar. Der lokale getaktete HTTP-/Qt-Test
-verarbeitet 80/80 synthetische Bilder; die neue reale Kamerarate ist noch zu pruefen.
+**Erfolgreicher Liveempfang und Bilduebergabe nach Browserwechsel bestaetigt.**
+Der Benutzer bestaetigt am 29.10.2026 das funktionierende Bild nach dem Wechsel
+von Safari zurueck zum integrierten VS-Code-Browser in einem eigenen Fenster.
+Safari empfaengt in diesem Aufbau Videodaten, liefert aber kein nutzbares
+Livebild. Die genaue interne Safari-Ursache bleibt offen.
+
+Der [bestaetigte Startablauf](bodenstation/BROWSER_LIVE.md) dokumentiert
+Tailscale, alle drei Mac-Dienste, Ports 8080/8081/8082, Senderneustart und
+Diagnose-Export. Die [vollstaendige Live-Diagnose](bodenstation/video_sandbox/LIVE_DIAGNOSE_2026-10-29.md)
+haelt beide Browserversuche und die Benutzerbestaetigung fest.
+Der kurze reale Kontrollstand zeigt 45 angenommene und 44 verarbeitete Bilder
+bei einem ersetzten Zwischenbild; eine Raten-Momentaufnahme betraegt
+20,2 Bilder/s. Die [Liveanalyse mit Pixelkarte](bodenstation/LIVE_ANALYSE.md)
+verwendet standardmaessig 20 Bilder/s als einstellbare Zielrate.
+Ein kontrollierter Dauerlauf, reale Zielerkennung und Kamera-Gesamtlatenz
+sind weiterhin zu pruefen. Der lokale HTTP-/Qt-Test verarbeitet 80/80
+synthetische Bilder.
 
 Neu ist ein erster Transfercheck mit einer zuvor unbenutzten dritten Aufnahme:
 Die vorhandenen Profile erreichen dort 11 von 12 Referenztreffern mit Tracking.

@@ -1,5 +1,25 @@
 # Jetson Sender
 
+## Bestaetigter aktueller Start auf dem vorhandenen Jetson
+
+Am 29.10.2026 bestaetigt der Benutzer das funktionierende Livebild nach dem
+Wechsel von Safari zum integrierten VS-Code-Browser auf dem Mac. Der gepruefte
+Start erfolgt im Ordner `~/Desktop/jetson/sender`:
+
+```bash
+bash start_browser_stream.sh
+```
+
+Dieser Browserstart verwendet die C922 mit `/dev/video0`, YUY2, 640 × 480,
+30 fps und bevorzugt `x264enc` mit 1200 kbit/s. Er benoetigt kein `jpegdec`,
+das auf dem vorhandenen Jetson fehlt. Mac-Empfang zuerst verbinden, danach
+Sender starten. Die allgemeine MJPEG-/Hardwareencoder-Konfiguration weiter
+unten ist eine andere Startvariante.
+
+Vollstaendige Startreihenfolge und Fehlerhilfe:
+[Browser-Liveempfang](../bodenstation/BROWSER_LIVE.md).
+Befunde und Erfolgsmeldung: [Live-Diagnose](../bodenstation/video_sandbox/LIVE_DIAGNOSE_2026-10-29.md).
+
 Dieser Ordner gehoert auf das NVIDIA Jetson Orin Nano Super Dev Kit.
 
 Der Sender nutzt standardmaessig die aus dem Jetson-Ordner uebernommene funktionierende Pipeline:

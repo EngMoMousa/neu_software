@@ -1,10 +1,16 @@
 # Klassische Liveanalyse und Pixelkarte
 
-Stand: 29.10.2026. Der Benutzer hat den Jetson-Kameraempfang auf dem Mac
-bestaetigt und berichtet inzwischen auch Bilder im Analysefenster, dort
-allerdings mit stockender Wiedergabe. Die bisherige 5-Bilder/s-Grenze wurde
-durch eine einstellbare Zielrate ersetzt. Der reale Kameralauf der neuen
-20-Bilder/s-Version steht noch zur Bestaetigung aus.
+Stand: 29.10.2026. **Der Benutzer bestaetigt den erfolgreichen Wiederanlauf
+nach dem Wechsel von Safari zurueck zum VS-Code-Browser.** Fuer diesen Aufbau
+wird der integrierte VS-Code-Browser in einem eigenen Fenster verwendet.
+Safari empfaengt im Gegenversuch Videodaten, liefert aber keine nutzbaren
+Bilder an die Analyse. Die genaue interne Ursache ist noch nicht bestimmt.
+
+Ein kurzer realer Kontrollstand zeigt 45 angenommene und 44 verarbeitete
+Bilder bei einem ersetzten Zwischenbild. Eine lokale Empfangsraten-
+Momentaufnahme betraegt 20,2 Bilder/s. Zielerkennung und Dauerstabilitaet
+sind damit noch nicht abgenommen. Ablauf und Browserwahl:
+[Bestaetigter Liveempfang](BROWSER_LIVE.md).
 
 ## Start auf dem Mac
 
@@ -16,7 +22,7 @@ cd /Users/momousa/FH/Projekte/Drohne/neu_software/bodenstation/video_sandbox
 bash start_live_analysis.sh
 ```
 
-1. Im Mac-Browser `http://127.0.0.1:8081` oeffnen und **Verbinden** waehlen.
+1. Im integrierten VS-Code-Browser im eigenen Fenster `http://127.0.0.1:8081` oeffnen und **Verbinden** waehlen.
    Nach einem Update die Seite neu laden. Nach Neuladen/Neuverbinden muss der
    Jetson-Sender neu gestartet werden, weil Signaling keine Angebote wiederholt.
 2. Auf dem Jetson den laufenden Sender mit **Strg+C** beenden und im Senderordner
@@ -250,9 +256,9 @@ mit dem Diagnosebericht des betroffenen Kameralaufs bestimmt.
 Der erste Benutzerbericht enthaelt 22 Bildluecken, ausnahmslos mit
 `visibility=hidden` im Code-/Electron-Browser, bei 687/687 verarbeiteten Bildern
 und ohne HTTP- oder Verarbeitungsfehler. Im sichtbaren Zustand zeigen die
-Raten-Stichproben ungefaehr 20 Bilder/s. Der naechste Test erfolgt deshalb
-in einem eigenen Safari-/Chrome-Fenster ausserhalb der IDE. Der Vergleichslauf
-ist noch offen. Daten, Einordnung und exakter Testablauf:
+Raten-Stichproben ungefaehr 20 Bilder/s. Der damalige Safari-Gegenversuch ist inzwischen abgeschlossen: Safari
+zeigt trotz ankommender Daten kein nutzbares Bild. Der Benutzer bestaetigt
+den erfolgreichen Rueckwechsel zu VS Code im eigenen Browserfenster. Daten, Einordnung und exakter Testablauf:
 [Reale Live-Diagnose](video_sandbox/LIVE_DIAGNOSE_2026-10-29.md).
 
 ## Verbunden, aber keine neuen Videobilder
@@ -284,7 +290,8 @@ Darstellung. Fehlende `framesDecoded`-Werte werden nun als nicht verfuegbar
 statt als null behandelt; fuer die Bildanzeige kann der lokale Videozaehler
 als Rueckfall dienen. **Bild starten** bleibt bei ausstehendem automatischem
 Wiedergabestart sichtbar und wird bei Bildstillstand wieder angeboten.
-Diese Aenderung ist getestet, ihr Erfolg am realen Safari-Lauf noch offen.
+Diese Aenderung ist getestet. Safari liefert im folgenden Benutzerlauf
+weiterhin kein nutzbares Livebild; gearbeitet wird deshalb mit VS Code.
 
 ## Aktueller Browser nach dem Safari-Gegenversuch
 
@@ -295,5 +302,6 @@ im Modus `window`. Das Browserfenster neben der Qt-Analyse sichtbar lassen;
 die vorherige Safari-Empfangsseite zuerst trennen. Die Diagnosehinweise empfehlen
 jetzt diesen Ablauf und fordern keinen erneuten Wechsel zu Safari.
 Der eigene Fenstermodus schaltet die Electron-Hintergrunddrosselung nicht ab.
-Der reale Wiederanlauf und ein erneuter Diagnosebericht bleiben zu pruefen.
-Ablauf: [Browser-Liveempfang](BROWSER_LIVE.md#aktueller-weg-vs-code-browser-im-eigenen-fenster).
+Der Benutzer bestaetigt den erfolgreichen Wiederanlauf. Ein kontrollierter
+Dauerlauf und ein neuer vollstaendiger Diagnosebericht bleiben offen.
+Ablauf: [Browser-Liveempfang](BROWSER_LIVE.md#bestaetigter-ablauf-vs-code-browser-im-eigenen-fenster).

@@ -14,8 +14,15 @@ bereit. Er nutzt den vorhandenen Signaling-Server auf Port 8080 und eine lokale
 Oberflaeche auf Port 8081. Der vorbereitete Jetson-Start verwendet die bestaetigte
 USB-Kamera ohne JPEG-Decoder mit YUY2, 640 × 480 und 30 fps.
 Bedienung und Grenzen: [USB-Kamera im Mac-Browser](bodenstation/BROWSER_LIVE.md).
-Der Benutzer bestaetigt die echte Kamerauebertragung vom Jetson auf den Mac.
-Empfangsrate, Verzoegerung, Dauerstabilitaet und Wiederanlauf sind noch nicht gemessen.
+Der Benutzer bestaetigt die echte Kamerauebertragung und den erfolgreichen
+Wiederanlauf nach Wechsel von Safari zurueck zum VS-Code-Browser im eigenen
+Fenster. Safari ist in diesem Aufbau derzeit kein funktionierender Videoempfang.
+Die genaue Safari-Ursache ist nicht isoliert. Kurze Raten-Stichproben sind
+vorhanden; Verzoegerung und Dauerstabilitaet sind noch nicht gemessen.
+
+Beim Wiedereinstieg zuerst [BROWSER_LIVE.md](bodenstation/BROWSER_LIVE.md) lesen.
+Die vollstaendige [Live-Diagnose vom 29.10.2026](bodenstation/video_sandbox/LIVE_DIAGNOSE_2026-10-29.md)
+enthaelt Safari-Befund, VS-Code-Rueckwechsel, Fehlerbehandlung und offene Punkte.
 
 ## Erweiterung: klassische Liveanalyse
 
@@ -23,9 +30,11 @@ Die [Liveanalyse mit Pixelkarte](bodenstation/LIVE_ANALYSE.md) uebernimmt option
 standardmaessig bis zu 20 Browserbilder/s (im Browser einstellbar) in die bestehende Sandbox. Start auf dem Mac:
 `bash start_live_analysis.sh` in `bodenstation/video_sandbox`, dann im Browser
 **Analyse einschalten**. 136 automatische Tests sind bestanden. Ein synthetischer
-HTTP-/GUI-Lauf prueft Erkennung, Export und Bildausfall. Der Benutzer meldet Bilder in der Analyse, dort bisher stockend. Ein
-getakteter Test der neuen 20-Bilder/s-Version verarbeitet 80/80 synthetische
-Bilder. Die reale Kamerarate dieser Version ist noch zu pruefen.
+HTTP-/GUI-Lauf prueft Erkennung, Export und Bildausfall. Ein getakteter Test
+verarbeitet 80/80 synthetische Bilder. Nach dem erfolgreichen Browserwechsel
+zeigt der reale Kontrollstand 45 angenommene und 44 verarbeitete Bilder bei
+einem ersetzten Zwischenbild sowie eine Raten-Momentaufnahme von 20,2 Bilder/s.
+Ein Dauerlauf und Ziel-Messpunkte am realen Versuchsobjekt stehen noch aus.
 Die Liveanalyse hat jetzt ein erweitertes Protokoll und einen ZIP-Export
 **Diagnose speichern**; automatische Sitzungslogs liegen im ignorierten
 Ordner `bodenstation/video_sandbox/logs/`.

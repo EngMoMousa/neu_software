@@ -1,20 +1,22 @@
 # Arbeitsplan bis zur Abgabe
 
-Stand: 20.10.2026. Aktueller Schwerpunkt: lokale Video-Sandbox mit klassischer
-Bildverarbeitung, Objektverfolgung und Kartierung. Jetson und Liveuebertragung
-sind fuer diese Arbeitsschritte keine Voraussetzung.
+Stand: 29.10.2026. Aktueller Schwerpunkt: klassische Bildverarbeitung,
+Objektverfolgung und Pixelkartierung in der Sandbox sowie deren Anbindung
+an den bestaetigten Jetson-Livestrom.
 
-Ergaenzung vom 29.10.2026: Parallel zur Sandbox ist die reale USB-Kamera am
-Jetson ueber Tailscale und WebRTC mit einem zusaetzlichen Browser-Empfaenger
-auf dem Mac verbunden. Der Benutzer bestaetigt das Livebild nach Start des
-aktuellen Senderordners. Der grundlegende Uebertragungsweg ist damit vorgefuehrt;
-Verzoegerung, Dauerstabilitaet und Wiederverbindung sind noch nicht gemessen.
-Eine optionale [Analysebruecke](bodenstation/LIVE_ANALYSE.md) fuehrt standardmaessig bis zu 20
-Browserbilder/s durch die klassische Verarbeitung und zeigt eine Pixelkarte.
-Synthetischer HTTP-/GUI-Durchlauf und automatische Tests sind bestanden; der
-Benutzer meldet stockende Analysebilder. Die neue 20-Bilder/s-Version und
-das verbesserte Layout sind lokal geprueft; die reale Rate ist noch zu messen.
-Bedienung und Nachweis: [Liveempfang](bodenstation/BROWSER_LIVE.md).
+**Aktueller Nachweis:** Nach dem Wechsel von Safari zurueck zum integrierten
+VS-Code-Browser im eigenen Fenster bestaetigt der Benutzer das funktionierende
+Livebild. Safari hat im Gegenversuch trotz ankommender Videodaten kein
+nutzbares Bild geliefert. Die genaue technische Safari-Ursache ist noch offen.
+Die fruehere `hidden`-Drosselung bleibt getrennt zu beachten.
+
+Die reale Bilduebergabe in die Analyse ist kurz belegt: 45 angenommen,
+44 verarbeitet, ein Zwischenbild ersetzt, eine Raten-Momentaufnahme 20,2 Bilder/s.
+Dazu bestehen synthetischer HTTP-/GUI-Durchlauf, 20-FPS-Test und Softwaretests.
+Naechste Abnahmen: kontrollierter Dauerlauf, Erkennung eines geeigneten realen
+Ziels und Pixelpfad, danach systematische Latenz-/Wiederanlaufmessung.
+Startablauf: [Liveempfang](bodenstation/BROWSER_LIVE.md).
+Fehlerverlauf und Abschluss: [Live-Diagnose](bodenstation/video_sandbox/LIVE_DIAGNOSE_2026-10-29.md).
 
 ## Ziel und Nachweis
 
