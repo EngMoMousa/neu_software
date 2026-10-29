@@ -116,7 +116,8 @@ class LiveAnalysisWidget(VideoSandboxWidget):
             keys = ("frame_index", "gap_seconds", "gap_ms", "processing_ms", "processed_total", "accepted",
                     "receive_fps", "overwritten", "expired", "rejected", "responses_aborted", "http_status",
                     "phase", "visibility", "sent", "errors", "decoded_frames", "webrtc_frames_decoded",
-                    "encode_ms", "http_ms", "skipped_media_clock")
+                    "encode_ms", "http_ms", "skipped_media_clock", "webrtc_bytes_received",
+                    "webrtc_packets_received", "webrtc_frames_received", "webrtc_key_frames_decoded", "webrtc_codec")
             suffix = "; ".join(f"{key}={details[key]}" for key in keys if key in details and details[key] is not None)
             line = f"[{event['time'][11:23]}] [{event['level']}] [{event['code']}] {event['message']}"
             if suffix:

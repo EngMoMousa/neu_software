@@ -5,6 +5,20 @@ function browserEnvironmentHint(userAgent, visibility) {
     (visibility === 'hidden' ? 'Er meldet die Seite gerade als „hidden“ und kann die Bildübergabe drosseln. ' : '')+
     'Für die Liveanalyse zuerst hier „Trennen“ wählen und dann http://127.0.0.1:8081 in einem eigenen Safari- oder Chrome-Fenster öffnen. Dort verbinden und anschließend den Jetson-Sender neu starten.';
 }
+function videoTransportStats(reports, row) {
+  const number = value => Number.isFinite(value) && value >= 0 ? value : null;
+  return { webrtc_bytes_received: number(row.bytesReceived), webrtc_packets_received: number(row.packetsReceived),
+    webrtc_frames_received: number(row.framesReceived), webrtc_frames_dropped: number(row.framesDropped),
+    webrtc_key_frames_decoded: number(row.keyFramesDecoded), webrtc_nack_count: number(row.nackCount),
+    webrtc_pli_count: number(row.pliCount), webrtc_codec: reports.get(row.codecId)?.mimeType || null };
+}
+function stalledVideoHint(previousBytes, bytesReceived) {
+  if (!Number.isFinite(bytesReceived) || !Number.isFinite(previousBytes))
+    return 'Keine neuen dekodierten Bilder; der Browser liefert keinen Paketfortschritt.';
+  return bytesReceived > previousBytes ?
+    'Videodaten kommen an, aber es werden keine neuen Bilder dekodiert. Paket- und Decoderzähler im Protokoll prüfen.' :
+    'Keine neuen Videodaten empfangen. Sender und Videoverbindung prüfen.';
+}
 class DiagnosticsReporter {
   constructor({ snapshot, send = (data, signal) => fetch('http://127.0.0.1:8082/diagnostics', {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data), signal }),
@@ -34,6 +48,10 @@ class DiagnosticsReporter {
         this.onLog(`Analyse-Diagnose: Phase=${data.phase}, sichtbar=${data.visibility}, `+
           `WebRTC=${data.webrtc_state}, dekodiert=${data.webrtc_frames_decoded ?? data.decoded_frames ?? '?'}, `+
           `gesendet=${data.sent}, Fehler=${data.errors}, JPEG=${data.encode_ms ?? '?'} ms, HTTP=${data.http_ms ?? '?'} ms`);
+        if (data.webrtc_bytes_received !== undefined) this.onLog(`Videotransport: Bytes=${data.webrtc_bytes_received ?? '?'}, `+
+          `Pakete=${data.webrtc_packets_received ?? '?'}, Frames=${data.webrtc_frames_received ?? '?'}, `+
+          `Keyframes=${data.webrtc_key_frames_decoded ?? '?'}, NACK=${data.webrtc_nack_count ?? '?'}, `+
+          `PLI=${data.webrtc_pli_count ?? '?'}, Codec=${data.webrtc_codec ?? '?'}`);
         this.lastSummary = this.now();
       }
     } catch (error) {
@@ -44,5 +62,5 @@ class DiagnosticsReporter {
     }
   }
 }
-if (typeof module !== 'undefined') module.exports = { DiagnosticsReporter, browserEnvironmentHint };
-if (typeof window !== 'undefined') Object.assign(window, { DiagnosticsReporter, browserEnvironmentHint });
+if (typeof module !== 'undefined') module.exports = { DiagnosticsReporter, browserEnvironmentHint, videoTransportStats, stalledVideoHint };
+if (typeof window !== 'undefined') Object.assign(window, { DiagnosticsReporter, browserEnvironmentHint, videoTransportStats, stalledVideoHint });

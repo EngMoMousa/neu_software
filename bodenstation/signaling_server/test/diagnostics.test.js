@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { DiagnosticsReporter, browserEnvironmentHint } = require('../browser_receiver/diagnostics');
+const { DiagnosticsReporter, browserEnvironmentHint, videoTransportStats, stalledVideoHint } = require('../browser_receiver/diagnostics');
 const { AnalysisPublisher } = require('../browser_receiver/publisher');
 
 const snapshot = () => ({ phase: 'sending', visibility: 'visible', webrtc_state: 'connected',
@@ -11,6 +11,18 @@ test('embedded VS-Code browser gets a concrete external-browser hint, ordinary C
   assert.ok(browserEnvironmentHint(embedded, 'hidden').includes('hidden'));
   assert.ok(browserEnvironmentHint(embedded, 'visible').includes('Safari'));
   assert.equal(browserEnvironmentHint('Mozilla/5.0 Chrome/150.0 Safari/537.36', 'hidden'), '');
+});
+test('video transport metrics retain unavailable counters and resolve negotiated codec', () => {
+  const reports = new Map([['codec1', { mimeType: 'video/H264' }]]);
+  const result = videoTransportStats(reports, { bytesReceived: 1200, packetsReceived: 3, framesDecoded: 2, codecId: 'codec1' });
+  assert.equal(result.webrtc_codec, 'video/H264');
+  assert.equal(result.webrtc_packets_received, 3);
+  assert.equal(result.webrtc_frames_received, null);
+});
+test('stalled image messages distinguish incoming video data from missing transport', () => {
+  assert.ok(stalledVideoHint(100, 200).includes('Videodaten kommen an'));
+  assert.ok(stalledVideoHint(100, 100).includes('Keine neuen Videodaten'));
+  assert.ok(stalledVideoHint(100, undefined).includes('keinen Paketfortschritt'));
 });
 
 test('independent diagnostic heartbeat sends a snapshot and logs five-second summaries', async () => {

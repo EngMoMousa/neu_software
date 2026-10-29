@@ -84,12 +84,12 @@ bash start_live_analysis.sh --self-test
 bash start_live_analysis.sh --benchmark
 ```
 
-95 Sandbox-Tests, 28 Node-Signaling-/Browser-Tests und 10 Sender-Tests sind
+96 Sandbox-Tests, 30 Node-Signaling-/Browser-Tests und 10 Sender-Tests sind
 bestanden. Die 22 Python-Tests der Liveanalyse pruefen unter anderem echte HTTP-Anfragen,
 Ursprungspruefung, Reihenfolge, begrenzte Bildwarteschlange, Exportmetadaten,
 Zielverlust und Streamwechsel. 15 JavaScript-Tests der Uebergabe pruefen die
 Stichprobenlogik mit Testobjekten; vier weitere pruefen den unabhaengigen
-Diagnosekanal. Acht Python-Tests pruefen strukturierte Logs, Rotation,
+Diagnosekanal. Neun Python-Tests pruefen strukturierte Logs, Rotation,
 Browserberichte, deren Validierung und echte Diagnose-HTTP-Anfragen.
 
 Der synthetische HTTP-/GUI-Durchlauf liefert 30 verarbeitete Bilder und
@@ -254,3 +254,25 @@ Raten-Stichproben ungefaehr 20 Bilder/s. Der naechste Test erfolgt deshalb
 in einem eigenen Safari-/Chrome-Fenster ausserhalb der IDE. Der Vergleichslauf
 ist noch offen. Daten, Einordnung und exakter Testablauf:
 [Reale Live-Diagnose](video_sandbox/LIVE_DIAGNOSE_2026-10-29.md).
+
+## Verbunden, aber keine neuen Videobilder
+
+Die Ports sind bewusst getrennt: `http://127.0.0.1:8081` ist die Webseite,
+`ws://127.0.0.1:8080` ihr Signaling-Server auf dem Mac und `127.0.0.1:8082`
+die lokale Analysebruecke. Der Jetson erreicht denselben Signaling-Server
+ueber `ws://100.89.99.65:8080`. Die Adressen muessen auf den zwei Geraeten
+nicht gleich aussehen.
+
+Ein spaeterer Safari-Lauf meldet eine verbundene WebRTC-Sitzung, aber nur
+zwei dekodierte Frames und anschliessend keinen Fortschritt. Analyse war
+in dieser Momentaufnahme ausgeschaltet. Die Ursache des Safari-Stillstands
+ist noch nicht geklaert; sie wird nicht pauschal dem Codec zugeschrieben.
+
+Die Browserdiagnose protokolliert jetzt zusaetzlich Videobytes, RTP-Pakete,
+vollstaendige Frames, verworfene Frames, Keyframes, NACK/PLI und den
+ausgehandelten Codec. Nicht verfuegbare Zaehler bleiben `null`, statt als
+null empfangene Pakete ausgegeben zu werden. Bei Bildstillstand unterscheidet
+die Webseite zwischen fehlenden neuen Videodaten und ankommenden Daten ohne
+neue dekodierte Frames. Damit laesst sich der naechste Lauf gezielt eingrenzen.
+Felddefinitionen: [RTCInboundRtpStreamStats](https://developer.mozilla.org/en-US/docs/Web/API/RTCInboundRtpStreamStats).
+Diese Ergaenzung aendert weder Codec noch Senderpipeline.

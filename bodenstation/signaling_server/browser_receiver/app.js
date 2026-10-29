@@ -21,10 +21,12 @@ function updateBrowserEnvironment() {
 }
 updateBrowserEnvironment();
 let decodedForDiagnostics = null;
+let transportForDiagnostics = {};
 const session = new ReceiverSession({
   onStatus: status, onLog: log,
   onStream(stream) {
     decodedForDiagnostics = null;
+    transportForDiagnostics = {};
     video.srcObject = stream;
     publisher.setStream(stream); el('analysis').disabled = !stream;
     lastFrames = 0; lastAdvance = 0; previousBytes = 0; previousTime = 0;
@@ -55,7 +57,8 @@ window.addEventListener('beforeunload', () => { publisher.enable(false); session
 const diagnostics = new DiagnosticsReporter({ onLog: log, snapshot: () => ({ ...publisher.diagnostics(),
   browser_user_agent: navigator.userAgent.slice(0, 240),
   visibility: document.visibilityState === 'visible' ? 'visible' : 'hidden',
-  webrtc_state: session.peer?.connectionState || 'unknown', webrtc_frames_decoded: decodedForDiagnostics }) });
+  webrtc_state: session.peer?.connectionState || 'unknown', webrtc_frames_decoded: decodedForDiagnostics,
+  ...transportForDiagnostics }) });
 setInterval(() => diagnostics.report(), 1000);
 document.addEventListener('visibilitychange', () => { updateBrowserEnvironment(); log('Browser sichtbar: '+document.visibilityState); diagnostics.report(); });
 for (const event of ['playing', 'pause', 'waiting', 'stalled', 'ended', 'error']) {
@@ -69,13 +72,14 @@ setInterval(async () => {
       if (row.type !== 'inbound-rtp' || (row.kind || row.mediaType) !== 'video') continue;
       const frames = row.framesDecoded || 0;
       decodedForDiagnostics = frames;
+      transportForDiagnostics = videoTransportStats(reports, row);
       if (frames > lastFrames) {
         lastAdvance = Date.now(); el('placeholder').hidden = true;
         el('badge').textContent = 'Live'; el('badge').dataset.live = 'true';
         el('status').textContent = 'Kamerabilder werden empfangen.';
       } else if (lastAdvance && Date.now()-lastAdvance > 3000) {
         el('badge').textContent = 'Bild steht'; el('badge').dataset.live = 'false';
-        el('status').textContent = 'Seit mehr als 3 Sekunden keine neuen Videobilder. Sender prüfen.';
+        el('status').textContent = stalledVideoHint(previousBytes, row.bytesReceived);
       }
       const bitrate = previousTime && row.timestamp > previousTime ? Math.max(0, (row.bytesReceived-previousBytes)*8/(row.timestamp-previousTime)) : 0;
       el('stats').textContent = `${video.videoWidth} × ${video.videoHeight} · ${frames} Bilder dekodiert · ${Math.round(bitrate)} kbit/s`;

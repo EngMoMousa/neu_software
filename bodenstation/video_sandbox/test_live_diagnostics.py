@@ -54,6 +54,13 @@ class StructuredLogTests(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 validate_browser_report(dict(browser_report(), **change))
 
+    def test_packet_and_codec_metrics_round_trip_without_fabricating_missing_values(self):
+        report = validate_browser_report(browser_report(webrtc_bytes_received=1200,
+            webrtc_packets_received=3, webrtc_codec="video/H264"))
+        self.assertEqual(report["webrtc_packets_received"], 3)
+        self.assertIsNone(report["webrtc_frames_received"])
+        self.assertEqual(report["webrtc_codec"], "video/H264")
+
     def test_stall_hint_distinguishes_disabled_browser_error_and_missing_heartbeat(self):
         store = LatestFrames()
         store.browser_report(browser_report())

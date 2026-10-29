@@ -22,7 +22,7 @@ Empfangsrate, Verzoegerung, Dauerstabilitaet und Wiederanlauf sind noch nicht ge
 Die [Liveanalyse mit Pixelkarte](bodenstation/LIVE_ANALYSE.md) uebernimmt optional
 standardmaessig bis zu 20 Browserbilder/s (im Browser einstellbar) in die bestehende Sandbox. Start auf dem Mac:
 `bash start_live_analysis.sh` in `bodenstation/video_sandbox`, dann im Browser
-**Analyse einschalten**. 133 automatische Tests sind bestanden. Ein synthetischer
+**Analyse einschalten**. 136 automatische Tests sind bestanden. Ein synthetischer
 HTTP-/GUI-Lauf prueft Erkennung, Export und Bildausfall. Der Benutzer meldet Bilder in der Analyse, dort bisher stockend. Ein
 getakteter Test der neuen 20-Bilder/s-Version verarbeitet 80/80 synthetische
 Bilder. Die reale Kamerarate dieser Version ist noch zu pruefen.

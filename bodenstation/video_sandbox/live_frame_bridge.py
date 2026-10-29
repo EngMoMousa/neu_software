@@ -41,6 +41,8 @@ def validate_browser_report(data):
     numeric = ("target_fps", "sampled", "sent", "errors", "skipped_busy", "skipped_rate",
         "skipped_not_ready", "skipped_media_clock", "skipped_decoded_static", "skipped_no_counter",
         "presentation_callbacks", "watchdog_ticks", "decoded_frames", "webrtc_frames_decoded",
+        "webrtc_bytes_received", "webrtc_packets_received", "webrtc_frames_received", "webrtc_frames_dropped",
+        "webrtc_key_frames_decoded", "webrtc_nack_count", "webrtc_pli_count",
         "video_ready_state", "video_width", "video_height", "media_time_seconds",
         "last_sent_media_time_seconds", "last_sample_media_time_seconds", "last_presented_media_time_seconds",
         "last_success_age_ms", "in_flight_age_ms", "last_callback_age_ms", "encode_ms", "http_ms")
@@ -62,6 +64,10 @@ def validate_browser_report(data):
     if browser is not None and (not isinstance(browser, str) or len(browser) > 240):
         raise ValueError("Ungueltige Browserkennung.")
     report["browser_user_agent"] = browser
+    codec = data.get("webrtc_codec")
+    if codec is not None and (not isinstance(codec, str) or not re.fullmatch(r"video/[A-Za-z0-9.+_-]{1,48}", codec)):
+        raise ValueError("Ungueltige Codec-Diagnose.")
+    report["webrtc_codec"] = codec
     return report
 
 
