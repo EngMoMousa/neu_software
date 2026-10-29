@@ -5,6 +5,42 @@ Liveanzeige. Er benoetigt auf dem Mac Node.js und einen WebRTC-faehigen Browser,
 aber kein GStreamer/PyGObject. Der native Qt-Empfaenger und die lokale
 Bildverarbeitungs-Sandbox bleiben getrennte Anwendungen.
 
+## Aktueller Weg: VS-Code-Browser im eigenen Fenster
+
+Nach dem Safari-Gegenversuch wird auf Wunsch des Benutzers wieder der
+integrierte VS-Code-Browser verwendet. Im Safari-Protokoll steigen Bytes,
+Pakete und empfangene H.264-Frames, aber es werden keine darstellbaren
+Videobilder an die Liveanalyse uebergeben. Die konkrete Ursache dieses
+Safari-Verhaltens ist noch offen.
+
+1. In der bisherigen Safari-Empfangsseite **Trennen** waehlen und diese
+   Empfangsseite schliessen, damit nur ein Empfaenger als `pcB` aktiv ist.
+2. In VS Code **Cmd+Shift+P** druecken und **Browser: Open Integrated Browser**
+   ausfuehren. Die Projekt-Einstellungen oeffnen neue Browserseiten in einem
+   eigenen Fenster. Dort `http://127.0.0.1:8081` eingeben.
+3. **Empfang verbinden** waehlen. Danach den Jetson-Sender neu starten:
+
+   ```bash
+   cd ~/Desktop/jetson/sender
+   bash start_browser_stream.sh
+   ```
+
+   Falls noch ein Sender laeuft: auf dem Jetson in einem zweiten Terminal
+   `pkill -TERM -f '[j]etson_sender.py'` ausfuehren, danach im Senderordner starten.
+4. Sobald das Kamerabild laeuft, **Analyse einschalten** waehlen. Browserfenster
+   und Analysefenster nebeneinander sichtbar halten. Bei Bedarf **Bild starten**
+   waehlen.
+
+`.vscode/settings.json` setzt fuer dieses Projekt
+`workbench.browser.newTabPlacement=window`, aktiviert integrierte
+localhost-Links und verwendet den integrierten Browser auch fuer Simple Browser.
+Bereits geoeffnete Browser-Tabs werden dadurch nicht automatisch umgezogen.
+Ein eigener Browserdialog soll verhindern, dass die Empfangsseite beim
+Wechsel auf einen Code-Tab ausgeblendet wird. Er garantiert keine ausgeschaltete
+Electron-Drosselung bei Minimieren oder vollstaendigem Verdecken. Ob die
+frueher gemessenen Aussetzer damit ausbleiben, ist im realen Lauf noch zu pruefen.
+Befehle und Fenstermodus: [offizielle VS-Code-Dokumentation](https://code.visualstudio.com/docs/debugtest/integrated-browser).
+
 ## Bereits nachgewiesen
 
 - Mac `100.89.99.65` und Jetson `100.64.225.27` sind im selben Tailnet.

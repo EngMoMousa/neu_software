@@ -1,0 +1,5 @@
+{
+  "workbench.browser.openLocalhostLinks": true,
+  "workbench.browser.newTabPlacement": "window",
+  "simpleBrowser.useIntegratedBrowser": true
+}

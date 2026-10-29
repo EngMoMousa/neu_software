@@ -3,7 +3,9 @@ function browserEnvironmentHint(userAgent, visibility) {
   if (!userAgent.includes('Code/') || !userAgent.includes('Electron/')) return '';
   return 'Diese Empfangsseite läuft im eingebetteten VS-Code-Browser. '+
     (visibility === 'hidden' ? 'Er meldet die Seite gerade als „hidden“ und kann die Bildübergabe drosseln. ' : '')+
-    'Für die Liveanalyse zuerst hier „Trennen“ wählen und dann http://127.0.0.1:8081 in einem eigenen Safari- oder Chrome-Fenster öffnen. Dort verbinden und anschließend den Jetson-Sender neu starten.';
+    'Für diesen Projektaufbau den integrierten VS-Code-Browser in einem eigenen Fenster neben der Liveanalyse sichtbar lassen. '+
+    'Das Projekt öffnet neue Browserseiten in einem eigenen Fenster; dafür „Browser: Open Integrated Browser“ verwenden. '+
+    'Das Fenster offen und die Empfangsseite aktiv lassen.';
 }
 function videoTransportStats(reports, row) {
   const number = value => Number.isFinite(value) && value >= 0 ? value : null;

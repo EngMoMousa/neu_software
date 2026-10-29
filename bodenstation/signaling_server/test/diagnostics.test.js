@@ -6,10 +6,12 @@ const { AnalysisPublisher } = require('../browser_receiver/publisher');
 const snapshot = () => ({ phase: 'sending', visibility: 'visible', webrtc_state: 'connected',
   webrtc_frames_decoded: 40, sent: 12, errors: 0, encode_ms: 3, http_ms: 5 });
 
-test('embedded VS-Code browser gets a concrete external-browser hint, ordinary Chrome does not', () => {
+test('VS-Code browser hint follows the separate-window workflow without forcing a browser switch', () => {
   const embedded = 'Mozilla/5.0 Code/1.142.0 Chrome/150.0 Electron/43.7.7';
   assert.ok(browserEnvironmentHint(embedded, 'hidden').includes('hidden'));
-  assert.ok(browserEnvironmentHint(embedded, 'visible').includes('Safari'));
+  assert.ok(browserEnvironmentHint(embedded, 'visible').includes('eigenen Fenster'));
+  assert.ok(browserEnvironmentHint(embedded, 'visible').includes('Browser: Open Integrated Browser'));
+  assert.ok(!browserEnvironmentHint(embedded, 'visible').includes('Safari'));
   assert.equal(browserEnvironmentHint('Mozilla/5.0 Chrome/150.0 Safari/537.36', 'hidden'), '');
 });
 test('video transport metrics retain unavailable counters and resolve negotiated codec', () => {

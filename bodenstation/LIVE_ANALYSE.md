@@ -285,3 +285,15 @@ statt als null behandelt; fuer die Bildanzeige kann der lokale Videozaehler
 als Rueckfall dienen. **Bild starten** bleibt bei ausstehendem automatischem
 Wiedergabestart sichtbar und wird bei Bildstillstand wieder angeboten.
 Diese Aenderung ist getestet, ihr Erfolg am realen Safari-Lauf noch offen.
+
+## Aktueller Browser nach dem Safari-Gegenversuch
+
+Auf Wunsch des Benutzers wird wieder der VS-Code-Browser verwendet, weil der
+Safari-Lauf trotz wachsender RTP-Zaehler keine darstellbaren Bilder liefert.
+Neue Projekt-Browserseiten oeffnen deshalb mit `workbench.browser.newTabPlacement`
+im Modus `window`. Das Browserfenster neben der Qt-Analyse sichtbar lassen;
+die vorherige Safari-Empfangsseite zuerst trennen. Die Diagnosehinweise empfehlen
+jetzt diesen Ablauf und fordern keinen erneuten Wechsel zu Safari.
+Der eigene Fenstermodus schaltet die Electron-Hintergrunddrosselung nicht ab.
+Der reale Wiederanlauf und ein erneuter Diagnosebericht bleiben zu pruefen.
+Ablauf: [Browser-Liveempfang](BROWSER_LIVE.md#aktueller-weg-vs-code-browser-im-eigenen-fenster).

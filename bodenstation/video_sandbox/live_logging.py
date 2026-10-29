@@ -85,7 +85,7 @@ def diagnostic_hint(status):
     if browser.get("visibility") == "hidden":
         agent = browser.get("browser_user_agent") or ""
         if "Code/" in agent and "Electron/" in agent:
-            return "Eingebetteter VS-Code-Browser meldet 'hidden'. Empfangsseite in Safari oder Chrome ausserhalb der IDE oeffnen."
+            return "VS-Code-Browser meldet 'hidden'. Sein eigenes Browserfenster neben der Analyse sichtbar halten und die Empfangsseite aktiv lassen."
         return "Browser meldet eine ausgeblendete Seite; Video-Abtastung kann gedrosselt sein."
     if browser.get("phase") == "encoding":
         return "Browser wartet in der JPEG-Vorbereitung; Dauer steht im Browserbericht."

@@ -85,7 +85,8 @@ class StructuredLogTests(unittest.TestCase):
             browser_user_agent="Mozilla/5.0 Code/1.142.0 Chrome/150.0 Electron/43.7.7"))
         hint = diagnostic_hint(store.status())
         self.assertIn("VS-Code", hint)
-        self.assertIn("Safari", hint)
+        self.assertIn("Browserfenster", hint)
+        self.assertNotIn("Safari", hint)
         self.assertNotIn("wartet auf die HTTP-Antwort", hint)
 
 
