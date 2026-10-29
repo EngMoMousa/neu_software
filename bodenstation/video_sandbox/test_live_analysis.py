@@ -165,6 +165,21 @@ class LiveWidgetTests(unittest.TestCase):
         self.assertEqual(self.widget.latest_measurement_status, "stream_missing")
         self.assertEqual(len(self.widget.classic_frame_records), 3)
 
+    def test_timeout_retains_last_image_with_warning_and_next_frame_recovers(self):
+        for i in range(3):
+            self.feed(i)
+        original = self.widget.pixmap_item.pixmap().toImage()
+        self.widget.last_received = time.monotonic()-2
+        self.widget.poll_frames()
+        stale = self.widget.pixmap_item.pixmap().toImage()
+        self.assertEqual(stale.pixelColor(160, 210), original.pixelColor(160, 210))
+        self.assertNotEqual(stale.pixelColor(0, 0), original.pixelColor(0, 0))
+        self.assertTrue(self.widget.stream_stale)
+        self.feed(3)
+        self.assertFalse(self.widget.stream_stale)
+        self.assertEqual(self.widget.pixmap_item.pixmap().toImage().pixelColor(0, 0), original.pixelColor(0, 0))
+        self.assertEqual(len(self.widget.classic_frame_records), 4)
+
     def test_new_stream_resets_tracker_and_preserves_previous_export_rows(self):
         for i in range(3):
             self.feed(i)

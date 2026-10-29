@@ -39,6 +39,8 @@ class LatestFrames:
         self.last_index = -1
         self.last_time = -1.
         self.accepted = self.overwritten = self.expired = 0
+        self.last_received = None
+        self.last_gap = None
 
     def accept(self, data):
         if not isinstance(data, dict):
@@ -90,6 +92,9 @@ class LatestFrames:
             self.latest = packet
             self.last_index, self.last_time = index, float(stamp)
             self.accepted += 1
+            if self.last_received is not None:
+                self.last_gap = packet.received_monotonic-self.last_received
+            self.last_received = packet.received_monotonic
         return packet
 
     def take(self, max_age=.8):
@@ -108,7 +113,10 @@ class LatestFrames:
     def status(self):
         with self.lock:
             return dict(enabled=self.enabled, accepted=self.accepted, overwritten=self.overwritten,
-                        expired=self.expired, pending=int(self.latest is not None))
+                        expired=self.expired, pending=int(self.latest is not None),
+                        last_frame_age_seconds=None if self.last_received is None else
+                        round(time.monotonic()-self.last_received, 3),
+                        last_frame_gap_seconds=None if self.last_gap is None else round(self.last_gap, 3))
 
 
 def start_bridge(store, port=8082):

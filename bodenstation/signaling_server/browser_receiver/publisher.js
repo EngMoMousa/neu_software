@@ -7,8 +7,9 @@ class AnalysisPublisher {
       const reader = new FileReader(); reader.onerror = () => reject(new Error('Bild konnte nicht gelesen werden.'));
       reader.onload = () => resolve(reader.result.split(',')[1]); reader.readAsDataURL(blob);
     }, 'image/jpeg', .8)), now = () => performance.now(),
-    makeId = () => crypto.randomUUID(), onStatus = () => {} }) {
-    Object.assign(this, { video, canvas, send, encode, now, makeId, onStatus });
+    makeId = () => crypto.randomUUID(), onStatus = () => {},
+    every = (callback, delay) => setInterval(callback, delay), clearEvery = clearInterval }) {
+    Object.assign(this, { video, canvas, send, encode, now, makeId, onStatus, every, clearEvery });
     this.enabled = false; this.stream = null; this.generation = 0; this.inFlight = false;
     this.lastSample = -Infinity; this.lastMedia = -1; this.sequence = 0; this.request = null;
   }
@@ -24,6 +25,8 @@ class AnalysisPublisher {
   }
   cancel() {
     this.generation++;
+    if (this.watchdog !== undefined) this.clearEvery(this.watchdog);
+    this.watchdog = undefined;
     if (this.controller) this.controller.abort();
     if (this.request !== null) {
       if (this.video.cancelVideoFrameCallback) this.video.cancelVideoFrameCallback(this.request);
@@ -33,7 +36,21 @@ class AnalysisPublisher {
   }
   begin() {
     this.streamId = this.makeId(); this.lastSample = -Infinity; this.lastMedia = -1; this.sequence = 0;
+    this.lastDecoded = null;
+    // Compositor callbacks can pause when another window covers the video.
+    // Use a separate timer, but only send if the decoded-frame counter advances.
+    this.watchdog = this.every(() => this.sampleDecoded(), 250);
     this.onStatus('Analyse bereit: bis zu 5 Browserbilder/s.'); this.schedule();
+  }
+  decodedCount() {
+    const quality = this.video.getVideoPlaybackQuality?.();
+    const count = quality ? quality.totalVideoFrames-quality.droppedVideoFrames : this.video.webkitDecodedFrameCount;
+    return Number.isFinite(count) ? count : null;
+  }
+  sampleDecoded() {
+    const count = this.decodedCount();
+    if (count === null || count <= 0 || (this.lastDecoded !== null && count <= this.lastDecoded)) return;
+    return this.sample(this.now(), { mediaTime: this.video.currentTime });
   }
   schedule() {
     const generation = this.generation;
@@ -49,6 +66,7 @@ class AnalysisPublisher {
         this.video.readyState < 2 || !this.video.videoWidth || !this.video.videoHeight ||
         !Number.isFinite(metadata.mediaTime) || metadata.mediaTime <= this.lastMedia) return;
     this.inFlight = true; this.lastSample = now;
+    this.lastDecoded = this.decodedCount();
     const streamId = this.streamId, index = this.sequence++;
     const capturedAt = this.now();
     let timeout;
@@ -74,7 +92,7 @@ class AnalysisPublisher {
     } catch (error) {
       if (generation === this.generation && this.enabled) {
         this.lastSample = now + 800;
-        this.onStatus('Analyse nicht erreichbar oder angehalten. Analysefenster prüfen.');
+        this.onStatus('Analyse: ' + (error.name === 'AbortError' ? 'Bildübergabe dauert zu lange.' : error.message));
       }
     } finally {
       clearTimeout(timeout); this.inFlight = false;

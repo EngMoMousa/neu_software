@@ -10,6 +10,7 @@
   <section class="toolbar"><div><button id="connect">Empfang verbinden</button><button id="disconnect" disabled>Trennen</button><button id="play" hidden>Bild starten</button></div><p id="stats">Noch keine Videobilder</p></section>
   <p id="status" role="status">Der Empfang ist noch nicht gestartet.</p>
   <section class="analysis"><button id="analysis" disabled>Analyse einschalten</button><span id="analysis-status" role="status">Klassische Erkennung im separaten Analysefenster auf dem Mac.</span></section>
+  <p>Für die Analyse das Browserfenster mit dem Video sichtbar lassen, am besten neben dem Analysefenster. Minimierte oder verdeckte Videoseiten können vom Browser angehalten werden.</p>
   <section class="steps"><div><span>01</span><h3>Mac verbinden</h3><p>„Empfang verbinden“ öffnet die Verbindung zum laufenden Signaling-Server.</p></div><div><span>02</span><h3>Jetson starten</h3><p>Lokalen Kameratest mit Strg+C beenden. Dann den vorbereiteten Sender starten.</p></div><div><span>03</span><h3>Livebild prüfen</h3><p>Erst neue Videobilder bestätigen den Empfang. Ein Porttest allein reicht nicht.</p></div></section>
   <details><summary>Verbindungseinstellungen</summary><div class="settings">
     <label>Signaling-Server<input id="url" value="ws://127.0.0.1:8080"></label>

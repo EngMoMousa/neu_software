@@ -2,8 +2,6 @@
 
 import time
 
-import cv2
-import numpy as np
 from PySide6.QtCore import QTimer
 from PySide6.QtGui import QImage, QPixmap
 from PySide6.QtWidgets import QLabel
@@ -18,6 +16,7 @@ class LiveAnalysisWidget(VideoSandboxWidget):
         self.active_stream = None
         self.last_received = None
         self.stream_stale = False
+        self.last_display_image = None
         super().__init__(args)
         self.setWindowTitle("Drohne · Liveanalyse und Pixelkarte")
         for label in self.findChildren(QLabel):
@@ -73,6 +72,7 @@ class LiveAnalysisWidget(VideoSandboxWidget):
         self.connect_button.setText("Analyse stoppen")
         self.pause_button.setEnabled(False)
         self.update_frame(packet.frame, packet.frame_index, packet.media_time_seconds)
+        self.last_display_image = self.pixmap_item.pixmap().toImage()
 
     def record_classic_measurement(self, diagnostics):
         count = len(self.classic_measurements)
@@ -98,13 +98,20 @@ class LiveAnalysisWidget(VideoSandboxWidget):
         if self.trajectory_points and self.trajectory_points[-1] is not None:
             self.trajectory_points.append(None)
         self.update_map_view()
-        self.tracking_status_label.setText("Kein aktuelles Browserbild — Messpfad unterbrochen")
-        self.status_value_label.setText("Kein aktuelles Bild")
+        self.tracking_status_label.setText("Bilduebergabe pausiert — letztes Bild veraltet, Messpfad unterbrochen")
+        self.status_value_label.setText("Bilduebergabe pausiert")
         self.status_value_label.setStyleSheet("color: #b26700")
-        frame = np.zeros((self.args.display_height, self.args.display_width, 3), np.uint8)
-        cv2.putText(frame, "KEIN AKTUELLES LIVEBILD", (25, 70), cv2.FONT_HERSHEY_SIMPLEX, .8, (230, 230, 230), 2)
-        rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-        image = QImage(rgb.data, rgb.shape[1], rgb.shape[0], rgb.shape[1]*3, QImage.Format_RGB888).copy()
+        image = self.last_display_image.copy() if self.last_display_image is not None else QImage(
+            self.args.display_width, self.args.display_height, QImage.Format_RGB888)
+        if self.last_display_image is None:
+            image.fill(0)
+        from PySide6.QtGui import QPainter, QColor
+        painter = QPainter(image)
+        painter.fillRect(0, 0, image.width(), 64, QColor(35, 25, 0, 235))
+        painter.setPen(QColor(255, 210, 70))
+        painter.drawText(14, 26, "LETZTES BILD VERALTET - KEINE AKTUELLEN MESSUNGEN")
+        painter.drawText(14, 49, "Browser sichtbar lassen; Analyse einschalten und Status dort pruefen.")
+        painter.end()
         self.pixmap_item.setPixmap(QPixmap.fromImage(image))
         self.add_log("Browserbilder ausgeblieben. Keine aktuellen Messpunkte; Quelle und Tracking pruefen.")
 

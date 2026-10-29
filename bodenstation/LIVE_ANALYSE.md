@@ -42,13 +42,19 @@ vorhandenen Sandbox-Bedienelementen speichern/exportieren.
 Jetson → WebRTC → Mac-Browser → lokale JPEG-Stichproben → OpenCV/Qt-Sandbox.
 Die Browseranzeige bleibt der volle empfangene Videostrom. Die Analyse erhaelt
 hoechstens 5 Stichproben/s, maximal 640 × 480, mit erhaltener Bildproportion.
+Neben den Video-Darstellungsaufrufen prueft ein unabhaengiger Timer den
+Zaehler neu dekodierter Bilder. Eine bloss weiterlaufende Medienzeit reicht
+nicht fuer eine neue Stichprobe. Trotzdem kann der Browser bei minimiertem
+oder vollstaendig verdecktem Video die Dekodierung oder Timer anhalten.
+Browser und Analysefenster deshalb nebeneinander sichtbar lassen.
 Es laeuft hoechstens eine Browseruebertragung gleichzeitig; im Analysedienst
 wartet hoechstens das neueste Bild. Ueberholte Bilder werden verworfen.
 Der Dienst bindet ausschliesslich `127.0.0.1:8082` und akzeptiert Bild-POSTs
 nur von den beiden lokalen Browserurspruengen auf Port 8081.
 
-Nach 0,8 s ohne aktuelles Bild zeigt die Analyse eine Ausfallmeldung und
-entfernt den aktuellen Kartenpunkt. Die historische Spur bleibt mit einer
+Nach 0,8 s ohne aktuelles Bild zeigt die Analyse das letzte Bild mit einem
+deutlichen Veraltet-Hinweis und entfernt den aktuellen Kartenpunkt. Das Bild
+wird bei kurzen Aussetzern nicht mehr durch eine schwarze Flaeche ersetzt. Die historische Spur bleibt mit einer
 Unterbrechung erhalten. Es werden keine kuenstlichen Bildzeilen oder
 vorhergesagten Positionen als Messung exportiert. Ein neuer Browserstream
 beginnt einen neuen Messabschnitt; bisherige CSV-Zeilen bleiben erhalten.
@@ -72,10 +78,10 @@ cd bodenstation/video_sandbox
 bash start_live_analysis.sh --self-test
 ```
 
-80 Sandbox-Tests, 13 Node-Signaling-/Browser-Tests und 10 Sender-Tests sind
-bestanden. Die 15 neuen Python-Tests pruefen unter anderem echte HTTP-Anfragen,
+81 Sandbox-Tests, 16 Node-Signaling-/Browser-Tests und 10 Sender-Tests sind
+bestanden. Die 16 Python-Tests der Liveanalyse pruefen unter anderem echte HTTP-Anfragen,
 Ursprungspruefung, Reihenfolge, begrenzte Bildwarteschlange, Exportmetadaten,
-Zielverlust und Streamwechsel. Fuenf neue JavaScript-Tests pruefen die
+Zielverlust und Streamwechsel. Acht JavaScript-Tests der Uebergabe pruefen die
 Stichprobenlogik mit Testobjekten.
 
 Der synthetische HTTP-/GUI-Durchlauf liefert 30 verarbeitete Bilder und
@@ -92,3 +98,16 @@ und keine Jetson-Hardware. Genauigkeit, Live-Bildrate, Wiederanlauf und
 Dauerstabilitaet des gesamten Analysewegs muessen am realen Aufbau noch
 geprueft werden. Die bestehenden Offline-Referenzdaten und die eingefrorene
 Transferauswertung wurden durch diese Erweiterung nicht geaendert.
+
+## Korrektur nach Rueckmeldung zum schwarzen Analysebild
+
+Der Benutzer meldet ein laufendes Browserbild bei wiederholt schwarzer Analyse.
+Bei der lokalen Diagnose blieb der Analysedienst erreichbar, der Empfangszaehler
+jedoch acht Sekunden bei 355 stehen (keine verworfenen oder abgelaufenen Bilder).
+Damit ist eine ausbleibende Browseruebergabe belegt; der konkrete Grund im
+Browser war mangels Browserdiagnose nicht direkt messbar. Die bisher allein
+von Darstellungsaufrufen abhaengige Abtastung wurde um den Timer mit
+Dekodierzaehler ergaenzt. HTTP-Fehler zeigt der Browser nun mit dem konkreten
+Grund. `/health` nennt ausserdem Alter und letzten Abstand empfangener Bilder.
+Die Tests simulieren pausierende Darstellungsaufrufe, eingefrorene Frames,
+HTTP-Ablehnung und Wiederaufnahme. Reale Bestaetigung dieser Korrektur steht aus.

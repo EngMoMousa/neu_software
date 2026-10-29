@@ -9,6 +9,7 @@ function setup(overrides = {}) {
     requestVideoFrameCallback: () => 1, cancelVideoFrameCallback: () => {} };
   const canvas = { getContext: () => ({ drawImage() {} }) };
   const publisher = new AnalysisPublisher({ video, canvas, now: () => 1000,
+    every: () => 1, clearEvery: () => {},
     makeId: () => 'test-stream-'+(++ids), encode: async () => 'jpeg-base64',
     send: async message => { sent.push(message); return { ok: true }; }, ...overrides });
   publisher.setStream({ id: 'camera' }); publisher.enable(true);
@@ -56,5 +57,43 @@ test('frames delayed in JPEG encoding are dropped before transport', async () =>
     encode: async () => { clock = 2101; return 'old-jpeg'; } });
   await publisher.sample(0, { mediaTime: 0 });
   assert.equal(sent.length, 0);
+  publisher.enable(false);
+});
+test('timer transfers newly decoded frames when compositor callbacks stop, without resending a frozen frame', async () => {
+  let callback, frames = 10, clock = 1000, cleared = 0;
+  const { publisher, sent } = setup({ now: () => clock,
+    every: fn => { callback = fn; return 17; }, clearEvery: id => { assert.equal(id, 17); cleared++; } });
+  publisher.video.currentTime = 1;
+  publisher.video.getVideoPlaybackQuality = () => ({ totalVideoFrames: frames, droppedVideoFrames: 0 });
+  await callback();
+  clock += 250; publisher.video.currentTime = 1.25;
+  await callback();
+  assert.equal(sent.length, 1, 'an advancing playback clock alone is not a new frame');
+  frames++; clock += 250; publisher.video.currentTime = 1.5;
+  await callback();
+  assert.equal(sent.length, 2);
+  publisher.enable(false);
+  assert.equal(cleared, 1);
+  frames++; clock += 250; await callback();
+  assert.equal(sent.length, 2);
+});
+test('compositor and timer share rate limit and decoded-frame deduplication', async () => {
+  const { publisher, sent } = setup();
+  publisher.video.currentTime = 1;
+  publisher.video.getVideoPlaybackQuality = () => ({ totalVideoFrames: 10, droppedVideoFrames: 1 });
+  await publisher.sample(1000, { mediaTime: 1 });
+  publisher.video.currentTime = 1.5;
+  await publisher.sampleDecoded();
+  assert.equal(sent.length, 1);
+  publisher.enable(false);
+});
+test('HTTP rejection is shown with the bridge reason and a subsequent new frame can recover', async () => {
+  const statuses = []; let calls = 0;
+  const { publisher, sent } = setup({ onStatus: message => statuses.push(message),
+    send: async () => ++calls === 1 ? { ok: false, json: async () => ({ error: 'Analyse wurde angehalten.' }) } : { ok: true } });
+  await publisher.sample(0, { mediaTime: 0 });
+  assert.ok(statuses.at(-1).includes('Analyse wurde angehalten.'));
+  await publisher.sample(1001, { mediaTime: 1 });
+  assert.equal(calls, 2);
   publisher.enable(false);
 });
