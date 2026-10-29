@@ -1,5 +1,12 @@
 # USB-Kamera des Jetson im Mac-Browser anzeigen
 
+**Neuer Analyseweg ohne Browser:** [Jetson direkt empfangen](JETSON_DIREKT.md).
+Start auf dem Mac mit `bash start_jetson_analysis.sh` in `video_sandbox`,
+danach auf dem Jetson mit `RECEIVER_ID=pcB-direct bash start_browser_stream.sh`.
+H.264/WebRTC und ausgeblendetes Analysefenster sind lokal geprueft;
+der Versuch am echten Jetson steht noch aus. Der folgende Browserweg bleibt
+als Vergleich erhalten.
+
 **Zu Hause ohne Jetson:** [Mac-Kamera mit derselben Liveanalyse testen](MAC_KAMERA_TEST.md).
 Wegen nachgewiesener Bildluecken bei `hidden` wird jetzt der direkte Start
 `bash start_mac_camera.sh` in `bodenstation/video_sandbox` verwendet. Dieser

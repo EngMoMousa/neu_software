@@ -48,7 +48,11 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
-      - run: python -m pip install -r bodenstation/video_sandbox/requirements.txt
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - run: npm ci --prefix bodenstation/signaling_server
+      - run: python -m pip install -r bodenstation/video_sandbox/requirements.txt -r bodenstation/video_sandbox/requirements_jetson_receiver.txt
       - run: python -m unittest discover -s bodenstation/video_sandbox -p 'test_*.py' -v
       - run: python -m unittest discover -s jetson/sender -p 'test_*.py' -v
   signaling:

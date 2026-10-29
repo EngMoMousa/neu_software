@@ -7,6 +7,17 @@ weggelassen: Videos, Aufnahmen, Modellgewichte, virtuelle Umgebungen,
 
 Erzeugt mit [make_uebergabe.py](make_uebergabe.py).
 
+## Direkter Jetson-Empfang ohne Browser
+
+Der neue [WebRTC-Eingang](bodenstation/JETSON_DIREKT.md) uebergibt H.264-Bilder
+ohne Browser-/JPEG-Bildbruecke an dieselbe Liveanalyse. Mac-Start:
+`bash start_jetson_analysis.sh` in `bodenstation/video_sandbox`; Jetson-Start:
+`RECEIVER_ID=pcB-direct bash start_browser_stream.sh` im vorhandenen
+Senderordner. Es genuegt der Signaling-Dienst auf 8080. Das bisherige
+Senderprogramm bleibt unveraendert. Lokaler H.264-/WebRTC-/Node-/Qt-Test
+einschliesslich ausgeblendetem Fenster und Senderneustart bestanden;
+Jetson-Hardware und Tailscale/LTE sind noch zu pruefen.
+
 ## Heimtest mit der Mac-Kamera
 
 Ohne Jetson kann die [Mac-Kamera](bodenstation/MAC_KAMERA_TEST.md) dieselbe

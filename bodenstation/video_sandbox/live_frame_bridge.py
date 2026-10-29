@@ -89,14 +89,17 @@ class LivePacket:
     encode_age_ms: Optional[float]
     source_kind: str = "live_browser_webrtc"
     frame_sha256: str = ""
+    source_pts: Optional[int] = None
+    source_time_base: Optional[str] = None
 
 
 class LatestFrames:
     def __init__(self, diagnostics=None, input_mode="browser"):
-        if input_mode not in {"browser", "mac-camera"}:
+        if input_mode not in {"browser", "mac-camera", "jetson-webrtc"}:
             raise ValueError("Unbekannter Kameraeingang.")
         self.input_mode = input_mode
         self.camera = {"state": "stopped", "error": None}
+        self.transport = {}
         self.lock = threading.Lock()
         self.enabled = True
         self.latest = None
@@ -151,7 +154,8 @@ class LatestFrames:
 
     def accept(self, data):
         if self.input_mode != "browser":
-            raise ValueError("Direkte Mac-Kamera ist aktiv; Browserbilder werden nicht angenommen.")
+            name = "Direkte Mac-Kamera" if self.input_mode == "mac-camera" else "Direkter Jetson-Empfang"
+            raise ValueError(name+" ist aktiv; Browserbilder werden nicht angenommen.")
         if not isinstance(data, dict):
             raise ValueError("Bildnachricht fehlt.")
         source = data.get("source_kind", "live_browser_webrtc")
@@ -191,6 +195,24 @@ class LatestFrames:
     def camera_state(self, state, error=None):
         with self.lock:
             self.camera = dict(state=state, error=error)
+
+    def transport_report(self, **values):
+        with self.lock:
+            self.transport.update(values)
+
+    def accept_webrtc(self, frame, stream, index, media_time, received_at, pts, time_base):
+        if self.input_mode != "jetson-webrtc":
+            raise ValueError("Direkter Jetson-Empfang ist nicht aktiv.")
+        if (not isinstance(frame, np.ndarray) or frame.dtype != np.uint8 or frame.ndim != 3
+                or frame.shape[2] != 3 or not 0 < frame.shape[1] <= 640 or not 0 < frame.shape[0] <= 480):
+            raise ValueError("Ungueltiges dekodiertes Videobild.")
+        if (not isinstance(stream, str) or not re.fullmatch(r"[A-Za-z0-9_-]{8,100}", stream)
+                or isinstance(index, bool) or not isinstance(index, int) or index < 0
+                or not math.isfinite(media_time) or media_time < 0 or not math.isfinite(received_at)):
+            raise ValueError("Ungueltige WebRTC-Bildkennung oder Medienzeit.")
+        frame = np.ascontiguousarray(frame).copy()
+        return self._accept_packet(LivePacket(frame, stream, index, media_time, None, received_at, "", None,
+            "jetson_webrtc_direct", hashlib.sha256(frame.tobytes()).hexdigest(), pts, time_base))
 
     def accept_native(self, frame, stream, index, read_at, started_at):
         if self.input_mode != "mac-camera":
@@ -267,7 +289,7 @@ class LatestFrames:
                 matches_active_stream=None if self.stream_id is None else self.browser["stream_id"] == self.stream_id) if self.browser else None
             return dict(enabled=self.enabled, accepted=self.accepted, overwritten=self.overwritten,
                         supported_sources=list(SUPPORTED_SOURCES) if self.input_mode == "browser" else [], source_kind=self.source_kind,
-                        input_mode=self.input_mode, camera=dict(self.camera), ignored_browser_reports=self.ignored_browser_reports,
+                        input_mode=self.input_mode, camera=dict(self.camera), transport=dict(self.transport), ignored_browser_reports=self.ignored_browser_reports,
                         expired=self.expired, pending=int(self.latest is not None),
                         rejected=self.rejected, responses_aborted=self.responses_aborted, browser=browser,
                         last_frame_index=self.last_index, stream_id=self.stream_id,

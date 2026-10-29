@@ -71,6 +71,14 @@ def diagnostic_hint(status):
     """Explain reported evidence, without pretending to know an unreported cause."""
     if not status["enabled"]:
         return "Analyse wurde im Analysefenster angehalten."
+    if status.get("input_mode") == "jetson-webrtc":
+        state = status.get("camera", {})
+        if state.get("error"):
+            return "Direkter Jetson-Empfang: "+state["error"]
+        if state.get("state") == "waiting":
+            receiver_id = status.get("transport", {}).get("receiver_id", "pcB-direct")
+            return "Signaling bereit. Jetson-Sender mit RECEIVER_ID="+receiver_id+" starten."
+        return "Direkter Jetson-Empfang wartet auf Videobilder. Signaling, Tailscale und Sender pruefen; nach Empfangsneustart auch den Sender neu starten."
     if status.get("input_mode") == "mac-camera":
         camera = status.get("camera", {})
         if camera.get("error"):

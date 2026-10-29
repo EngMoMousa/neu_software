@@ -108,7 +108,9 @@ def build_live_layout(w):
     w.video_view.setMinimumSize(380, 260)
     w.video_view.setStyleSheet("background: #0d1826; border: none;")
     video_layout.addWidget(w.video_view, 1)
-    w.frame_notice = label("Direkte Kamera wird geöffnet. macOS-Kamerazugriff gegebenenfalls erlauben." if w.store.input_mode == "mac-camera" else "Wartet auf Browser. Dort Analyse einschalten.", "muted")
+    notices = {"mac-camera": "Direkte Kamera wird geöffnet. macOS-Kamerazugriff gegebenenfalls erlauben.",
+               "jetson-webrtc": "Direkter Jetson-Empfang startet. Signaling-Bereitschaft im Protokoll abwarten, dann Sender starten."}
+    w.frame_notice = label(notices.get(w.store.input_mode, "Wartet auf Browser. Dort Analyse einschalten."), "muted")
     w.frame_notice.setWordWrap(True)
     video_layout.addWidget(w.frame_notice)
     splitter.addWidget(video_card)
@@ -157,7 +159,9 @@ def build_live_layout(w):
     settings_layout.addWidget(label("Verarbeitungsansicht", "muted"))
     settings_layout.addWidget(w.classic_view_combo)
     settings_layout.addWidget(w.trajectory_checkbox)
-    instructions = label("Direkte Mac-Kamera: Zielrate 20 Bilder/s. Kein Browser erforderlich. Analyse stoppen beendet den Kamerazugriff; Analyse starten öffnet die Kamera erneut.\n\nDie Anzeige oben zeigt die tatsächlichen Raten. Bei Aussetzern werden keine Positionen ergänzt." if w.store.input_mode == "mac-camera" else "Analyserate im Browser wählen: 10, 20 oder 30 Bilder/s. Die Anzeige oben zeigt die tatsächlich ankommenden und verarbeiteten Bilder.\n\nBrowser und Analysefenster nebeneinander sichtbar lassen. Bei Aussetzern werden keine Positionen ergänzt.", "muted")
+    direct_instructions = {"mac-camera": "Direkte Mac-Kamera: Zielrate 20 Bilder/s. Kein Browser erforderlich. Analyse stoppen beendet den Kamerazugriff; Analyse starten öffnet die Kamera erneut.",
+                           "jetson-webrtc": "Direkter Jetson-Empfang: Zielrate 20 Bilder/s. Kein Browser erforderlich. Analyse stoppen beendet den Empfang. Nach erneutem Start auch den Jetson-Sender neu starten."}
+    instructions = label(direct_instructions[w.store.input_mode]+"\n\nDie Anzeige oben zeigt die tatsächlichen Raten. Bei Aussetzern werden keine Positionen ergänzt." if w.store.input_mode in direct_instructions else "Analyserate im Browser wählen: 10, 20 oder 30 Bilder/s. Die Anzeige oben zeigt die tatsächlich ankommenden und verarbeiteten Bilder.\n\nBrowser und Analysefenster nebeneinander sichtbar lassen. Bei Aussetzern werden keine Positionen ergänzt.", "muted")
     instructions.setWordWrap(True)
     settings_layout.addWidget(instructions)
     settings_layout.addStretch(1)
@@ -167,7 +171,7 @@ def build_live_layout(w):
     logs.setStyleSheet("background: white;")
     log_layout = QVBoxLayout(logs)
     log_layout.setContentsMargins(12, 16, 12, 12)
-    w.diagnostic_summary_label = label("Noch keine Browserdiagnose empfangen.", "muted")
+    w.diagnostic_summary_label = label("Wartet auf Eingangsdiagnose.", "muted")
     w.diagnostic_summary_label.setTextFormat(Qt.PlainText)
     w.diagnostic_summary_label.setWordWrap(True)
     log_layout.addWidget(w.diagnostic_summary_label)

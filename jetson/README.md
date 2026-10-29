@@ -1,5 +1,13 @@
 # Jetson Sender
 
+## Direkte Analyse auf dem Mac ohne Browser
+
+Der vorhandene aktuelle Sender kann den neuen direkten Mac-Empfaenger
+adressieren: im Senderordner
+`RECEIVER_ID=pcB-direct bash start_browser_stream.sh` starten. Vorher auf dem
+Mac Signaling und `start_jetson_analysis.sh` starten. Anleitung und noch
+ausstehender Hardwaretest: [Jetson direkt](../bodenstation/JETSON_DIREKT.md).
+
 ## Bestaetigter aktueller Start auf dem vorhandenen Jetson
 
 Am 29.10.2026 bestaetigt der Benutzer das funktionierende Livebild nach dem

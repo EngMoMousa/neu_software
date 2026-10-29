@@ -1,0 +1,46 @@
+{
+  "input": "synthetic images over actual H.264, WebRTC, existing Node signaling and Qt analysis",
+  "source_kind": "jetson_webrtc_direct",
+  "codec": "video/H264",
+  "processed": 101,
+  "measurements": 97,
+  "frames_while_window_hidden": 25,
+  "sender_restart_new_stream": true,
+  "stale_stream_removes_current_point": true,
+  "early_string_ice_tested": true,
+  "bridge": {
+    "enabled": true,
+    "accepted": 101,
+    "overwritten": 0,
+    "supported_sources": [],
+    "source_kind": "jetson_webrtc_direct",
+    "input_mode": "jetson-webrtc",
+    "camera": {
+      "state": "running",
+      "error": null
+    },
+    "transport": {
+      "receiver_id": "pcB-direct",
+      "sender_id": "pcA",
+      "target_fps": 20,
+      "connection_state": "connected",
+      "decoded_frames": 71,
+      "skipped_media_clock": 0,
+      "last_media_time_seconds": 2.3333333333333335,
+      "packets_received": null,
+      "packets_lost": null
+    },
+    "ignored_browser_reports": 0,
+    "expired": 0,
+    "pending": 0,
+    "rejected": 0,
+    "responses_aborted": 0,
+    "browser": null,
+    "last_frame_index": 70,
+    "stream_id": "webrtc-12d791c6601f4ca1bee9a8f885040857",
+    "receive_fps": 19.98,
+    "last_frame_age_seconds": 0.016,
+    "last_frame_gap_seconds": 0.032
+  },
+  "limitations": "No Jetson hardware, GStreamer 1.14 sender, Tailscale/mobile link, real target accuracy or capture latency tested."
+}

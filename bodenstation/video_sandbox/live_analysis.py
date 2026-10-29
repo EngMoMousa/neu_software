@@ -58,12 +58,13 @@ class LiveAnalysisWidget(VideoSandboxWidget):
         self.last_received = None
         self.start_measurement_segment()
         self.update_status(STATUS[2])
-        self.status_value_label.setText("Kamera wird geöffnet" if self.store.input_mode == "mac-camera" else "Wartet auf Browser")
+        self.status_value_label.setText({"mac-camera": "Kamera wird geöffnet", "jetson-webrtc": "Jetson wird verbunden"}.get(self.store.input_mode, "Wartet auf Browser"))
         self.connect_button.setText("Analyse stoppen")
         self.connect_button.setEnabled(True)
         self.pause_button.setEnabled(False)
-        self.add_log("Direkte Kameraanalyse bereit. Erkennung einstellen; zum Beenden Analyse stoppen waehlen." if self.store.input_mode == "mac-camera" else
-                     "Liveanalyse bereit. Im Browser 'Analyse einschalten' waehlen. Zielrate dort einstellbar, Standard 20 Bilder/s.")
+        messages = {"mac-camera": "Direkte Kameraanalyse bereit. Erkennung einstellen; zum Beenden Analyse stoppen waehlen.",
+                    "jetson-webrtc": "Direkte Jetson-Analyse startet. Auf Signaling-Bereitschaft warten, dann Jetson-Sender starten. Kein Browser erforderlich."}
+        self.add_log(messages.get(self.store.input_mode, "Liveanalyse bereit. Im Browser 'Analyse einschalten' waehlen. Zielrate dort einstellbar, Standard 20 Bilder/s."))
         if self.native_camera:
             self.native_camera.start()
 
@@ -72,6 +73,11 @@ class LiveAnalysisWidget(VideoSandboxWidget):
         camera.start()
 
     def toggle_video(self):
+        if (self.store.input_mode == "jetson-webrtc" and self.native_camera and self.store.status()["enabled"]
+                and self.store.status()["camera"]["state"] == "error"
+                and self.native_camera.thread and self.native_camera.thread.is_alive()):
+            self.stop_video()
+            return
         if not self.store.status()["enabled"] or (self.native_camera and self.store.status()["camera"]["state"] == "error"):
             self.start_video()
         else:
@@ -132,7 +138,7 @@ class LiveAnalysisWidget(VideoSandboxWidget):
             keys = ("frame_index", "gap_seconds", "gap_ms", "processing_ms", "processed_total", "accepted",
                     "receive_fps", "overwritten", "expired", "rejected", "responses_aborted", "http_status",
                     "source_kind", "stream_id", "phase", "visibility", "sent", "errors", "decoded_frames", "webrtc_frames_decoded",
-                    "encode_ms", "http_ms", "skipped_media_clock", "webrtc_bytes_received",
+                    "encode_ms", "http_ms", "skipped_media_clock", "packets_received", "packets_lost", "webrtc_bytes_received",
                     "webrtc_packets_received", "webrtc_frames_received", "webrtc_key_frames_decoded", "webrtc_codec")
             suffix = "; ".join(f"{key}={details[key]}" for key in keys if key in details and details[key] is not None)
             line = f"[{event['time'][11:23]}] [{event['level']}] [{event['code']}] {event['message']}"
@@ -197,11 +203,17 @@ class LiveAnalysisWidget(VideoSandboxWidget):
     def refresh_metrics(self, now):
         self.last_metrics_refresh = now
         status = self.store.status()
-        native = self.store.input_mode == "mac-camera"
+        native = self.store.input_mode != "browser"
+        jetson = self.store.input_mode == "jetson-webrtc"
         if native and status["camera"]["state"] == "error":
-            self.status_value_label.setText("Kamerafehler · Protokoll")
+            self.status_value_label.setText("Empfangsfehler · Protokoll" if jetson else "Kamerafehler · Protokoll")
             self.frame_notice.setText(status["camera"]["error"])
-            self.connect_button.setText("Kamera neu starten")
+            self.connect_button.setText(("Empfang stoppen" if status["enabled"] else "Empfang starten") if jetson else "Kamera neu starten")
+        elif jetson and status["enabled"]:
+            self.connect_button.setText("Empfang stoppen")
+            if status["camera"]["state"] == "waiting":
+                self.status_value_label.setText("Bereit · Jetson starten")
+                self.frame_notice.setText(diagnostic_hint(status))
         if hasattr(self, "diagnostic_summary_label"):
             age = status["last_frame_age_seconds"]
             self.diagnostic_summary_label.setText(diagnostic_hint(status) if self.stream_stale or age is None or age > .8 else
@@ -216,7 +228,7 @@ class LiveAnalysisWidget(VideoSandboxWidget):
         age = now-self.last_received if self.last_received is not None else None
         self.rate_labels["age"].setText("wartet" if age is None else f"{age:.1f} s alt" if age >= 1 else f"{age*1000:.0f} ms")
         if self.last_received is not None and not self.stream_stale and not (native and status["camera"]["state"] == "error"):
-            self.frame_notice.setText("Direkte Kamerabilder · unabhängig vom Browser · überholte Bilder werden übersprungen." if native else
+            self.frame_notice.setText("Direkte Videobilder · unabhängig vom Browser · überholte Bilder werden übersprungen." if native else
                                       "Aktuelle Browserbilder · überholte Bilder werden übersprungen, ohne Rückstau.")
         if not self.args.use_classic:
             self.tracking_status_label.setText("Erkennung ausgeschaltet")
@@ -243,13 +255,14 @@ class LiveAnalysisWidget(VideoSandboxWidget):
         self.stream_stale = False
         if self.current_status != STATUS[1]:
             self.update_status(STATUS[1])
-            self.connect_button.setText("Analyse stoppen")
             self.pause_button.setEnabled(False)
+        self.connect_button.setText("Empfang stoppen" if packet.source_kind == "jetson_webrtc_direct" else "Analyse stoppen")
         native = packet.source_kind == "mac_camera_native"
-        source_label = "Mac-Kamera direkt" if native else "Mac-Kamera" if packet.source_kind == "browser_local_camera" else "Jetson-WebRTC"
+        direct_jetson = packet.source_kind == "jetson_webrtc_direct"
+        source_label = "Jetson direkt" if direct_jetson else "Mac-Kamera direkt" if native else "Mac-Kamera" if packet.source_kind == "browser_local_camera" else "Jetson-WebRTC"
         self.status_value_label.setText("Live · "+source_label)
         self.video_size_label.setText(f"{source_label} · {packet.frame.shape[1]} × {packet.frame.shape[0]}")
-        source_path = "Mac-Kamera → direkte Verarbeitung" if native else "Mac-Kamera → lokaler Browser" if packet.source_kind == "browser_local_camera" else "Jetson → WebRTC → lokaler Browser"
+        source_path = "Jetson → WebRTC → direkte Verarbeitung" if direct_jetson else "Mac-Kamera → direkte Verarbeitung" if native else "Mac-Kamera → lokaler Browser" if packet.source_kind == "browser_local_camera" else "Jetson → WebRTC → lokaler Browser"
         self.source_footer.setText("Quelle: "+source_path+". Bildalter ab lokalem Empfang; keine Messung der Kamera-Gesamtlatenz.")
         self.status_value_label.setStyleSheet("color: #087e86; font-weight: 600;")
         self.update_frame(packet.frame, packet.frame_index, packet.media_time_seconds)
@@ -276,15 +289,18 @@ class LiveAnalysisWidget(VideoSandboxWidget):
         if packet is None:
             return
         native = packet.source_kind == "mac_camera_native"
+        direct_jetson = packet.source_kind == "jetson_webrtc_direct"
         metadata = dict(source_kind=packet.source_kind, stream_id=packet.stream_id,
-            frame_index_kind="camera_read_sequence" if native else "browser_sample_sequence",
-            time_kind="local_monotonic_camera_read" if native else "browser_media_time",
+            frame_index_kind="decoded_frame_sequence" if direct_jetson else "camera_read_sequence" if native else "browser_sample_sequence",
+            time_kind="webrtc_rtp_presentation_time" if direct_jetson else "local_monotonic_camera_read" if native else "browser_media_time",
             browser_presented_frames=packet.presented_frames, received_monotonic=packet.received_monotonic,
             browser_encode_age_ms=packet.encode_age_ms, received_jpeg_sha256=packet.jpeg_sha256,
             received_width=packet.frame.shape[1], received_height=packet.frame.shape[0],
             source_capture_time_available=0)
-        if native:
+        if native or direct_jetson:
             metadata.update(received_bgr_sha256=packet.frame_sha256, received_pixel_format="BGR8")
+        if direct_jetson:
+            metadata.update(rtp_presentation_pts=packet.source_pts, rtp_presentation_time_base=packet.source_time_base)
         self.classic_frame_records[-1].update(metadata)
         if len(self.classic_measurements) > count:
             self.classic_measurements[-1].update(metadata)

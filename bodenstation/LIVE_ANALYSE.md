@@ -1,5 +1,11 @@
 # Klassische Liveanalyse und Pixelkarte
 
+**Jetson ohne Browser:** Der [direkte WebRTC-Empfang](JETSON_DIREKT.md)
+uebergibt dekodierte Bilder im selben Programm an die Analyse. Er verwendet
+die Empfaenger-ID `pcB-direct` und wird mit `bash start_jetson_analysis.sh`
+gestartet. Ein lokaler H.264-/WebRTC-/Qt-Test einschliesslich ausgeblendetem
+Fenster und Senderneustart ist bestanden; der echte Jetson-Test steht aus.
+
 **Lokaler Test ohne Jetson:** Die [Mac-Kamera-Anleitung](MAC_KAMERA_TEST.md)
 beschreibt den Heimtest mit derselben Verarbeitung.
 Fuer den aktuellen Heimtest `bash start_mac_camera.sh` in `video_sandbox`
@@ -108,7 +114,8 @@ bash start_live_analysis.sh --self-test
 bash start_live_analysis.sh --benchmark
 ```
 
-106 Sandbox-Tests und 38 Node-Signaling-/Browser-Tests sind aktuell bestanden;
+114 Sandbox-Tests einschliesslich acht direkter WebRTC-Tests (mit installierten
+Empfangsabhaengigkeiten) und 38 Node-Signaling-/Browser-Tests sind aktuell bestanden;
 die 10 unveraenderten Sender-Tests waren zuvor bestanden. Die 24 Python-Tests der Liveanalyse pruefen unter anderem echte HTTP-Anfragen,
 Ursprungspruefung, Reihenfolge, begrenzte Bildwarteschlange, Exportmetadaten,
 Zielverlust und Streamwechsel. 15 JavaScript-Tests der Uebergabe pruefen die

@@ -1,0 +1,3 @@
+# Last aiortc release supporting the existing Python 3.9 Mac environment.
+aiortc==1.13.0
+websockets==15.0.1

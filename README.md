@@ -13,6 +13,13 @@ neu_software/
 
 ## Aktueller Schwerpunkt (29.10.2026)
 
+**Jetson-Analyse ohne Browser:** Der [direkte WebRTC-Empfaenger](bodenstation/JETSON_DIREKT.md)
+verarbeitet den H.264-Strom im Analyseprogramm. Start auf dem Mac mit
+`bash start_jetson_analysis.sh`; den vorhandenen Sender mit
+`RECEIVER_ID=pcB-direct bash start_browser_stream.sh` starten. Lokal sind echte
+H.264-/WebRTC-Uebertragung, Weiterverarbeitung bei ausgeblendetem Fenster und
+Senderneustart geprueft. Der Test am echten Jetson steht noch aus.
+
 **Heimtest ohne Jetson:** Die [Mac-Kamera](bodenstation/MAC_KAMERA_TEST.md)
 speist dieselbe Liveanalyse jetzt ohne Browser: `bash start_mac_camera.sh`
 in `bodenstation/video_sandbox`. Das umgeht die im Benutzerprotokoll
@@ -59,7 +66,8 @@ speicherbare Profile und Bodenkoordinaten im Export. Ein kompletter
 synthetischer Durchlauf mit bekanntem Massstab ist ausgefuehrt; fuer die
 Internetvideos bleiben die Werte ohne vermessene Referenzen in Pixeln.
 Bedienung und Nachweis: [Kalibrierung](bodenstation/video_sandbox/KALIBRIERUNG.md).
-Video-Sandbox: 106 automatische Tests und 38 Signaling-/Browser-Tests aktuell
+Video-Sandbox: 114 automatische Tests einschliesslich direktem WebRTC-Empfang
+(mit installierten Empfangsabhaengigkeiten) und 38 Signaling-/Browser-Tests aktuell
 bestanden. Die zehn Tests fuer Jetson-Pipeline und Sender-Callbacks waren
 zuvor bestanden; der Sender bleibt bei der Mac-Kamera-Erweiterung unveraendert.
 

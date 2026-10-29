@@ -1,4 +1,4 @@
-"""Start the browser-to-classical-analysis bridge, or exercise it with synthetic input."""
+"""Start classical live analysis with browser, local-camera or direct WebRTC input."""
 
 import argparse
 import base64
@@ -39,7 +39,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8082)
     parser.add_argument("--profile", default=str(BASE / "profiles/live_white.json"))
-    parser.add_argument("--source", choices=("browser", "mac-camera"), default="browser")
+    parser.add_argument("--source", choices=("browser", "mac-camera", "jetson-webrtc"), default="browser")
+    parser.add_argument("--signaling-url", default="ws://127.0.0.1:8080")
+    parser.add_argument("--receiver-id", default="pcB-direct")
+    parser.add_argument("--sender-id", default="pcA")
     parser.add_argument("--camera-index", type=int, default=0)
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--self-test-source", choices=SUPPORTED_SOURCES, default="live_browser_webrtc",
@@ -61,7 +64,7 @@ def main():
     diagnostics.record("SESSION_STARTED", "Liveanalyse-Diagnose gestartet.",
         synthetic=options.self_test or options.benchmark, input_mode=options.source,
         fingerprints={name: hashlib.sha256((BASE / name).read_bytes()).hexdigest()
-                      for name in ("live_analysis.py", "live_frame_bridge.py", "live_logging.py", "live_layout.py", "native_camera.py")})
+                      for name in ("live_analysis.py", "live_frame_bridge.py", "live_logging.py", "live_layout.py", "native_camera.py", "direct_webrtc.py")})
     store = LatestFrames(diagnostics, input_mode=options.source)
     server = start_bridge(store, 0 if options.self_test or options.benchmark else options.port) if options.source == "browser" else None
     app = QApplication.instance() or QApplication([])
@@ -69,8 +72,10 @@ def main():
     widget.show()
     if server:
         print(f"Liveanalyse bereit: http://127.0.0.1:{server.server_port}/health", flush=True)
-    else:
+    elif options.source == "mac-camera":
         print(f"Direkte Mac-Kamera {options.camera_index}: kein Browser und keine Ports erforderlich.", flush=True)
+    else:
+        print(f"Direkter Jetson-Empfang: {options.signaling_url}; Empfaenger-ID {options.receiver_id}. Kein Browser erforderlich.", flush=True)
     print(f"Diagnoselog: {path}", flush=True)
     print("Im Analysefenster Erkennung einstellen." if not server else "Im Mac-Browser 'Analyse einschalten'; im Analysefenster Erkennung einstellen.", flush=True)
     try:
@@ -82,12 +87,18 @@ def main():
             if options.source == "mac-camera":
                 from native_camera_self_test import run_test
                 run_test(app, widget)
+            elif options.source == "jetson-webrtc":
+                from direct_webrtc_self_test import run_test
+                print(json.dumps(run_test(app, widget), indent=2), flush=True)
             else:
                 self_test(app, widget, server, options.self_test_source)
             return 0
         if options.source == "mac-camera":
             from native_camera import NativeCamera
             widget.attach_camera(NativeCamera(store, index=options.camera_index))
+        elif options.source == "jetson-webrtc":
+            from direct_webrtc import DirectWebRTCReceiver
+            widget.attach_camera(DirectWebRTCReceiver(store, options.signaling_url, options.receiver_id, options.sender_id))
         signal.signal(signal.SIGINT, lambda *_: QTimer.singleShot(0, widget.close))
         heartbeat = QTimer()
         heartbeat.timeout.connect(lambda: None)
