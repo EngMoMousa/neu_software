@@ -7,6 +7,17 @@ weggelassen: Videos, Aufnahmen, Modellgewichte, virtuelle Umgebungen,
 
 Erzeugt mit [make_uebergabe.py](make_uebergabe.py).
 
+## Umgebungskarte durch Stitching
+
+Der [aktualisierte Arbeitsplan](PROJEKTPLAN.md) umfasst die vollstaendige
+Aufgabenstellung: Luftaufnahmen zusammenfuehren, unterschiedliche Objekte
+erkennen, deren Karten-/GPS-Positionen bestimmen und ein ausgewaehltes Ziel
+auf festgelegter Hoehe anfliegen. Der erste [Stitching-Prototyp](bodenstation/video_sandbox/STITCHING.md)
+erzeugt aus sieben echten Luftaufnahmen eine 1332 × 563 Pixel grosse Karte
+mit gespeicherten Quellframe-zu-Karte-Matrizen. Start im Sandboxordner:
+`bash run_stitching.sh --show`. Noch keine GPS-Zuordnung, Objektliste oder
+Flugsteuerung. Erhoehte Lampen zeigen sichtbare Parallaxe-Doppelkonturen.
+
 ## Direkter Jetson-Empfang ohne Browser
 
 Der neue [WebRTC-Eingang](bodenstation/JETSON_DIREKT.md) uebergibt H.264-Bilder

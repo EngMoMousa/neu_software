@@ -1,5 +1,11 @@
 # USB-Kamera des Jetson im Mac-Browser anzeigen
 
+**Projektkern Umgebungskarte:** Der [Stitching-Prototyp](video_sandbox/STITCHING.md)
+fuegt sieben Luftaufnahmen zu einer gemeinsamen Pixelkarte zusammen.
+Start im Sandboxordner: `bash run_stitching.sh --show`.
+Die vollstaendige Aufgabenstellung und die weiteren Schritte stehen im
+[Arbeitsplan](../PROJEKTPLAN.md).
+
 **Neuer Analyseweg ohne Browser:** [Jetson direkt empfangen](JETSON_DIREKT.md).
 Start auf dem Mac mit `bash start_jetson_analysis.sh` in `video_sandbox`,
 danach auf dem Jetson mit `RECEIVER_ID=pcB-direct bash start_browser_stream.sh`.

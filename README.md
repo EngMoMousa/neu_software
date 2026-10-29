@@ -13,6 +13,15 @@ neu_software/
 
 ## Aktueller Schwerpunkt (29.10.2026)
 
+**Aufgabenstellung und erster Stitching-Prototyp:** Ziel ist eine Umgebungskarte
+aus Luftaufnahmen mit Objektpositionen und spaeterer Anwahl zum Anflug.
+Der [Arbeitsplan](PROJEKTPLAN.md) ist entsprechend ausgerichtet. Der erste
+[Stitching-Lauf](bodenstation/video_sandbox/STITCHING.md) fuegt sieben echte
+Parkplatzaufnahmen zu einer 1332 × 563 Pixel grossen Karte zusammen.
+Start: `bash run_stitching.sh --show` in `bodenstation/video_sandbox`.
+Noch keine GPS-Karte, Objekterkennung auf dem Mosaik oder Flugsteuerung;
+erhoehte Lampen zeigen Parallaxe-Doppelkonturen.
+
 **Jetson-Analyse ohne Browser:** Der [direkte WebRTC-Empfaenger](bodenstation/JETSON_DIREKT.md)
 verarbeitet den H.264-Strom im Analyseprogramm. Start auf dem Mac mit
 `bash start_jetson_analysis.sh`; den vorhandenen Sender mit
@@ -66,7 +75,7 @@ speicherbare Profile und Bodenkoordinaten im Export. Ein kompletter
 synthetischer Durchlauf mit bekanntem Massstab ist ausgefuehrt; fuer die
 Internetvideos bleiben die Werte ohne vermessene Referenzen in Pixeln.
 Bedienung und Nachweis: [Kalibrierung](bodenstation/video_sandbox/KALIBRIERUNG.md).
-Video-Sandbox: 114 automatische Tests einschliesslich direktem WebRTC-Empfang
+Video-Sandbox: 126 automatische Tests einschliesslich Stitching und direktem WebRTC-Empfang
 (mit installierten Empfangsabhaengigkeiten) und 38 Signaling-/Browser-Tests aktuell
 bestanden. Die zehn Tests fuer Jetson-Pipeline und Sender-Callbacks waren
 zuvor bestanden; der Sender bleibt bei der Mac-Kamera-Erweiterung unveraendert.

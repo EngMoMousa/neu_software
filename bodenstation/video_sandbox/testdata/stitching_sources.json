@@ -1,0 +1,13 @@
+{
+  "parking_49817": {
+    "title": "Sunny parking lot in an aerial view from above",
+    "page": "https://mixkit.co/free-stock-video/sunny-parking-lot-in-an-aerial-view-from-above-49817/",
+    "download": "https://assets.mixkit.co/videos/49817/49817-720.mp4",
+    "sha256": "a926d8201a70a4968940efe7c13ddb03669a0b092169b6a8b1eee9db7210d466",
+    "license": "https://mixkit.co/license/#videoFree",
+    "license_label_on_source_page": "Mixkit Stock Video Free License",
+    "download_date": "2026-10-29",
+    "default_frame_indices": [0, 60, 120, 180, 240, 300, 360],
+    "evaluation_role": "development footage for first planar stitching prototype; no measured ground coordinates"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "recomputed": true,
+  "matching_files": 20,
+  "all_core_artifacts_byte_identical": true,
+  "files": [
+    "coverage_count.png",
+    "coverage_preview.png",
+    "footprints.png",
+    "frame_00.png",
+    "frame_01.png",
+    "frame_02.png",
+    "frame_03.png",
+    "frame_04.png",
+    "frame_05.png",
+    "frame_06.png",
+    "matches_01.jpg",
+    "matches_02.jpg",
+    "matches_03.jpg",
+    "matches_04.jpg",
+    "matches_05.jpg",
+    "matches_06.jpg",
+    "mosaic.png",
+    "summary.json",
+    "transforms.json",
+    "valid_mask.png"
+  ],
+  "scope": "same local interpreter/OpenCV, fresh output directory; not a fresh operating-system installation"
+}

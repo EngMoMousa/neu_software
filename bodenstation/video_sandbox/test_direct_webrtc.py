@@ -1,7 +1,11 @@
 import asyncio
 from fractions import Fraction
 import importlib.util
+import json
+import os
 import socket
+import subprocess
+import sys
 import time
 import unittest
 from unittest.mock import Mock
@@ -177,10 +181,27 @@ class DirectWidgetTests(unittest.TestCase):
         self.assertFalse(store.enabled)
 
     def test_real_h264_webrtc_node_and_qt_keep_processing_hidden_and_resume_after_sender_restart(self):
-        from direct_webrtc_self_test import run_test
-        widget, _ = self.widget()
-        widget.show()
-        summary = run_test(self.app, widget, save=False)
+        # Exercise the complete native stack in its own process, as deployed.
+        # Earlier Qt fixtures must not share deferred GUI destruction with it.
+        script = """
+import json
+from PySide6.QtWidgets import QApplication
+from direct_webrtc_self_test import run_test
+from live_frame_bridge import LatestFrames
+from live_analysis import LiveAnalysisWidget
+from run_live_analysis import BASE, sandbox_args
+app = QApplication([])
+widget = LiveAnalysisWidget(sandbox_args(BASE/'profiles/live_white.json'), LatestFrames(input_mode='jetson-webrtc'))
+widget.show()
+try:
+    print(json.dumps(run_test(app, widget, save=False)), flush=True)
+finally:
+    widget.close()
+"""
+        completed = subprocess.run([sys.executable, "-X", "faulthandler", "-c", script], cwd=BASE,
+            env=dict(os.environ, QT_QPA_PLATFORM="offscreen"), capture_output=True, text=True, timeout=40)
+        self.assertEqual(completed.returncode, 0, completed.stdout+completed.stderr)
+        summary = json.loads(completed.stdout.strip())
         self.assertEqual(summary["codec"], "video/H264")
         self.assertGreaterEqual(summary["frames_while_window_hidden"], 25)
         self.assertTrue(summary["sender_restart_new_stream"])

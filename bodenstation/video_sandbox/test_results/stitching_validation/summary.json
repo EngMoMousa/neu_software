@@ -1,0 +1,176 @@
+{
+  "input": "deterministic synthetic textured plane and three known perspective views",
+  "control_points": 10,
+  "max_error_px": 0.03091957527513133,
+  "rms_error_px": 0.01636891409529991,
+  "threshold_px": 1.0,
+  "passed": true,
+  "controls": [
+    {
+      "image_id": 1,
+      "input_point": [
+        50.0,
+        50.0
+      ],
+      "expected_anchor_pixel": [
+        209.72327049058956,
+        50.22350460015284
+      ],
+      "estimated_anchor_pixel": [
+        209.7224993509103,
+        50.223264952504266
+      ],
+      "error_px": 0.0008075192879267919
+    },
+    {
+      "image_id": 1,
+      "input_point": [
+        250.0,
+        60.0
+      ],
+      "expected_anchor_pixel": [
+        410.73289454072403,
+        61.26705082111906
+      ],
+      "estimated_anchor_pixel": [
+        410.73846109736076,
+        61.271015566966405
+      ],
+      "error_px": 0.006834161427995643
+    },
+    {
+      "image_id": 1,
+      "input_point": [
+        480.0,
+        100.0
+      ],
+      "expected_anchor_pixel": [
+        643.5316815121852,
+        102.79839169737569
+      ],
+      "estimated_anchor_pixel": [
+        643.5425803790945,
+        102.80896410736928
+      ],
+      "error_px": 0.015184240283248641
+    },
+    {
+      "image_id": 1,
+      "input_point": [
+        80.0,
+        280.0
+      ],
+      "expected_anchor_pixel": [
+        238.2213784860048,
+        279.96701758422967
+      ],
+      "estimated_anchor_pixel": [
+        238.22440969670862,
+        279.9628880368252
+      ],
+      "error_px": 0.005122636049623025
+    },
+    {
+      "image_id": 1,
+      "input_point": [
+        460.0,
+        300.0
+      ],
+      "expected_anchor_pixel": [
+        621.0221934594815,
+        303.69912456091197
+      ],
+      "estimated_anchor_pixel": [
+        621.0053697437837,
+        303.70276845966737
+      ],
+      "error_px": 0.01721381445292962
+    },
+    {
+      "image_id": 2,
+      "input_point": [
+        50.0,
+        50.0
+      ],
+      "expected_anchor_pixel": [
+        369.44311439575307,
+        50.443987156800716
+      ],
+      "estimated_anchor_pixel": [
+        369.4488976176549,
+        50.4416199236175
+      ],
+      "error_px": 0.006248955793524996
+    },
+    {
+      "image_id": 2,
+      "input_point": [
+        250.0,
+        60.0
+      ],
+      "expected_anchor_pixel": [
+        571.4513325468082,
+        62.54004580352257
+      ],
+      "estimated_anchor_pixel": [
+        571.4727490291107,
+        62.54742383148553
+      ],
+      "error_px": 0.022651733064697477
+    },
+    {
+      "image_id": 2,
+      "input_point": [
+        480.0,
+        100.0
+      ],
+      "expected_anchor_pixel": [
+        807.0700599621086,
+        105.63357357240048
+      ],
+      "estimated_anchor_pixel": [
+        807.0852446611239,
+        105.65200302959484
+      ],
+      "error_px": 0.023879279232446277
+    },
+    {
+      "image_id": 2,
+      "input_point": [
+        80.0,
+        280.0
+      ],
+      "expected_anchor_pixel": [
+        396.4379591862788,
+        279.9001678762694
+      ],
+      "estimated_anchor_pixel": [
+        396.43869656435294,
+        279.9002259972553
+      ],
+      "error_px": 0.0007396651088129763
+    },
+    {
+      "image_id": 2,
+      "input_point": [
+        460.0,
+        300.0
+      ],
+      "expected_anchor_pixel": [
+        781.9837200338168,
+        307.3953025851653
+      ],
+      "estimated_anchor_pixel": [
+        781.9528060494396,
+        307.3947146182272
+      ],
+      "error_px": 0.03091957527513133
+    }
+  ],
+  "code_sha256": {
+    "stitching.py": "44c7013b24a6d3492f3514db04b002f70709584c58539a65490392ffb2c1a5ec",
+    "test_stitching.py": "c0ec94ad3c4db2c7f889da3286314cdcd663db6815953672c06b74d460bda751"
+  },
+  "limitations": "Synthetic planar registration only; no real-world surveyed position accuracy.",
+  "scope": "Ten points in the two non-anchor views, compared with their known mapping to the anchor image"
+}

@@ -1,0 +1,45 @@
+{
+  "status": "rejected",
+  "provenance": {
+    "video_sha256": "aaccaeaab5fa0a85fde79b58bf6ec9969dba5cd531e208a58565b929fd56637a",
+    "source": null,
+    "video_info": {
+      "fps": 59.94005994005994,
+      "total_frames": 829
+    },
+    "frame_indices": [
+      0,
+      276,
+      552,
+      828
+    ],
+    "max_width": 960,
+    "configuration": {
+      "feature_limit": 4000,
+      "ratio": 0.75,
+      "ransac_threshold": 3.0,
+      "min_matches": 24,
+      "min_inliers": 16,
+      "min_inlier_ratio": 0.45,
+      "min_spread": 0.04,
+      "min_overlap": 0.25,
+      "max_canvas_pixels": 12000000,
+      "max_canvas_side": 8192,
+      "seed": 20261029
+    },
+    "opencv_version": "4.12.0",
+    "code_sha256": {
+      "stitching.py": "44c7013b24a6d3492f3514db04b002f70709584c58539a65490392ffb2c1a5ec",
+      "run_stitching.py": "fbf1afdbedfa02b6f706ea21b971f08c2158802d5978eeb7511a5e2c0962fb59",
+      "stitching_viewer.py": "3c117dd691aa80f7f9d320aaa5795cec3c5c5ecfd16aba98626e314b3e075b42"
+    }
+  },
+  "details": {
+    "source_features": 178,
+    "target_features": 152,
+    "mutual_ratio_matches": 4,
+    "reason": "Zu wenige beidseitig bestaetigte Merkmalszuordnungen.",
+    "source_image": 1,
+    "target_image": 0
+  }
+}

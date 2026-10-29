@@ -114,7 +114,7 @@ bash start_live_analysis.sh --self-test
 bash start_live_analysis.sh --benchmark
 ```
 
-114 Sandbox-Tests einschliesslich acht direkter WebRTC-Tests (mit installierten
+126 Sandbox-Tests einschliesslich zwoelf Stitching- und acht direkter WebRTC-Tests (mit installierten
 Empfangsabhaengigkeiten) und 38 Node-Signaling-/Browser-Tests sind aktuell bestanden;
 die 10 unveraenderten Sender-Tests waren zuvor bestanden. Die 24 Python-Tests der Liveanalyse pruefen unter anderem echte HTTP-Anfragen,
 Ursprungspruefung, Reihenfolge, begrenzte Bildwarteschlange, Exportmetadaten,
