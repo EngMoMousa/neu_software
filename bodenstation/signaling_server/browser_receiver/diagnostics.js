@@ -7,7 +7,8 @@ function browserEnvironmentHint(userAgent, visibility) {
 }
 function videoTransportStats(reports, row) {
   const number = value => Number.isFinite(value) && value >= 0 ? value : null;
-  return { webrtc_bytes_received: number(row.bytesReceived), webrtc_packets_received: number(row.packetsReceived),
+  return { webrtc_frames_decoded: number(row.framesDecoded),
+    webrtc_bytes_received: number(row.bytesReceived), webrtc_packets_received: number(row.packetsReceived),
     webrtc_frames_received: number(row.framesReceived), webrtc_frames_dropped: number(row.framesDropped),
     webrtc_key_frames_decoded: number(row.keyFramesDecoded), webrtc_nack_count: number(row.nackCount),
     webrtc_pli_count: number(row.pliCount), webrtc_codec: reports.get(row.codecId)?.mimeType || null };

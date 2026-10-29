@@ -17,7 +17,9 @@ test('video transport metrics retain unavailable counters and resolve negotiated
   const result = videoTransportStats(reports, { bytesReceived: 1200, packetsReceived: 3, framesDecoded: 2, codecId: 'codec1' });
   assert.equal(result.webrtc_codec, 'video/H264');
   assert.equal(result.webrtc_packets_received, 3);
+  assert.equal(result.webrtc_frames_decoded, 2);
   assert.equal(result.webrtc_frames_received, null);
+  assert.equal(videoTransportStats(reports, {}).webrtc_frames_decoded, null);
 });
 test('stalled image messages distinguish incoming video data from missing transport', () => {
   assert.ok(stalledVideoHint(100, 200).includes('Videodaten kommen an'));

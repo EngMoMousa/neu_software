@@ -30,9 +30,9 @@ const session = new ReceiverSession({
     video.srcObject = stream;
     publisher.setStream(stream); el('analysis').disabled = !stream;
     lastFrames = 0; lastAdvance = 0; previousBytes = 0; previousTime = 0;
-    el('stats').textContent = 'Noch keine Videobilder'; el('play').hidden = true;
+    el('stats').textContent = 'Noch keine Videobilder'; el('play').hidden = !stream;
     el('placeholder').hidden = false; el('badge').dataset.live = 'false';
-    if (stream) video.play().catch(() => { el('play').hidden = false; });
+    if (stream) video.play().then(() => { el('play').hidden = video.paused; }).catch(() => { el('play').hidden = false; });
   },
   onState(state) {
     const idle = ['disconnected', 'error'].includes(state);
@@ -70,9 +70,10 @@ setInterval(async () => {
     const reports = await peer.getStats(); if (session.peer !== peer) return;
     for (const row of reports.values()) {
       if (row.type !== 'inbound-rtp' || (row.kind || row.mediaType) !== 'video') continue;
-      const frames = row.framesDecoded || 0;
-      decodedForDiagnostics = frames;
       transportForDiagnostics = videoTransportStats(reports, row);
+      decodedForDiagnostics = transportForDiagnostics.webrtc_frames_decoded;
+      const quality = video.getVideoPlaybackQuality?.();
+      const frames = decodedForDiagnostics ?? (quality ? Math.max(0, quality.totalVideoFrames-quality.droppedVideoFrames) : 0);
       if (frames > lastFrames) {
         lastAdvance = Date.now(); el('placeholder').hidden = true;
         el('badge').textContent = 'Live'; el('badge').dataset.live = 'true';
@@ -80,6 +81,7 @@ setInterval(async () => {
       } else if (lastAdvance && Date.now()-lastAdvance > 3000) {
         el('badge').textContent = 'Bild steht'; el('badge').dataset.live = 'false';
         el('status').textContent = stalledVideoHint(previousBytes, row.bytesReceived);
+        el('play').hidden = false;
       }
       const bitrate = previousTime && row.timestamp > previousTime ? Math.max(0, (row.bytesReceived-previousBytes)*8/(row.timestamp-previousTime)) : 0;
       el('stats').textContent = `${video.videoWidth} × ${video.videoHeight} · ${frames} Bilder dekodiert · ${Math.round(bitrate)} kbit/s`;

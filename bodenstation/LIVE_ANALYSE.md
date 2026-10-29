@@ -276,3 +276,12 @@ die Webseite zwischen fehlenden neuen Videodaten und ankommenden Daten ohne
 neue dekodierte Frames. Damit laesst sich der naechste Lauf gezielt eingrenzen.
 Felddefinitionen: [RTCInboundRtpStreamStats](https://developer.mozilla.org/en-US/docs/Web/API/RTCInboundRtpStreamStats).
 Diese Ergaenzung aendert weder Codec noch Senderpipeline.
+
+Nachtrag zur Safari-Diagnose: Die erweiterten Zaehler melden in einem weiteren
+Schnappschuss bereits rund 2,1 MB, 4027 RTP-Pakete und 414 vollstaendige Frames.
+Die Videodaten erreichen also den Browser. Das beweist noch keine laufende
+Darstellung. Fehlende `framesDecoded`-Werte werden nun als nicht verfuegbar
+statt als null behandelt; fuer die Bildanzeige kann der lokale Videozaehler
+als Rueckfall dienen. **Bild starten** bleibt bei ausstehendem automatischem
+Wiedergabestart sichtbar und wird bei Bildstillstand wieder angeboten.
+Diese Aenderung ist getestet, ihr Erfolg am realen Safari-Lauf noch offen.
