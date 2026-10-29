@@ -1,9 +1,11 @@
 # Klassische Liveanalyse und Pixelkarte
 
 **Lokaler Test ohne Jetson:** Die [Mac-Kamera-Anleitung](MAC_KAMERA_TEST.md)
-beschreibt den Heimtest mit derselben Verarbeitung. Kameraseite:
-`http://127.0.0.1:8081/mac-camera`. Die Quellenkennung lautet dort
-`browser_local_camera`; Signaling und Tailscale werden nicht verwendet.
+beschreibt den Heimtest mit derselben Verarbeitung.
+Fuer den aktuellen Heimtest `bash start_mac_camera.sh` in `video_sandbox`
+starten. Die direkte Kameraquelle `mac_camera_native` umgeht die im
+Benutzerprotokoll beobachtete Browser-Drosselung. Die optionale Kameraseite
+`http://127.0.0.1:8081/mac-camera` verwendet `browser_local_camera`.
 
 Stand: 29.10.2026. **Der Benutzer bestaetigt den erfolgreichen Wiederanlauf
 nach dem Wechsel von Safari zurueck zum VS-Code-Browser.** Fuer diesen Aufbau
@@ -87,6 +89,13 @@ Die Browser-Medienzeit ist **kein Jetson-Aufnahmezeitstempel**; aus diesen
 Daten laesst sich keine durchgaengige Aufnahmelatenz bestimmen.
 `source_capture_time_available=0` kennzeichnet diese Grenze ausdruecklich.
 
+Beim direkten Mac-Eingang ohne Browser stehen `source_kind=mac_camera_native`,
+`frame_index_kind=camera_read_sequence` und `time_kind=local_monotonic_camera_read`.
+Die lokale Lesezeit ist kein Hardware-Aufnahmezeitstempel. Die Pruefsumme
+bezieht sich auf das empfangene BGR8-Pixelbild; Browser-/JPEG-Metadaten sind
+leer. Derselbe Tracker, dieselbe Pixelkarte und dieselbe Bildaltersgrenze
+bleiben aktiv. Kamera-Start, Stopp und Fehler werden ebenfalls protokolliert.
+
 ## Lokaler Nachweis
 
 ```bash
@@ -96,7 +105,7 @@ bash start_live_analysis.sh --self-test
 bash start_live_analysis.sh --benchmark
 ```
 
-98 Sandbox-Tests und 38 Node-Signaling-/Browser-Tests sind aktuell bestanden;
+106 Sandbox-Tests und 38 Node-Signaling-/Browser-Tests sind aktuell bestanden;
 die 10 unveraenderten Sender-Tests waren zuvor bestanden. Die 24 Python-Tests der Liveanalyse pruefen unter anderem echte HTTP-Anfragen,
 Ursprungspruefung, Reihenfolge, begrenzte Bildwarteschlange, Exportmetadaten,
 Zielverlust und Streamwechsel. 15 JavaScript-Tests der Uebergabe pruefen die

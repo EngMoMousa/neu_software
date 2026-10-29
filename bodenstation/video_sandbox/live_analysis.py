@@ -15,6 +15,7 @@ from live_logging import diagnostic_hint
 class LiveAnalysisWidget(VideoSandboxWidget):
     def __init__(self, args, store):
         self.store = store
+        self.native_camera = None
         self.packet = None
         self.active_stream = None
         self.last_received = None
@@ -57,14 +58,29 @@ class LiveAnalysisWidget(VideoSandboxWidget):
         self.last_received = None
         self.start_measurement_segment()
         self.update_status(STATUS[2])
-        self.status_value_label.setText("Wartet auf Browser")
+        self.status_value_label.setText("Kamera wird geöffnet" if self.store.input_mode == "mac-camera" else "Wartet auf Browser")
         self.connect_button.setText("Analyse stoppen")
         self.connect_button.setEnabled(True)
         self.pause_button.setEnabled(False)
-        self.add_log("Liveanalyse bereit. Im Browser 'Analyse einschalten' waehlen. Zielrate dort einstellbar, Standard 20 Bilder/s.")
+        self.add_log("Direkte Kameraanalyse bereit. Erkennung einstellen; zum Beenden Analyse stoppen waehlen." if self.store.input_mode == "mac-camera" else
+                     "Liveanalyse bereit. Im Browser 'Analyse einschalten' waehlen. Zielrate dort einstellbar, Standard 20 Bilder/s.")
+        if self.native_camera:
+            self.native_camera.start()
+
+    def attach_camera(self, camera):
+        self.native_camera = camera
+        camera.start()
+
+    def toggle_video(self):
+        if not self.store.status()["enabled"] or (self.native_camera and self.store.status()["camera"]["state"] == "error"):
+            self.start_video()
+        else:
+            self.stop_video()
 
     def stop_video(self):
         self.store.enable(False)
+        if self.native_camera:
+            self.native_camera.stop()
         self.mark_stream_stale()
         self.update_status(STATUS[0])
         self.connect_button.setText("Analyse starten")
@@ -115,7 +131,7 @@ class LiveAnalysisWidget(VideoSandboxWidget):
             details = event["details"]
             keys = ("frame_index", "gap_seconds", "gap_ms", "processing_ms", "processed_total", "accepted",
                     "receive_fps", "overwritten", "expired", "rejected", "responses_aborted", "http_status",
-                    "phase", "visibility", "sent", "errors", "decoded_frames", "webrtc_frames_decoded",
+                    "source_kind", "stream_id", "phase", "visibility", "sent", "errors", "decoded_frames", "webrtc_frames_decoded",
                     "encode_ms", "http_ms", "skipped_media_clock", "webrtc_bytes_received",
                     "webrtc_packets_received", "webrtc_frames_received", "webrtc_key_frames_decoded", "webrtc_codec")
             suffix = "; ".join(f"{key}={details[key]}" for key in keys if key in details and details[key] is not None)
@@ -181,10 +197,15 @@ class LiveAnalysisWidget(VideoSandboxWidget):
     def refresh_metrics(self, now):
         self.last_metrics_refresh = now
         status = self.store.status()
+        native = self.store.input_mode == "mac-camera"
+        if native and status["camera"]["state"] == "error":
+            self.status_value_label.setText("Kamerafehler · Protokoll")
+            self.frame_notice.setText(status["camera"]["error"])
+            self.connect_button.setText("Kamera neu starten")
         if hasattr(self, "diagnostic_summary_label"):
             age = status["last_frame_age_seconds"]
             self.diagnostic_summary_label.setText(diagnostic_hint(status) if self.stream_stale or age is None or age > .8 else
-                "Bildempfang aktiv. Details und Warnungen stehen unten; Diagnosebericht enthaelt auch die Browserzaehler.")
+                "Bildempfang aktiv. Details und Warnungen stehen unten im Protokoll.")
         self.rate_labels["input"].setText(f"{status['receive_fps']:.1f} Bilder/s")
         while self.processed_at and now-self.processed_at[0] > 2:
             self.processed_at.popleft()
@@ -194,8 +215,9 @@ class LiveAnalysisWidget(VideoSandboxWidget):
         self.rate_labels["processing"].setText(f"{ms:.1f} ms")
         age = now-self.last_received if self.last_received is not None else None
         self.rate_labels["age"].setText("wartet" if age is None else f"{age:.1f} s alt" if age >= 1 else f"{age*1000:.0f} ms")
-        if self.last_received is not None and not self.stream_stale:
-            self.frame_notice.setText("Aktuelle Browserbilder · überholte Bilder werden übersprungen, ohne Rückstau.")
+        if self.last_received is not None and not self.stream_stale and not (native and status["camera"]["state"] == "error"):
+            self.frame_notice.setText("Direkte Kamerabilder · unabhängig vom Browser · überholte Bilder werden übersprungen." if native else
+                                      "Aktuelle Browserbilder · überholte Bilder werden übersprungen, ohne Rückstau.")
         if not self.args.use_classic:
             self.tracking_status_label.setText("Erkennung ausgeschaltet")
             self.position_label.setText("Keine aktuelle Analyseposition")
@@ -215,7 +237,7 @@ class LiveAnalysisWidget(VideoSandboxWidget):
             self.active_stream = packet.stream_id
             self.store.diagnostics.record("STREAM_STARTED", "Neuer Bildstream: Tracking wird neu bestaetigt.",
                 stream_id=packet.stream_id, source_kind=packet.source_kind, frame_index=packet.frame_index)
-            self.add_log("Neuer Browserstream: neuer Messabschnitt und neue Zielbestaetigung.")
+            self.add_log("Neuer Kamerastream: neuer Messabschnitt und neue Zielbestaetigung.")
         self.packet = packet
         self.last_received = packet.received_monotonic
         self.stream_stale = False
@@ -223,10 +245,11 @@ class LiveAnalysisWidget(VideoSandboxWidget):
             self.update_status(STATUS[1])
             self.connect_button.setText("Analyse stoppen")
             self.pause_button.setEnabled(False)
-        source_label = "Mac-Kamera" if packet.source_kind == "browser_local_camera" else "Jetson-WebRTC"
+        native = packet.source_kind == "mac_camera_native"
+        source_label = "Mac-Kamera direkt" if native else "Mac-Kamera" if packet.source_kind == "browser_local_camera" else "Jetson-WebRTC"
         self.status_value_label.setText("Live · "+source_label)
         self.video_size_label.setText(f"{source_label} · {packet.frame.shape[1]} × {packet.frame.shape[0]}")
-        source_path = "Mac-Kamera → lokaler Browser" if packet.source_kind == "browser_local_camera" else "Jetson → WebRTC → lokaler Browser"
+        source_path = "Mac-Kamera → direkte Verarbeitung" if native else "Mac-Kamera → lokaler Browser" if packet.source_kind == "browser_local_camera" else "Jetson → WebRTC → lokaler Browser"
         self.source_footer.setText("Quelle: "+source_path+". Bildalter ab lokalem Empfang; keine Messung der Kamera-Gesamtlatenz.")
         self.status_value_label.setStyleSheet("color: #087e86; font-weight: 600;")
         self.update_frame(packet.frame, packet.frame_index, packet.media_time_seconds)
@@ -252,12 +275,16 @@ class LiveAnalysisWidget(VideoSandboxWidget):
         packet = self.packet
         if packet is None:
             return
+        native = packet.source_kind == "mac_camera_native"
         metadata = dict(source_kind=packet.source_kind, stream_id=packet.stream_id,
-            frame_index_kind="browser_sample_sequence", time_kind="browser_media_time",
+            frame_index_kind="camera_read_sequence" if native else "browser_sample_sequence",
+            time_kind="local_monotonic_camera_read" if native else "browser_media_time",
             browser_presented_frames=packet.presented_frames, received_monotonic=packet.received_monotonic,
             browser_encode_age_ms=packet.encode_age_ms, received_jpeg_sha256=packet.jpeg_sha256,
             received_width=packet.frame.shape[1], received_height=packet.frame.shape[0],
             source_capture_time_available=0)
+        if native:
+            metadata.update(received_bgr_sha256=packet.frame_sha256, received_pixel_format="BGR8")
         self.classic_frame_records[-1].update(metadata)
         if len(self.classic_measurements) > count:
             self.classic_measurements[-1].update(metadata)
@@ -291,12 +318,14 @@ class LiveAnalysisWidget(VideoSandboxWidget):
         painter.drawText(14, 49, "Register Protokoll: Ursache eingrenzen und Diagnose speichern.")
         painter.end()
         self.pixmap_item.setPixmap(QPixmap.fromImage(image))
-        self.add_log("Browserbilder ausgeblieben. Keine aktuellen Messpunkte; Quelle und Tracking pruefen.")
+        self.add_log("Kamerabilder ausgeblieben. Keine aktuellen Messpunkte; Quelle und Tracking pruefen.")
 
     def shutdown(self):
         if self.closed:
             return
         self.closed = True
+        if self.native_camera:
+            self.native_camera.close()
         if hasattr(self, "timer"):
             self.timer.stop()
         self.store.enable(False)

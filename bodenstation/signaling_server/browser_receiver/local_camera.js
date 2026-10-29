@@ -67,6 +67,8 @@ async function ensureLocalAnalysis(fetchHealth = signal => fetch('http://127.0.0
         catch (_) { throw new Error('Liveanalyse ist nicht erreichbar. Auf dem Mac start_live_analysis.sh starten.'); }
         if (!response.ok) throw new Error('Liveanalyse antwortet nicht korrekt. Analysefenster prüfen.');
         const status = await response.json();
+        if (status.input_mode === 'mac-camera')
+          throw new Error('Die Analyse verwendet bereits die direkte Mac-Kamera. Browserkamera stoppen und im Analysefenster weiterarbeiten.');
         if (!status.supported_sources?.includes(LOCAL_CAMERA_SOURCE))
           throw new Error('Bitte das Analysefenster mit der neuen Version neu starten. Dieser Stand kennt den lokalen Kameratest noch nicht.');
         if (!status.enabled) throw new Error('Die Liveanalyse ist angehalten. Im Analysefenster Analyse starten wählen.');

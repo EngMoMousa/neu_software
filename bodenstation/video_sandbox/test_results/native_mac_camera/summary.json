@@ -1,0 +1,33 @@
+{
+  "input": "synthetic driver with a 1/30-second minimum read wait through actual background reader and Qt event loop",
+  "source_kind": "mac_camera_native",
+  "input_frames": 60,
+  "processed": 50,
+  "measurements": 48,
+  "bridge": {
+    "enabled": true,
+    "accepted": 50,
+    "overwritten": 0,
+    "supported_sources": [],
+    "source_kind": "mac_camera_native",
+    "input_mode": "mac-camera",
+    "camera": {
+      "state": "stopped",
+      "error": null
+    },
+    "ignored_browser_reports": 0,
+    "expired": 0,
+    "pending": 0,
+    "rejected": 0,
+    "responses_aborted": 0,
+    "browser": null,
+    "last_frame_index": 59,
+    "stream_id": "native-0f762015c1b7437ea666519546fc5e96",
+    "receive_fps": 16.99,
+    "last_frame_age_seconds": 0.214,
+    "last_frame_gap_seconds": 0.038
+  },
+  "driver_released": true,
+  "stream_gap_removes_current_point": true,
+  "limitations": "Synthetic camera driver only; no real Mac camera, browser, AVFoundation, Jetson, accuracy or capture latency tested."
+}

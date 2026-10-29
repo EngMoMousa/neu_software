@@ -1,13 +1,71 @@
 # Liveanalyse mit der Mac-Kamera testen
 
-Stand: 29.10.2026. Fuer den Heimtest gibt es einen lokalen Kameramodus.
-Er verwendet dieselben klassischen Filter, denselben Tracker, dieselbe
-Pixelkarte und dieselbe Bilduebergabe wie die Jetson-Liveanalyse.
-Jetson, Tailscale und der Signaling-Server auf Port 8080 werden dafuer nicht
-benoetigt. Die Kamerafreigabe und der echte Kameraversuch stehen noch aus;
-die Softwaretests sind unten getrennt dokumentiert.
+Stand: 29.10.2026. **Fuer den Heimtest die direkte Kamera verwenden.**
+Dieser Modus verwendet dieselben klassischen Filter, denselben Tracker, dieselbe
+Pixelkarte und dieselbe begrenzte Bildablage wie die Jetson-Liveanalyse.
+Jetson, Browser, Tailscale und Netzwerkdienste werden dafuer nicht benoetigt.
+Der Browser-Kameraversuch funktioniert grundsaetzlich, stockt jedoch bei
+`visibility=hidden`. Deshalb ist er nur noch ein optionaler Vergleichsweg.
+Die echte direkte Kamera muss nach macOS-Freigabe noch bestaetigt werden.
 
-## Start
+## Direkte Kamera starten
+
+1. Auf der Browser-Kameraseite **Kamera stoppen** waehlen und die Kamera-Seite
+   schliessen. Auch alte Jetson-Empfangsseiten schliessen. Sonst koennen sie
+   weiterhin die Kamera belegen oder Diagnosemeldungen schicken.
+2. Bisherige Daten im alten Analysefenster bei Bedarf exportieren, dann dieses
+   Fenster schliessen.
+3. In einem Mac-Terminal starten:
+
+   ```bash
+   cd /Users/momousa/FH/Projekte/Drohne/neu_software/bodenstation/video_sandbox
+   bash start_mac_camera.sh
+   ```
+
+   Das oeffnet die Kamera direkt im Analysefenster. macOS-Kamerazugriff fuer
+   die startende Anwendung gegebenenfalls erlauben. Unter **Systemeinstellungen →
+   Datenschutz & Sicherheit → Kamera** pruefen, wenn die Kamera nicht geoeffnet
+   werden kann. Bei einer externen Kamera gegebenenfalls
+   `bash start_mac_camera.sh --camera-index 1` versuchen.
+4. Im Fenster muss **Live · Mac-Kamera direkt** erscheinen. Danach wie unten
+   beschrieben den Suchbereich und das weisse Testziel einstellen.
+
+**Analyse stoppen** beendet die Kamera; **Analyse starten** oeffnet sie erneut.
+Ein fehlgeschlagener Zugriff erscheint im Protokoll mit `CAMERA_ERROR` und
+laesst sich mit **Kamera neu starten** wiederholen. Ein noch blockierter
+Kameratreiber kann erst nach seiner Freigabe erneut geoeffnet werden.
+
+Der Kameraleser laeuft in einem eigenen Thread, liest die Kamera fortlaufend
+und uebergibt standardmaessig bis zu 20 Bilder/s. Nur das neueste Bild wartet
+auf die Analyse. Ein langsamer Treiber blockiert somit nicht die Qt-Oberflaeche.
+Die angefragten 640 × 480 und 30 Kamera-Bilder/s kann der Treiber abweichend
+beantworten; Bilder werden proportional auf maximal 640 × 480 verkleinert.
+Es gibt keine Browser-Sichtbarkeitsbedingung und keine HTTP-/JPEG-Zwischenstufe.
+Die Quelle lautet im Export `mac_camera_native`, die Zeitart
+`local_monotonic_camera_read`: Zeit seit dem ersten erfolgreichen Lesen,
+kein Hardware-Aufnahmezeitstempel. Die Pruefsumme bezieht sich auf das
+empfangene BGR8-Pixelbild; das JPEG-Pruefsummenfeld bleibt leer.
+
+## Befund zum Einfrieren
+
+Das Benutzerprotokoll von 21:06:16 bis 21:07:53 zeigt anfangs **20,54 Bilder/s**.
+Ab `visibility=hidden` sinkt die Uebergabe auf etwa **1 bis 2 Bilder/s**.
+Es sind **32 Bildluecken**, maximal **4,256 s** bis zum Wiederanlauf,
+aber keine HTTP-Abweisungen oder Verarbeitungsfehler protokolliert.
+Bei einer 0,8-s-Altersgrenze entsteht dadurch der Wechsel zwischen
+veraltetem und frischem Bild. Zusaetzlich schreibt eine alte Empfangsseite
+weiterhin den unveraenderten Zaehler `sent=45` in den Diagnosekanal.
+Diese Meldungen werden nun getrennt ignoriert, sobald ein anderer Stream
+aktiv ist; sie koennen den aktiven Browserstatus nicht mehr ersetzen.
+
+Das passt zur dokumentierten Electron-Sichtbarkeit auf macOS: Ein vollstaendig
+verdecktes Fenster kann `hidden` melden. Der konkrete Browser-intern ausgeloeste
+Mechanismus ist nicht isoliert. Quelle:
+[Electron BrowserWindow](https://www.electronjs.org/docs/latest/api/browser-window#page-visibility).
+Protokoll-Pruefsumme und Kennzahlen:
+[Befund](video_sandbox/test_results/native_mac_camera/browser_freeze_evidence.json).
+
+## Optional: Kamera ueber den Browser vergleichen
 
 1. Ein bereits geoeffnetes **Liveanalyse-Fenster** nach einem Update einmal
    schliessen. Bisherige Daten bei Bedarf vorher mit **Frameprotokoll speichern**,
@@ -55,13 +113,15 @@ Das Startprofil `profiles/live_white.json` sucht helle, wenig gesaettigte
 Flaechen mit 60 bis 12000 Pixeln Flaeche. Bei Bedarf anhand der Vorschau anpassen.
 
 - Im Browser muss die Kameravorschau laufen.
-- Im Analysefenster muss **Live · Mac-Kamera** erscheinen. Empfangs- und
+- Im Analysefenster muss **Live · Mac-Kamera direkt** beziehungsweise beim
+  optionalen Browserweg **Live · Mac-Kamera** erscheinen. Empfangs- und
   Analyserate sollen bei sichtbaren Fenstern fortlaufend aktualisiert werden.
   Zielrate sind standardmaessig 20 Bilder/s; die tatsaechliche Rate ist abhaengig
-  von Kamera, Browser und Rechner.
+  von Kamera und Rechner sowie beim Browserweg dessen Sichtbarkeit.
 - Nach Bestaetigung des Ziels sollen Messpunkte und eine Spur entstehen.
   Bei Zielverlust **Ziel neu erfassen** klicken.
-- **Kamera stoppen** beendet alle Kameratracks. Nach 0,8 s ohne neue Bilder
+- **Analyse stoppen** beendet die direkte Kamera; im Browserweg beendet
+  **Kamera stoppen** alle Kameratracks. Nach 0,8 s ohne neue Bilder
   zeigt die Analyse das letzte Bild als veraltet und entfernt den aktuellen
   Kartenpunkt. Die bisherige Spur bleibt mit einer Unterbrechung erhalten.
 
@@ -75,10 +135,27 @@ Stream und einen neuen Messabschnitt.
 
 ## Nachweis und Grenzen
 
-98 Sandbox-Tests und 38 Node-Tests sind bestanden. Neu geprueft sind unter
+106 Sandbox-Tests und 38 Node-Tests sind bestanden. Neu geprueft sind unter
 anderem Kamerafreigabe, Abbruch eines noch laufenden Starts, spaete Freigaben,
 Kamerastopp, Fehlerhinweise, Erkennung alter Analysedienste sowie korrekte
 Quellenkennzeichnung in Bildnachrichten, Diagnose und Exporten.
+
+Der direkte Kameraleser ist mit einem simulierten Treiber geprueft:
+begrenzte Bildablage, proportionale Verkleinerung, Abtastung einer 30-FPS-Quelle
+mit etwa 20 Bildern/s, spaetes Oeffnen nach Abbruch, Treiberfreigabe,
+Kamerafehler, Stoppen/Neustarten und Quellen-/Zeitkennzeichnung im selben
+Tracker und im Qt-Fenster. Wiederholbarer synthetischer Gesamtlauf:
+
+```bash
+cd bodenstation/video_sandbox
+bash start_mac_camera.sh --self-test
+```
+
+Belege: [Zusammenfassung](video_sandbox/test_results/native_mac_camera/summary.json),
+[Analysefenster](video_sandbox/test_results/native_mac_camera/live_gui.png),
+[Frames](video_sandbox/test_results/native_mac_camera/frames.csv) und
+[Messungen](video_sandbox/test_results/native_mac_camera/measurements.csv).
+Dieser Test verwendet keine echte Kamera und prueft keine macOS-Freigabe.
 
 Ein synthetischer Durchlauf ueber echtes lokales HTTP und das Qt-Fenster
 verarbeitet **30 Bilder und 28 bestaetigte Messungen** mit lokaler
@@ -97,10 +174,10 @@ Belege: [Zusammenfassung](video_sandbox/test_results/mac_camera/summary.json),
 Die dabei angezeigten Bildraten stammen aus einem ungetakteten synthetischen
 Lauf und belegen keine echte Kamerabildrate.
 
-Der echte Mac-Kameraversuch ist erst nach Kamerafreigabe und Beobachtung
+Der echte direkte Mac-Kameraversuch ist erst nach Kamerafreigabe und Beobachtung
 bestaetigt. Dieser lokale Test prueft weder Jetson-Hardware noch H.264,
 WebRTC oder Mobilfunk. Die Karte zeigt Pixelkoordinaten einschliesslich
-Kameraeigenbewegung. Browser-Medienzeit ist kein Kamera-Aufnahmezeitstempel;
+Kameraeigenbewegung. Weder Browser-Medienzeit noch lokale Lesezeit sind Kamera-Aufnahmezeitstempel;
 `source_capture_time_available=0` bleibt gesetzt. GPS-/Bodenkoordinaten,
 Kamera-Gesamtlatenz und allgemeine Erkennungsgenauigkeit sind damit nicht
 nachgewiesen. Details zur gemeinsamen Verarbeitung: [Liveanalyse](LIVE_ANALYSE.md).

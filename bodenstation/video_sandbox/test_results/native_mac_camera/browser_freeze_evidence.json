@@ -1,0 +1,19 @@
+{
+  "source": "User-pasted live diagnostic text on 2026-10-29",
+  "sha256": "d173862195fbfc12aae5ba71476af05f88481b07dff911ddb0cb8c98ec29fbf5",
+  "lines": 221,
+  "first_time": "21:06:16.771",
+  "last_time": "21:07:53.709",
+  "initial_receive_fps": 20.54,
+  "hidden_receive_fps_approximately": [
+    1,
+    2
+  ],
+  "frame_gap_count": 32,
+  "resume_count": 32,
+  "max_resume_gap_seconds": 4.256,
+  "http_reject_events": 0,
+  "processing_error_events": 0,
+  "stale_other_receiver_sent_counter": 45,
+  "interpretation": "Image supply slows while the browser reports hidden; a second receiver also reports stale counters. Exact internal browser scheduling mechanism not isolated. No claim that the native real-camera path has already been tested."
+}

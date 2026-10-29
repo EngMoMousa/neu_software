@@ -1,4 +1,4 @@
-"""Loopback-only, bounded browser-frame input. No sender capture clock is implied."""
+"""Bounded browser or direct-camera input; no hardware capture clock is implied."""
 
 import base64
 from dataclasses import dataclass
@@ -9,6 +9,7 @@ import math
 import re
 import threading
 import time
+from typing import Optional
 from collections import deque
 
 import cv2
@@ -85,12 +86,17 @@ class LivePacket:
     presented_frames: object
     received_monotonic: float
     jpeg_sha256: str
-    encode_age_ms: float
+    encode_age_ms: Optional[float]
     source_kind: str = "live_browser_webrtc"
+    frame_sha256: str = ""
 
 
 class LatestFrames:
-    def __init__(self, diagnostics=None):
+    def __init__(self, diagnostics=None, input_mode="browser"):
+        if input_mode not in {"browser", "mac-camera"}:
+            raise ValueError("Unbekannter Kameraeingang.")
+        self.input_mode = input_mode
+        self.camera = {"state": "stopped", "error": None}
         self.lock = threading.Lock()
         self.enabled = True
         self.latest = None
@@ -109,14 +115,23 @@ class LatestFrames:
         self.browser_state_key = None
         self.rejected = 0
         self.responses_aborted = 0
+        self.ignored_browser_reports = 0
 
     def browser_report(self, data):
         report = validate_browser_report(data)
         state = tuple(report[key] for key in ("stream_id", "source_kind", "enabled", "visibility", "last_error", "webrtc_state", "video_paused", "video_ready_state"))
         with self.lock:
-            changed = state != self.browser_state_key
-            self.browser, self.browser_report_at = report, time.monotonic()
-            self.browser_state_key = state
+            ignored = self.input_mode != "browser" or (self.stream_id is not None and report["stream_id"] != self.stream_id)
+            if ignored:
+                self.ignored_browser_reports += 1
+            else:
+                changed = state != self.browser_state_key
+                self.browser, self.browser_report_at = report, time.monotonic()
+                self.browser_state_key = state
+        if ignored:
+            self.diagnostics.record("BROWSER_REPORT_IGNORED", "Diagnose einer anderen Empfangsseite ignoriert.",
+                "WARNING", throttle="foreign_browser", stream_id=report["stream_id"], source_kind=report["source_kind"])
+            return
         self.diagnostics.record("BROWSER_STATE" if changed else "BROWSER_METRICS",
             "Browserstatus geaendert" if changed else "Browser: Zaehler und Laufzeiten",
             level="WARNING" if report["last_error"] else "INFO",
@@ -135,6 +150,8 @@ class LatestFrames:
                                 "WARNING", throttle="response_aborted")
 
     def accept(self, data):
+        if self.input_mode != "browser":
+            raise ValueError("Direkte Mac-Kamera ist aktiv; Browserbilder werden nicht angenommen.")
         if not isinstance(data, dict):
             raise ValueError("Bildnachricht fehlt.")
         source = data.get("source_kind", "live_browser_webrtc")
@@ -169,6 +186,30 @@ class LatestFrames:
             raise ValueError("Bild unlesbar oder groesser als 640 x 480.")
         packet = LivePacket(frame, stream, index, float(stamp), presented, time.monotonic(),
                             hashlib.sha256(raw).hexdigest(), float(age), source)
+        return self._accept_packet(packet)
+
+    def camera_state(self, state, error=None):
+        with self.lock:
+            self.camera = dict(state=state, error=error)
+
+    def accept_native(self, frame, stream, index, read_at, started_at):
+        if self.input_mode != "mac-camera":
+            raise ValueError("Direkter Kameraeingang ist nicht aktiv.")
+        if (not isinstance(frame, np.ndarray) or frame.dtype != np.uint8 or frame.ndim != 3
+                or frame.shape[2] != 3 or not 0 < frame.shape[1] <= 640 or not 0 < frame.shape[0] <= 480):
+            raise ValueError("Ungueltiges natives Kamerabild.")
+        if not isinstance(stream, str) or not re.fullmatch(r"[A-Za-z0-9_-]{8,100}", stream):
+            raise ValueError("Ungueltige Kamera-Streamkennung.")
+        if (isinstance(index, bool) or not isinstance(index, int) or index < 0
+                or not all(math.isfinite(x) for x in (read_at, started_at)) or read_at < started_at):
+            raise ValueError("Ungueltiger Kamera-Bildzaehler oder Lesezeitpunkt.")
+        frame = np.ascontiguousarray(frame).copy()
+        packet = LivePacket(frame, stream, index, read_at-started_at, None, read_at, "", None,
+                            "mac_camera_native", hashlib.sha256(frame.tobytes()).hexdigest())
+        return self._accept_packet(packet)
+
+    def _accept_packet(self, packet):
+        stream, source, index, stamp = packet.stream_id, packet.source_kind, packet.frame_index, packet.media_time_seconds
         with self.lock:
             if not self.enabled:
                 raise ValueError("Analyse wurde angehalten.")
@@ -181,10 +222,12 @@ class LatestFrames:
                     self.retired.add(self.stream_id)
                 self.stream_id, self.last_index, self.last_time = stream, -1, -1.
                 self.source_kind = source
+                if self.browser and self.browser["stream_id"] != stream:
+                    self.browser = self.browser_report_at = self.browser_state_key = None
             elif source != self.source_kind:
                 raise ValueError("Bildquelle darf nur mit neuer Streamkennung gewechselt werden.")
             if index <= self.last_index or stamp <= self.last_time:
-                raise ValueError("Bildzaehler und Browserzeit muessen streng ansteigen.")
+                raise ValueError("Bildzaehler und Quellzeit muessen streng ansteigen.")
             if self.latest is not None:
                 self.overwritten += 1
             self.latest = packet
@@ -212,7 +255,7 @@ class LatestFrames:
             self.enabled = value
             self.latest = None
         self.diagnostics.record("ANALYSIS_ENABLED" if value else "ANALYSIS_DISABLED",
-                                "Analyse nimmt Browserbilder an." if value else "Analyse wurde im Analysefenster angehalten.")
+                                "Analyse nimmt Kamerabilder an." if value else "Analyse wurde im Analysefenster angehalten.")
 
     def status(self):
         with self.lock:
@@ -223,7 +266,8 @@ class LatestFrames:
             browser = dict(self.browser, report_age_seconds=round(now-self.browser_report_at, 3),
                 matches_active_stream=None if self.stream_id is None else self.browser["stream_id"] == self.stream_id) if self.browser else None
             return dict(enabled=self.enabled, accepted=self.accepted, overwritten=self.overwritten,
-                        supported_sources=list(SUPPORTED_SOURCES), source_kind=self.source_kind,
+                        supported_sources=list(SUPPORTED_SOURCES) if self.input_mode == "browser" else [], source_kind=self.source_kind,
+                        input_mode=self.input_mode, camera=dict(self.camera), ignored_browser_reports=self.ignored_browser_reports,
                         expired=self.expired, pending=int(self.latest is not None),
                         rejected=self.rejected, responses_aborted=self.responses_aborted, browser=browser,
                         last_frame_index=self.last_index, stream_id=self.stream_id,

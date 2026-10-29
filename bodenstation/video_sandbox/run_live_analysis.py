@@ -39,6 +39,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8082)
     parser.add_argument("--profile", default=str(BASE / "profiles/live_white.json"))
+    parser.add_argument("--source", choices=("browser", "mac-camera"), default="browser")
+    parser.add_argument("--camera-index", type=int, default=0)
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--self-test-source", choices=SUPPORTED_SOURCES, default="live_browser_webrtc",
                         help="Source metadata for synthetic HTTP/GUI test; does not open a camera")
@@ -47,6 +49,8 @@ def main():
     options = parser.parse_args()
     if options.self_test_source != "live_browser_webrtc" and not options.self_test:
         parser.error("--self-test-source ist nur mit --self-test verwendbar.")
+    if options.camera_index < 0 or (options.benchmark and options.source != "browser"):
+        parser.error("Kameraindex muss positiv sein; --benchmark ist nur fuer den Browsereingang vorgesehen.")
     if options.self_test or options.benchmark:
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     from PySide6.QtCore import QTimer
@@ -55,25 +59,35 @@ def main():
     path = Path(options.log_dir) / f"live_analysis_{datetime.now(ZoneInfo('Europe/Berlin')):%Y%m%d_%H%M%S}_{os.getpid()}.jsonl"
     diagnostics = LiveDiagnostics(path)
     diagnostics.record("SESSION_STARTED", "Liveanalyse-Diagnose gestartet.",
-        synthetic=options.self_test or options.benchmark,
+        synthetic=options.self_test or options.benchmark, input_mode=options.source,
         fingerprints={name: hashlib.sha256((BASE / name).read_bytes()).hexdigest()
-                      for name in ("live_analysis.py", "live_frame_bridge.py", "live_logging.py")})
-    store = LatestFrames(diagnostics)
-    server = start_bridge(store, 0 if options.self_test or options.benchmark else options.port)
+                      for name in ("live_analysis.py", "live_frame_bridge.py", "live_logging.py", "live_layout.py", "native_camera.py")})
+    store = LatestFrames(diagnostics, input_mode=options.source)
+    server = start_bridge(store, 0 if options.self_test or options.benchmark else options.port) if options.source == "browser" else None
     app = QApplication.instance() or QApplication([])
     widget = LiveAnalysisWidget(sandbox_args(Path(options.profile)), store)
     widget.show()
-    print(f"Liveanalyse bereit: http://127.0.0.1:{server.server_port}/health", flush=True)
+    if server:
+        print(f"Liveanalyse bereit: http://127.0.0.1:{server.server_port}/health", flush=True)
+    else:
+        print(f"Direkte Mac-Kamera {options.camera_index}: kein Browser und keine Ports erforderlich.", flush=True)
     print(f"Diagnoselog: {path}", flush=True)
-    print("Im Mac-Browser 'Analyse einschalten'; im Analysefenster Erkennung einstellen.", flush=True)
+    print("Im Analysefenster Erkennung einstellen." if not server else "Im Mac-Browser 'Analyse einschalten'; im Analysefenster Erkennung einstellen.", flush=True)
     try:
         if options.benchmark:
             from live_benchmark import run_benchmark
             run_benchmark(app, widget, server)
             return 0
         if options.self_test:
-            self_test(app, widget, server, options.self_test_source)
+            if options.source == "mac-camera":
+                from native_camera_self_test import run_test
+                run_test(app, widget)
+            else:
+                self_test(app, widget, server, options.self_test_source)
             return 0
+        if options.source == "mac-camera":
+            from native_camera import NativeCamera
+            widget.attach_camera(NativeCamera(store, index=options.camera_index))
         signal.signal(signal.SIGINT, lambda *_: QTimer.singleShot(0, widget.close))
         heartbeat = QTimer()
         heartbeat.timeout.connect(lambda: None)
@@ -81,8 +95,9 @@ def main():
         return app.exec()
     finally:
         widget.shutdown()
-        server.shutdown()
-        server.server_close()
+        if server:
+            server.shutdown()
+            server.server_close()
         diagnostics.close()
 
 

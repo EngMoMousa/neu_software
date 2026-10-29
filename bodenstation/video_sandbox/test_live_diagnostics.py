@@ -72,12 +72,15 @@ class StructuredLogTests(unittest.TestCase):
         store.enable(False)
         self.assertIn("Analysefenster angehalten", diagnostic_hint(store.status()))
 
-    def test_diagnostics_from_another_stream_are_marked_instead_of_blended(self):
+    def test_diagnostics_from_another_stream_cannot_replace_active_camera_report(self):
         store = LatestFrames()
         store.accept(payload())
+        store.browser_report(browser_report(visibility="hidden"))
         store.browser_report(dict(browser_report(), stream_id="other-stream-B"))
-        self.assertFalse(store.status()["browser"]["matches_active_stream"])
-        self.assertIn("verschiedenen Streams", diagnostic_hint(store.status()))
+        self.assertTrue(store.status()["browser"]["matches_active_stream"])
+        self.assertEqual(store.status()["browser"]["visibility"], "hidden")
+        self.assertEqual(store.status()["ignored_browser_reports"], 1)
+        self.assertTrue(any(event["code"] == "BROWSER_REPORT_IGNORED" for event in store.diagnostics.since(0)))
 
     def test_embedded_hidden_browser_is_identified_even_if_last_snapshot_was_sending(self):
         store = LatestFrames()

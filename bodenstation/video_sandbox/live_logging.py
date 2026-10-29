@@ -71,6 +71,13 @@ def diagnostic_hint(status):
     """Explain reported evidence, without pretending to know an unreported cause."""
     if not status["enabled"]:
         return "Analyse wurde im Analysefenster angehalten."
+    if status.get("input_mode") == "mac-camera":
+        camera = status.get("camera", {})
+        if camera.get("error"):
+            return "Direkte Kamera: "+camera["error"]
+        if camera.get("state") == "opening":
+            return "Direkte Kamera wird geoeffnet. macOS-Kamerafreigabe fuer die startende Anwendung pruefen."
+        return "Direkte Kamera liefert keine aktuellen Bilder. Kamera/Freigabe pruefen oder Analyse neu starten."
     browser = status.get("browser")
     if not browser:
         return "Keine Browserdiagnose empfangen. Browserseite aktualisieren und Analyse einschalten."

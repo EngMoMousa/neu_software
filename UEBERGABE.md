@@ -10,13 +10,13 @@ Erzeugt mit [make_uebergabe.py](make_uebergabe.py).
 ## Heimtest mit der Mac-Kamera
 
 Ohne Jetson kann die [Mac-Kamera](bodenstation/MAC_KAMERA_TEST.md) dieselbe
-Liveanalyse speisen. Die Seite `http://127.0.0.1:8081/mac-camera` fordert
-erst nach Klick Kamerazugriff an und benoetigt keinen Signaling-Server oder
-Tailscale. Liveanalyse nach dem Update neu starten. Exporte und Diagnosen
-kennzeichnen die Quelle als `browser_local_camera`. 98 Sandbox- und 38
-Node-Tests sowie ein synthetischer HTTP-/GUI-Lauf mit 30 Bildern und
-28 Messungen sind bestanden. Der echte Kameratest nach Benutzerfreigabe
-steht noch aus.
+Liveanalyse speisen. Aktueller Start: `bash start_mac_camera.sh` in
+`bodenstation/video_sandbox`. Die direkte Quelle `mac_camera_native`
+benoetigt keinen Browser, Port oder Tailscale und umgeht damit die beobachtete
+`hidden`-Drosselung. 106 Sandbox- und 38 Node-Tests sowie ein synthetischer
+Kameratreiber-/Qt-Lauf sind bestanden. Der echte direkte Kameratest nach
+macOS-Freigabe steht noch aus. Der bisherige Browser-Kameramodus bleibt
+als Vergleich mit `browser_local_camera` erhalten.
 
 ## Ergaenzung: bestaetigter Liveempfang im Mac-Browser
 
