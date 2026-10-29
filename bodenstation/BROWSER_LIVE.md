@@ -5,6 +5,8 @@ Wegen nachgewiesener Bildluecken bei `hidden` wird jetzt der direkte Start
 `bash start_mac_camera.sh` in `bodenstation/video_sandbox` verwendet. Dieser
 Heimtest benoetigt keinen Browser oder Netzwerkdienst. Die lokale Kameraseite
 `http://127.0.0.1:8081/mac-camera` bleibt als optionaler Vergleichsweg erhalten.
+Der Benutzer bestaetigt nach dem direkten Kamerastart, dass das Bild nicht
+mehr haengt. Diese Rueckmeldung betrifft den lokalen Mac-Kameratest.
 
 Stand: 29.10.2026. **Erfolgreicher Wiederanlauf vom Benutzer bestaetigt:**
 Nach dem Wechsel von Safari zurueck zum integrierten VS-Code-Browser

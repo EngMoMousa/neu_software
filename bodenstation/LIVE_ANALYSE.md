@@ -6,6 +6,9 @@ Fuer den aktuellen Heimtest `bash start_mac_camera.sh` in `video_sandbox`
 starten. Die direkte Kameraquelle `mac_camera_native` umgeht die im
 Benutzerprotokoll beobachtete Browser-Drosselung. Die optionale Kameraseite
 `http://127.0.0.1:8081/mac-camera` verwendet `browser_local_camera`.
+Der Benutzer bestaetigt anschliessend, dass beim direkten Mac-Kameralauf
+keine Haenger mehr auftreten. Die Zielerkennung und ein gemessener Dauerlauf
+sind weiterhin zu pruefen; der Jetson-Empfang ist davon unabhaengig.
 
 Stand: 29.10.2026. **Der Benutzer bestaetigt den erfolgreichen Wiederanlauf
 nach dem Wechsel von Safari zurueck zum VS-Code-Browser.** Fuer diesen Aufbau

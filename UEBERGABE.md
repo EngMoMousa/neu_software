@@ -14,8 +14,9 @@ Liveanalyse speisen. Aktueller Start: `bash start_mac_camera.sh` in
 `bodenstation/video_sandbox`. Die direkte Quelle `mac_camera_native`
 benoetigt keinen Browser, Port oder Tailscale und umgeht damit die beobachtete
 `hidden`-Drosselung. 106 Sandbox- und 38 Node-Tests sowie ein synthetischer
-Kameratreiber-/Qt-Lauf sind bestanden. Der echte direkte Kameratest nach
-macOS-Freigabe steht noch aus. Der bisherige Browser-Kameramodus bleibt
+Kameratreiber-/Qt-Lauf sind bestanden. Der Benutzer bestaetigt anschliessend,
+dass der echte direkte Kameralauf nicht mehr haengt. Gemessene Dauerbildrate
+und Zielerkennung stehen noch aus. Der bisherige Browser-Kameramodus bleibt
 als Vergleich mit `browser_local_camera` erhalten.
 
 ## Ergaenzung: bestaetigter Liveempfang im Mac-Browser

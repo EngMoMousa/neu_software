@@ -1,0 +1,13 @@
+{
+  "date": "2026-10-29",
+  "evidence_type": "user_report",
+  "context": "After switching from browser-local camera input to the direct Mac camera analysis workflow",
+  "source_kind": "mac_camera_native",
+  "user_statement": "okay jtzt hängt nichts",
+  "confirmed": "User no longer observes repeated freezing in the direct Mac camera analysis view",
+  "measured_fps": null,
+  "measured_duration_seconds": null,
+  "target_detection_confirmed": false,
+  "jetson_path_tested": false,
+  "limitations": "No accompanying measurement log, latency measurement or controlled target test. Existing synthetic test results remain separate."
+}

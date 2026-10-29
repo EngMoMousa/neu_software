@@ -6,7 +6,11 @@ Pixelkarte und dieselbe begrenzte Bildablage wie die Jetson-Liveanalyse.
 Jetson, Browser, Tailscale und Netzwerkdienste werden dafuer nicht benoetigt.
 Der Browser-Kameraversuch funktioniert grundsaetzlich, stockt jedoch bei
 `visibility=hidden`. Deshalb ist er nur noch ein optionaler Vergleichsweg.
-Die echte direkte Kamera muss nach macOS-Freigabe noch bestaetigt werden.
+**Echter direkter Kameralauf vom Benutzer bestaetigt:** Nach dem Wechsel zum
+direkten Kameraeingang meldet der Benutzer „okay jtzt hängt nichts“.
+Das bestaetigt die beobachtete fluessige Anzeige im aktuellen Versuch.
+Dauerbildrate, Gesamtlatenz und Zielerkennung sind damit noch nicht gemessen.
+Beleg: [Benutzerrueckmeldung](video_sandbox/test_results/native_mac_camera/user_confirmation_2026-10-29.json).
 
 ## Direkte Kamera starten
 
@@ -174,8 +178,9 @@ Belege: [Zusammenfassung](video_sandbox/test_results/mac_camera/summary.json),
 Die dabei angezeigten Bildraten stammen aus einem ungetakteten synthetischen
 Lauf und belegen keine echte Kamerabildrate.
 
-Der echte direkte Mac-Kameraversuch ist erst nach Kamerafreigabe und Beobachtung
-bestaetigt. Dieser lokale Test prueft weder Jetson-Hardware noch H.264,
+Die fluessige Anzeige mit echter direkter Mac-Kamera ist inzwischen durch
+die Benutzerrueckmeldung bestaetigt. Es liegt dazu kein exportiertes
+Messprotokoll vor. Dieser lokale Test prueft weder Jetson-Hardware noch H.264,
 WebRTC oder Mobilfunk. Die Karte zeigt Pixelkoordinaten einschliesslich
 Kameraeigenbewegung. Weder Browser-Medienzeit noch lokale Lesezeit sind Kamera-Aufnahmezeitstempel;
 `source_capture_time_available=0` bleibt gesetzt. GPS-/Bodenkoordinaten,

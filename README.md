@@ -18,7 +18,9 @@ speist dieselbe Liveanalyse jetzt ohne Browser: `bash start_mac_camera.sh`
 in `bodenstation/video_sandbox`. Das umgeht die im Benutzerprotokoll
 nachgewiesenen Bildluecken bei ausgeblendetem VS-Code-Browser. Der direkte
 Kameraleser und die GUI sind mit einem synthetischen Treiber geprueft;
-der echte direkte Kameraversuch nach macOS-Freigabe steht noch aus.
+der Benutzer bestaetigt anschliessend fuer den echten direkten Kameralauf:
+„okay jtzt hängt nichts“. Eine gemessene Dauerbildrate und die Zielerkennung
+sind damit noch nicht abgenommen.
 
 **Erfolgreicher Liveempfang und Bilduebergabe nach Browserwechsel bestaetigt.**
 Der Benutzer bestaetigt am 29.10.2026 das funktionierende Bild nach dem Wechsel
