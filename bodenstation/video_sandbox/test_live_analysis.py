@@ -1,0 +1,193 @@
+import base64
+import copy
+import json
+import os
+from pathlib import Path
+import time
+import unittest
+from unittest.mock import patch
+import urllib.error
+import urllib.request
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+import cv2
+import numpy as np
+from PySide6.QtWidgets import QApplication
+
+from live_frame_bridge import LatestFrames, start_bridge
+from live_analysis import LiveAnalysisWidget
+from run_live_analysis import sandbox_args
+
+
+def payload(index=0, stamp=None, stream="camera-stream-A"):
+    frame = np.full((480, 640, 3), 22, np.uint8)
+    cv2.rectangle(frame, (150+index, 200), (190+index, 222), (245, 245, 245), -1)
+    ok, jpeg = cv2.imencode(".jpg", frame)
+    assert ok
+    return dict(stream_id=stream, frame_index=index, media_time_seconds=index*.2 if stamp is None else stamp,
+                presented_frames=index*6, encode_age_ms=1., jpeg=base64.b64encode(jpeg).decode())
+
+
+class LatestFrameTests(unittest.TestCase):
+    def test_backlog_is_replaced_by_latest_frame(self):
+        store = LatestFrames()
+        for i in range(3):
+            store.accept(payload(i))
+        self.assertEqual(store.take().frame_index, 2)
+        self.assertIsNone(store.take())
+        self.assertEqual(store.status()["overwritten"], 2)
+
+    def test_time_and_counter_must_both_increase(self):
+        store = LatestFrames()
+        store.accept(payload(1))
+        for values in (payload(1, .4), payload(2, .2), payload(0, .5)):
+            with self.subTest(values=values["frame_index"]), self.assertRaises(ValueError):
+                store.accept(values)
+        self.assertEqual(store.status()["accepted"], 1)
+
+    def test_old_stream_cannot_replace_new_stream_after_reconnect(self):
+        store = LatestFrames()
+        store.accept(payload(1))
+        store.accept(payload(0, stream="camera-stream-B"))
+        with self.assertRaisesRegex(ValueError, "beendeten"):
+            store.accept(payload(2))
+        self.assertEqual(store.take().stream_id, "camera-stream-B")
+
+    def test_expired_pending_frame_is_never_processed(self):
+        store = LatestFrames()
+        packet = store.accept(payload())
+        with patch("live_frame_bridge.time.monotonic", return_value=packet.received_monotonic+1):
+            self.assertIsNone(store.take())
+        self.assertEqual(store.status()["expired"], 1)
+
+    def test_invalid_clock_ids_and_image_data_are_rejected(self):
+        initial = payload()
+        for fields in (dict(frame_index=True), dict(media_time_seconds=float("nan")),
+                       dict(media_time_seconds=-1), dict(stream_id="bad"), dict(encode_age_ms=1001),
+                       dict(jpeg="not base64!"), dict(jpeg=base64.b64encode(b"not JPEG").decode()),
+                       dict(presented_frames=True)):
+            with self.subTest(fields=fields), self.assertRaises(ValueError):
+                LatestFrames().accept(dict(initial, **fields))
+
+    def test_images_larger_than_receiver_canvas_are_rejected(self):
+        _, jpeg = cv2.imencode(".jpg", np.zeros((480, 641, 3), np.uint8))
+        with self.assertRaises(ValueError):
+            LatestFrames().accept(dict(payload(), jpeg=base64.b64encode(jpeg).decode()))
+
+    def test_stopped_analysis_rejects_frames_without_retaining_them(self):
+        store = LatestFrames()
+        store.accept(payload())
+        store.enable(False)
+        with self.assertRaises(ValueError):
+            store.accept(payload(1))
+        self.assertIsNone(store.take())
+
+
+class LiveHttpTests(unittest.TestCase):
+    def setUp(self):
+        self.store = LatestFrames()
+        self.server = start_bridge(self.store, 0)
+        self.url = f"http://127.0.0.1:{self.server.server_port}"
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(self.server.shutdown)
+
+    def request(self, origin="http://127.0.0.1:8081", method="POST", content_type="application/json", data=None):
+        request = urllib.request.Request(self.url+"/frame", json.dumps(payload() if data is None else data).encode(),
+            headers={"Origin": origin, "Content-Type": content_type}, method=method)
+        return urllib.request.urlopen(request, timeout=2)
+
+    def test_real_http_frame_is_accepted_and_health_counts_pending_slot(self):
+        with self.request() as response:
+            self.assertEqual(response.status, 202)
+            self.assertEqual(response.headers["Access-Control-Allow-Origin"], "http://127.0.0.1:8081")
+        with urllib.request.urlopen(self.url+"/health", timeout=2) as response:
+            self.assertEqual(json.load(response)["pending"], 1)
+        self.assertEqual(self.store.take().frame.shape, (480, 640, 3))
+
+    def test_unrelated_browser_origin_and_non_json_posts_are_rejected(self):
+        for options, expected in ((dict(origin="http://unrelated.invalid"), 403),
+                                  (dict(content_type="text/plain"), 415)):
+            with self.subTest(options=options), self.assertRaises(urllib.error.HTTPError) as caught:
+                self.request(**options)
+            self.assertEqual(caught.exception.code, expected)
+        self.assertEqual(self.store.status()["accepted"], 0)
+
+    def test_only_local_viewer_origin_gets_preflight_permission(self):
+        with self.request(method="OPTIONS") as response:
+            self.assertEqual(response.status, 204)
+        with self.assertRaises(urllib.error.HTTPError) as caught:
+            self.request(origin="null", method="OPTIONS")
+        self.assertEqual(caught.exception.code, 403)
+
+    def test_invalid_payload_has_explicit_http_error_and_no_measurement(self):
+        with self.assertRaises(urllib.error.HTTPError) as caught:
+            self.request(data=[])
+        self.assertEqual(caught.exception.code, 400)
+        self.assertEqual(self.store.status()["accepted"], 0)
+
+
+class LiveWidgetTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QApplication.instance() or QApplication([])
+
+    def setUp(self):
+        self.store = LatestFrames()
+        profile = Path(__file__).with_name("profiles") / "live_white.json"
+        self.widget = LiveAnalysisWidget(sandbox_args(profile), self.store)
+        self.addCleanup(self.widget.close)
+
+    def feed(self, index, stamp=None, stream="camera-stream-A"):
+        self.store.accept(payload(index, stamp, stream))
+        self.widget.poll_frames()
+
+    def test_existing_detector_tracker_and_export_receive_explicit_live_provenance(self):
+        for i in range(3):
+            self.feed(i)
+        self.assertEqual(len(self.widget.classic_measurements), 1)
+        row = self.widget.classic_measurements[0]
+        self.assertEqual(row["source_kind"], "live_browser_webrtc")
+        self.assertEqual(row["frame_index_kind"], "browser_sample_sequence")
+        self.assertEqual(row["time_kind"], "browser_media_time")
+        self.assertEqual(row["source_capture_time_available"], 0)
+        self.assertEqual(row["video_file"], "")
+        self.assertEqual(row["mapping_status"], "pixel_only")
+        self.assertFalse(self.widget.calibration_load_button.isEnabled())
+
+    def test_stream_timeout_breaks_map_without_fabricating_a_frame_record(self):
+        for i in range(3):
+            self.feed(i)
+        self.widget.last_received = time.monotonic()-2
+        self.widget.poll_frames()
+        self.assertTrue(self.widget.stream_stale)
+        self.assertIsNone(self.widget.trajectory_points[-1])
+        self.assertEqual(self.widget.latest_measurement_status, "stream_missing")
+        self.assertEqual(len(self.widget.classic_frame_records), 3)
+
+    def test_new_stream_resets_tracker_and_preserves_previous_export_rows(self):
+        for i in range(3):
+            self.feed(i)
+        previous = copy.deepcopy(self.widget.classic_measurements)
+        segment = previous[-1]["segment"]
+        self.feed(0, 0., "camera-stream-B")
+        self.assertEqual(self.widget.classic_measurements, previous)
+        current = self.widget.classic_frame_records[-1]
+        self.assertGreater(current["segment"], segment)
+        self.assertEqual(current["track_status"], "acquiring")
+        self.assertEqual(current["stream_id"], "camera-stream-B")
+
+    def test_long_gap_in_same_stream_requires_explicit_target_reacquisition(self):
+        for i in range(3):
+            self.feed(i)
+        self.feed(3, 1.4)
+        self.assertEqual(self.widget.classic_frame_records[-1]["track_status"], "lost")
+        self.assertEqual(self.widget.classic_frame_records[-1]["measured"], 0)
+        self.widget.restart_classic_tracking()
+        for i in range(4, 7):
+            self.feed(i, 1.4+(i-3)*.2)
+        self.assertEqual(self.widget.classic_frame_records[-1]["track_status"], "tracking")
+
+
+if __name__ == "__main__":
+    unittest.main()

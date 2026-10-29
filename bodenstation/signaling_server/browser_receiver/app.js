@@ -1,5 +1,11 @@
 const el = (name) => document.getElementById(name);
 const video = el('video');
+const publisher = new AnalysisPublisher({ video, canvas: document.createElement('canvas'),
+  onStatus: message => { el('analysis-status').textContent = message; } });
+el('analysis').onclick = () => {
+  publisher.enable(!publisher.enabled);
+  el('analysis').textContent = publisher.enabled ? 'Analyse ausschalten' : 'Analyse einschalten';
+};
 let lastFrames = 0, lastAdvance = 0, previousBytes = 0, previousTime = 0;
 function log(message) {
   const lines = el('log').textContent.split('\n').filter(Boolean);
@@ -11,6 +17,7 @@ const session = new ReceiverSession({
   onStatus: status, onLog: log,
   onStream(stream) {
     video.srcObject = stream;
+    publisher.setStream(stream); el('analysis').disabled = !stream;
     lastFrames = 0; lastAdvance = 0; previousBytes = 0; previousTime = 0;
     el('stats').textContent = 'Noch keine Videobilder'; el('play').hidden = true;
     el('placeholder').hidden = false; el('badge').dataset.live = 'false';
@@ -35,7 +42,7 @@ el('connect').onclick = () => {
 };
 el('disconnect').onclick = () => { session.stop(); status('Empfang beendet.'); };
 el('play').onclick = () => video.play().then(() => { el('play').hidden = true; }).catch((error) => status(error.message));
-window.addEventListener('beforeunload', () => session.stop());
+window.addEventListener('beforeunload', () => { publisher.enable(false); session.stop(); });
 setInterval(async () => {
   const peer = session.peer; if (!peer) return;
   try {

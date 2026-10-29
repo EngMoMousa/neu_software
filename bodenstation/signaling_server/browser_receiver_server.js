@@ -6,6 +6,7 @@ const routes = {
   '/': ['browser_receiver/index.html', 'text/html; charset=utf-8'],
   '/receiver.js': ['browser_receiver/receiver.js', 'text/javascript; charset=utf-8'],
   '/app.js': ['browser_receiver/app.js', 'text/javascript; charset=utf-8'],
+  '/publisher.js': ['browser_receiver/publisher.js', 'text/javascript; charset=utf-8'],
   '/style.css': ['browser_receiver/style.css', 'text/css; charset=utf-8'],
   '/jetson-start.sh': ['../../jetson/sender/start_browser_stream.sh', 'text/plain; charset=utf-8'],
   '/jetson_sender.py': ['../../jetson/sender/jetson_sender.py', 'text/plain; charset=utf-8'],

@@ -17,7 +17,9 @@ Ergaenzung vom 29.10.2026: Tailscale-Verbindung und Signaling-Port zwischen
 Mac und Jetson sind geprueft. Der Benutzer bestaetigt jetzt auch das echte
 Livebild der Jetson-USB-Kamera im [Mac-Browser](bodenstation/BROWSER_LIVE.md).
 Verzoegerung, Dauerstabilitaet und Wiederverbindung sind noch zu messen;
-klassische Bildverarbeitung und Kartierung laufen bisher separat in der Sandbox.
+die optionale [Liveanalyse mit Pixelkarte](bodenstation/LIVE_ANALYSE.md) verbindet
+jetzt Browserbilder mit der klassischen Sandbox. Die Bruecke ist synthetisch
+geprueft; ihr erster realer Kameralauf steht noch aus.
 
 Neu ist ein erster Transfercheck mit einer zuvor unbenutzten dritten Aufnahme:
 Die vorhandenen Profile erreichen dort 11 von 12 Referenztreffern mit Tracking.
@@ -38,8 +40,8 @@ speicherbare Profile und Bodenkoordinaten im Export. Ein kompletter
 synthetischer Durchlauf mit bekanntem Massstab ist ausgefuehrt; fuer die
 Internetvideos bleiben die Werte ohne vermessene Referenzen in Pixeln.
 Bedienung und Nachweis: [Kalibrierung](bodenstation/video_sandbox/KALIBRIERUNG.md).
-Video-Sandbox: 65 automatische Tests. Zusaetzlich sind zehn Tests fuer
-Jetson-Pipeline und Sender-Callbacks sowie acht Signaling-/Browser-Tests lokal bestanden.
+Video-Sandbox: 80 automatische Tests. Zusaetzlich sind zehn Tests fuer
+Jetson-Pipeline und Sender-Callbacks sowie 13 Signaling-/Browser-Tests lokal bestanden.
 
 Die Sandbox verfolgt Ziele inzwischen zeitlich, protokolliert Quellframe und
 Videozeit und unterbricht Kartenlinien bei Messausfaellen. Ein HSV-Farbfenster

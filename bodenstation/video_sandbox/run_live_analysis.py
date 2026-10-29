@@ -1,0 +1,112 @@
+"""Start the browser-to-classical-analysis bridge, or exercise it with synthetic input."""
+
+import argparse
+import base64
+import json
+import os
+from pathlib import Path
+import signal
+import sys
+import time
+import urllib.request
+
+from live_frame_bridge import LatestFrames, start_bridge
+
+BASE = Path(__file__).resolve().parent
+
+
+def sandbox_args(profile):
+    import video_file_receiver
+    previous = sys.argv
+    sys.argv = [previous[0], "--no-yolo", "--no-loop", "--classic", "--classic-label", "Ziel",
+                "--classic-profile", str(profile), "--display-width", "640", "--display-height", "480"]
+    try:
+        args = video_file_receiver.parse_args()
+        # Video source environment variables cannot turn a live stream into a calibrated file.
+        args.video_file = ""
+        args.calibration = ""
+        args.calibration_model = None
+        return args
+    finally:
+        sys.argv = previous
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--port", type=int, default=8082)
+    parser.add_argument("--profile", default=str(BASE / "profiles/live_white.json"))
+    parser.add_argument("--self-test", action="store_true")
+    options = parser.parse_args()
+    if options.self_test:
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QApplication
+    from live_analysis import LiveAnalysisWidget
+    store = LatestFrames()
+    server = start_bridge(store, 0 if options.self_test else options.port)
+    app = QApplication.instance() or QApplication([])
+    widget = LiveAnalysisWidget(sandbox_args(Path(options.profile)), store)
+    widget.show()
+    print(f"Liveanalyse bereit: http://127.0.0.1:{server.server_port}/health", flush=True)
+    print("Im Mac-Browser 'Analyse einschalten'; im Analysefenster Erkennung einstellen.", flush=True)
+    try:
+        if options.self_test:
+            self_test(app, widget, server)
+            return 0
+        signal.signal(signal.SIGINT, lambda *_: QTimer.singleShot(0, widget.close))
+        heartbeat = QTimer()
+        heartbeat.timeout.connect(lambda: None)
+        heartbeat.start(200)
+        return app.exec()
+    finally:
+        widget.shutdown()
+        server.shutdown()
+        server.server_close()
+
+
+def self_test(app, widget, server):
+    import cv2
+    import numpy as np
+    from run_demo import write_csv
+    output = BASE / "test_results/live_analysis"
+    output.mkdir(parents=True, exist_ok=True)
+    endpoint = f"http://127.0.0.1:{server.server_port}/frame"
+    for index in range(30):
+        frame = np.full((480, 640, 3), 22, np.uint8)
+        cv2.rectangle(frame, (150+index*3, 200), (190+index*3, 222), (245, 245, 245), -1)
+        ok, jpeg = cv2.imencode(".jpg", frame)
+        if not ok:
+            raise RuntimeError("Synthetisches JPEG konnte nicht erstellt werden.")
+        data = dict(stream_id="synthetic-http-demo", frame_index=index, media_time_seconds=index*.2,
+                    presented_frames=index*6, encode_age_ms=0., jpeg=base64.b64encode(jpeg).decode())
+        request = urllib.request.Request(endpoint, json.dumps(data).encode(),
+            headers={"Origin": "http://127.0.0.1:8081", "Content-Type": "application/json"})
+        with urllib.request.urlopen(request, timeout=3) as response:
+            if response.status != 202:
+                raise RuntimeError("HTTP-Bruecke hat das Testbild abgewiesen.")
+        app.processEvents()
+        widget.poll_frames()
+    records = widget.classic_frame_records
+    if len(records) != 30 or len(widget.classic_measurements) != 28:
+        raise RuntimeError("Synthetische HTTP-Analyse hat unerwartete Frame-/Messpunktzahlen.")
+    widget.grab().save(str(output / "live_gui.png"))
+    write_csv(output / "frames.csv", records)
+    write_csv(output / "measurements.csv", widget.classic_measurements)
+    widget.last_received = time.monotonic()-2
+    widget.poll_frames()
+    if not widget.stream_stale or widget.trajectory_points[-1] is not None:
+        raise RuntimeError("Bei Streamausfall bleibt ein aktueller Messpunkt stehen.")
+    widget.grab().save(str(output / "stream_missing.png"))
+    summary = dict(input="synthetic JPEGs over actual loopback HTTP", frames=30, measurements=28,
+        clock="synthetic browser media time, 0.2-second steps; not real capture timing",
+        stream_gap_removes_current_point=True, received=widget.store.status(),
+        limitations="No real browser or Jetson in this test; no real accuracy or latency claim.")
+    (output / "summary.json").write_text(json.dumps(summary, indent=2)+"\n")
+    print(json.dumps(summary, indent=2), flush=True)
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except (OSError, ValueError, RuntimeError) as exc:
+        raise SystemExit(f"Liveanalyse konnte nicht starten: {exc}")

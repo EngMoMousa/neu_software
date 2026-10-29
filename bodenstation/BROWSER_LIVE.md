@@ -131,8 +131,11 @@ Die Benutzeroberflaeche ist auf dem Mac ueber localhost zu verwenden.
 - „Bild steht“: Die letzten Bilder sind sichtbar, aber seit mindestens drei Sekunden
   sind keine neuen dekodierten Frames angekommen.
 
-Dieser Empfaenger zeigt Bilder an. Er speichert keine Aufnahme und fuehrt noch
-keine klassische Bildverarbeitung oder Kartierung am Livebild aus.
+Dieser Empfaenger zeigt Bilder an und speichert keine Videoaufnahme. Ueber
+**Analyse einschalten** koennen Browser-Stichproben an die lokale klassische
+Verarbeitung mit Pixelkarte uebergeben werden. Dafuer zuerst auf dem Mac
+`bash start_live_analysis.sh` im Ordner `bodenstation/video_sandbox` starten.
+Bedienung und noch offene reale Pruefung: [Liveanalyse](LIVE_ANALYSE.md).
 
 ## Lokale Pruefung
 

@@ -1,0 +1,15 @@
+{
+  "input": "synthetic JPEGs over actual loopback HTTP",
+  "frames": 30,
+  "measurements": 28,
+  "clock": "synthetic browser media time, 0.2-second steps; not real capture timing",
+  "stream_gap_removes_current_point": true,
+  "received": {
+    "enabled": true,
+    "accepted": 30,
+    "overwritten": 0,
+    "expired": 0,
+    "pending": 0
+  },
+  "limitations": "No real browser or Jetson in this test; no real accuracy or latency claim."
+}

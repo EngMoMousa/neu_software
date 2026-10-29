@@ -17,6 +17,8 @@ nach dem Start des aktualisierten Senderordners mit `bash start_browser_stream.s
 auch die Uebertragung des Kamerabilds auf den Mac. Der Browser-Empfaenger ist
 unter `http://127.0.0.1:8081` erreichbar.
 Start und aktueller Nachweis: [USB-Kamera im Mac-Browser](BROWSER_LIVE.md).
+Optional folgt die [klassische Liveanalyse mit Pixelkarte](LIVE_ANALYSE.md);
+deren echter Kameralauf ist nach den lokalen Softwaretests noch zu pruefen.
 Noch offen: gemessene Verzoegerung, empfangene Bildrate, Dauerstabilitaet und Wiederanlauf.
 
 ## Arbeitsstand am 29.10.2026: Beide Geraete im selben Tailnet
