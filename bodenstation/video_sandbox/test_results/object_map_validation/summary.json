@@ -1,0 +1,98 @@
+{
+  "date": "2026-10-30",
+  "environment": {
+    "python": "3.9.6",
+    "opencv": "4.12.0",
+    "numpy": "2.0.2",
+    "pyside": "6.10.3"
+  },
+  "sandbox_suite": {
+    "command": ".venv/bin/python -X faulthandler run_tests.py",
+    "tests": 140,
+    "exit_code": 0
+  },
+  "replay": {
+    "byte_identical_files": 19,
+    "files": {
+      "base_map.png": true,
+      "mask_blue_target_00.png": true,
+      "mask_blue_target_01.png": true,
+      "mask_blue_target_02.png": true,
+      "mask_blue_target_03.png": true,
+      "mask_red_target_00.png": true,
+      "mask_red_target_01.png": true,
+      "mask_red_target_02.png": true,
+      "mask_red_target_03.png": true,
+      "object_map.png": true,
+      "objects.csv": true,
+      "objects.json": true,
+      "observations.csv": true,
+      "observations_map.png": true,
+      "source_overlay_00.png": true,
+      "source_overlay_01.png": true,
+      "source_overlay_02.png": true,
+      "source_overlay_03.png": true,
+      "summary.json": true
+    },
+    "scope": "same software environment; core exports excluding GUI evidence and manifests"
+  },
+  "synthetic_geometry": {
+    "passed": true,
+    "expected_objects": 5,
+    "confirmed_objects": 5,
+    "comparisons": [
+      {
+        "truth_id": "B1",
+        "object_id": "T001",
+        "error_px": 0.08362879486900583,
+        "views": 3
+      },
+      {
+        "truth_id": "B2",
+        "object_id": "T002",
+        "error_px": 0.12330788018373873,
+        "views": 4
+      },
+      {
+        "truth_id": "B3",
+        "object_id": "T003",
+        "error_px": 0.04069021007312912,
+        "views": 4
+      },
+      {
+        "truth_id": "R1",
+        "object_id": "T004",
+        "error_px": 0.07823000769158887,
+        "views": 4
+      },
+      {
+        "truth_id": "R2",
+        "object_id": "T006",
+        "error_px": 0.022090391552047627,
+        "views": 3
+      }
+    ],
+    "max_position_error_px": 0.12330788018373873,
+    "transient_not_confirmed": true,
+    "scope": "synthetic plane with independently known view transformations; no real bucket or GPS accuracy"
+  },
+  "gui": {
+    "object_map_synthetic": {
+      "rendered": true,
+      "views_checked": 15,
+      "object_selections_checked": 6,
+      "map_click_selections_checked": 6,
+      "display": "offscreen",
+      "flight_commands_sent": 0
+    },
+    "object_map_parking_candidates": {
+      "rendered": true,
+      "views_checked": 24,
+      "object_selections_checked": 27,
+      "map_click_selections_checked": 27,
+      "display": "offscreen",
+      "flight_commands_sent": 0
+    }
+  },
+  "limitations": "Controlled synthetic targets validate software, not real bucket/GPS accuracy. Parking observations have no reference labels."
+}

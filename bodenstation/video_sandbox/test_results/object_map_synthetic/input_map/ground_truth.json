@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "input_kind": "synthetic textured plane and colored markers, not real buckets",
+  "targets": [
+    {
+      "truth_id": "B1",
+      "class_id": "blue_target",
+      "world_point": [
+        250.0,
+        180.0
+      ],
+      "expected_map_point": [
+        250.0,
+        140.0
+      ]
+    },
+    {
+      "truth_id": "B2",
+      "class_id": "blue_target",
+      "world_point": [
+        520.0,
+        240.0
+      ],
+      "expected_map_point": [
+        520.0,
+        200.0
+      ]
+    },
+    {
+      "truth_id": "B3",
+      "class_id": "blue_target",
+      "world_point": [
+        550.0,
+        275.0
+      ],
+      "expected_map_point": [
+        550.0,
+        235.0
+      ]
+    },
+    {
+      "truth_id": "R1",
+      "class_id": "red_target",
+      "world_point": [
+        420.0,
+        400.0
+      ],
+      "expected_map_point": [
+        420.0,
+        360.0
+      ]
+    },
+    {
+      "truth_id": "R2",
+      "class_id": "red_target",
+      "world_point": [
+        760.0,
+        300.0
+      ],
+      "expected_map_point": [
+        760.0,
+        260.0
+      ]
+    }
+  ],
+  "world_to_source": [
+    [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        -40.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    [
+      [
+        1.0,
+        0.005,
+        -100.225
+      ],
+      [
+        -0.003,
+        1.0,
+        -44.7
+      ],
+      [
+        1e-05,
+        -1.5e-05,
+        0.999675
+      ]
+    ],
+    [
+      [
+        1.0,
+        0.01,
+        -200.5
+      ],
+      [
+        -0.006,
+        1.0,
+        -48.8
+      ],
+      [
+        2e-05,
+        -3e-05,
+        0.9975
+      ]
+    ],
+    [
+      [
+        1.0,
+        0.015,
+        -300.825
+      ],
+      [
+        -0.009000000000000001,
+        1.0,
+        -52.3
+      ],
+      [
+        3.0000000000000004e-05,
+        -4.5e-05,
+        0.993475
+      ]
+    ]
+  ],
+  "transient": {
+    "class_id": "red_target",
+    "world_point": [
+      180.0,
+      300.0
+    ],
+    "image_id": 1,
+    "expected_map_point": [
+      180.0,
+      260.0
+    ]
+  },
+  "negative_controls": [
+    "yellow marker",
+    "elongated blue patch",
+    "border-cut blue patch",
+    "single-view red marker"
+  ],
+  "limitation": "Plane and colors are synthetic. This is not evidence of real bucket detection, real ground accuracy or GPS."
+}

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "status": "completed",
+  "dataset_kind": "unvalidated_color_candidates_in_existing_map",
+  "images": 7,
+  "observations": 76,
+  "confirmed_objects": 16,
+  "tentative_objects": 11,
+  "ambiguous_observations": 2,
+  "rejected_candidates": 138,
+  "provenance": {
+    "map_manifest_sha256": "b041a5778bda2005c47df8be067d55a55229c77a2fcf468efd9e0a0cd55789d8",
+    "profile_sha256": "040fa5cd2a30d1be4f58925ef20d14509813ddfdad45c207245cbead97c0261f",
+    "opencv_version": "4.12.0",
+    "code_sha256": {
+      "object_mapping.py": "04a26265269f38f26a1143e132bea19324018761d1240f5bbcf5268c2ba295ee",
+      "object_map_fixture.py": "a5510ad94bc12055e42d7b3e40bfd4ad435e5d4a46b0046ac38fbbeff64e9098",
+      "run_object_map.py": "9a09789099d197967d67fc3210d0a481fafc47821cc2a78c078233336a438c98",
+      "object_map_viewer.py": "bed3860f553f53648c8967aa1db274685737bbf01452b08974e0f393a72bba78"
+    }
+  },
+  "limitations": "Color targets, not verified bucket classes. Static planar scene assumed. Centroid is not verified ground contact. Association ambiguity is retained without an object ID. No GPS or flight control."
+}

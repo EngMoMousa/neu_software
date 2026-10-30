@@ -1,6 +1,6 @@
 # Arbeitsplan: Kartierung von Objekten in einer Umgebung
 
-Stand: 29.10.2026. Massgeblich ist die vom Benutzer genannte Aufgabenstellung:
+Stand: 30.10.2026. Massgeblich ist die vom Benutzer genannte Aufgabenstellung:
 
 1. Luftaufnahmen zu einer Umgebungskarte zusammenfuehren (Stitching).
 2. Unterschiedliche Objekte auf der Umgebungskarte erkennen.
@@ -18,9 +18,9 @@ Umgebungskarte sind verschiedene Ergebnisse.
 |---|---|
 | Bildempfang und Analyse | Mac-Kamera direkt vom Benutzer als fluessig bestaetigt. Jetson-Empfang ohne Browser lokal mit echtem H.264/WebRTC geprueft; echter Jetson-/Tailscale-Test noch offen. |
 | Stitching | Erster Offline-Prototyp: sieben echte Luftaufnahmen zu einer 1332 × 563 Pixel grossen Karte zusammengefuegt. Interne Registrierung, bekannte synthetische Geometrie, Gegenprobe und Qt-Ansichten geprueft. Noch kein Orthofoto oder GPS-Bezug. |
-| Objekterkennung | Klassische Farb-/Helligkeitssegmentierung und einzelnes Zieltracking in Kamerabildern vorhanden. Unterschiedliche Objektarten, blaues Eimerprofil und gemeinsame Objektliste auf der Umgebungskarte noch offen. |
+| Objekterkennung | Blaue und rote Farbkandidaten werden in Quellbildern erkannt, auf die gemeinsame Karte projiziert und zu IDs zusammengefuehrt. Fuenf bekannte synthetische Ziele geprueft; echte Eimerklassen und Realwelt-Fehlerraten noch offen. |
 | Positionsbestimmung | Pixelmesspunkte und Transformationsmatrizen ausgewaehlter Aufnahmen zur gemeinsamen Karte vorhanden. Reale Boden-/GPS-Genauigkeit noch nicht nachgewiesen. |
-| Anflug nach Kartenauswahl | Noch nicht implementiert. Zielplattform, Hoehenbezug und Schnittstelle zur Flugsteuerung sind festzulegen. |
+| Anflug nach Kartenauswahl | Auswahl und Herkunftsanzeige auf der Pixelkarte vorhanden. Zieluebergabe und Anflug noch nicht implementiert; Plattform, Hoehenbezug und Schnittstelle sind festzulegen. |
 
 ## 1. Kleine, nachvollziehbare Umgebungskarte — erster Prototyp ausgefuehrt
 
@@ -38,15 +38,22 @@ so gross wie die erste Aufnahme. Erhoehte Lampen zeigen Doppelkonturen.
 Interne Merkmalsfehler sind keine vermessene Boden- oder GPS-Genauigkeit.
 Bedienung und Belege: [Stitching](bodenstation/video_sandbox/STITCHING.md).
 
-## 2. Objekte in der gemeinsamen Karte — naechster Arbeitsschritt
+## 2. Objekte in der gemeinsamen Karte — kontrollierter Prototyp ausgefuehrt
 
 - [ ] Zielarten beziehungsweise unterscheidbare Versuchsobjekte verbindlich festlegen.
 - [ ] Klassische Erkennungsprofile anhand realer Zielaufnahmen einstellen.
 - [ ] Zielabwesenheit und aehnlich gefaerbte Stoerobjekte als Gegenproben pruefen.
-- [ ] Messpunkt fachlich definieren; die Boxunterkante ist bisher nur eine Annahme.
-- [ ] Objektmesspunkte aus dem richtigen Quellbildkoordinatensystem in Kartenpixel uebertragen.
-- [ ] Mehrfachsichtungen desselben Objekts zusammenfuehren und eine Objektliste mit IDs aufbauen.
-- [ ] Markierungen und anwaehlbare Objekte auf der gemeinsamen Karte darstellen.
+- [ ] Messpunkt fuer reale Versuchsobjekte fachlich festlegen; der neue Farbkonturschwerpunkt ist noch kein verifizierter Bodenkontaktpunkt.
+- [x] Objektmesspunkte aus dem richtigen Arbeitsbildkoordinatensystem in Kartenpixel uebertragen und synthetisch pruefen.
+- [x] Mehrfachsichtungen konservativ zusammenfuehren, Mehrdeutigkeiten behalten und eine Objektliste mit IDs aufbauen.
+- [x] Markierungen und anwaehlbare Objekte auf der gemeinsamen Karte darstellen.
+- [ ] Zuordnung und Positionen an getrennten realen Objektaufnahmen abnehmen.
+
+Kontrollversuch: vier Perspektiven, 19 Beobachtungen, fuenf bekannte Ziele
+als fuenf mehrfach gesehene IDs; ein einmaliges Stoerziel bleibt vorlaeufig.
+Die echte Parkplatzkarte liefert ungepruefte Farbkandidaten, keine bestaetigten
+Eimer. Start: `bash run_object_map.sh --show` im Sandboxordner.
+Bedienung, Exporte und Grenzen: [Objektkarte](bodenstation/video_sandbox/OBJECT_MAP.md).
 
 Abnahme: Mehrere bekannte Testobjekte erscheinen mit nachvollziehbarer
 Zuordnung auf der gemeinsamen Karte. Wiederholte Sichtungen erzeugen keine
@@ -55,7 +62,8 @@ an getrennten Referenzen ausgewiesen.
 
 ## 3. Kartenpositionen und geografischer Bezug
 
-- [ ] Herkunft, Achsen, Einheit und Unsicherheit jeder Position dokumentieren.
+- [x] Herkunft, Achsen und Einheit der Pixelpositionen sowie fehlenden realen Genauigkeitsnachweis dokumentieren.
+- [ ] Reale Positionsunsicherheit anhand unabhaengiger Referenzen bestimmen.
 - [ ] Geeigneten Karten-/Bodenbezug mit bekannten Referenzen herstellen.
 - [ ] Fuer GPS georeferenzierte Bezugspunkte oder eine geeignete Kombination aus
       Kamerakalibrierung, Kamerapose, Hoehe und Telemetrie verwenden.

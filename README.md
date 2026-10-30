@@ -11,7 +11,15 @@ neu_software/
     sender/
 ```
 
-## Aktueller Schwerpunkt (29.10.2026)
+## Aktueller Schwerpunkt (30.10.2026)
+
+**Objekte auf der gemeinsamen Karte:** Der neue [Objektkarten-Prototyp](bodenstation/video_sandbox/OBJECT_MAP.md)
+erkennt blaue und rote Farbflaechen in Quellbildern, uebertraegt deren Messpunkte
+auf die Karte und fuehrt Mehrfachsichtungen zu anwaehlbaren IDs zusammen.
+Start: `bash run_object_map.sh --show` in `bodenstation/video_sandbox`.
+Die Standarddemo zeigt fuenf bekannte synthetische Ziele mit Masken, Quellbildern
+und CSV-/JSON-Exporten. Echte Eimererkennung und GPS-Genauigkeit sind noch
+nicht nachgewiesen; der separate Parkplatzlauf zeigt ungepruefte Farbkandidaten.
 
 **Aufgabenstellung und erster Stitching-Prototyp:** Ziel ist eine Umgebungskarte
 aus Luftaufnahmen mit Objektpositionen und spaeterer Anwahl zum Anflug.
@@ -19,7 +27,7 @@ Der [Arbeitsplan](PROJEKTPLAN.md) ist entsprechend ausgerichtet. Der erste
 [Stitching-Lauf](bodenstation/video_sandbox/STITCHING.md) fuegt sieben echte
 Parkplatzaufnahmen zu einer 1332 × 563 Pixel grossen Karte zusammen.
 Start: `bash run_stitching.sh --show` in `bodenstation/video_sandbox`.
-Noch keine GPS-Karte, Objekterkennung auf dem Mosaik oder Flugsteuerung;
+Noch keine GPS-Karte oder Flugsteuerung;
 erhoehte Lampen zeigen Parallaxe-Doppelkonturen.
 
 **Jetson-Analyse ohne Browser:** Der [direkte WebRTC-Empfaenger](bodenstation/JETSON_DIREKT.md)
@@ -75,9 +83,10 @@ speicherbare Profile und Bodenkoordinaten im Export. Ein kompletter
 synthetischer Durchlauf mit bekanntem Massstab ist ausgefuehrt; fuer die
 Internetvideos bleiben die Werte ohne vermessene Referenzen in Pixeln.
 Bedienung und Nachweis: [Kalibrierung](bodenstation/video_sandbox/KALIBRIERUNG.md).
-Video-Sandbox: 126 automatische Tests einschliesslich Stitching und direktem WebRTC-Empfang
+Video-Sandbox: 140 automatische Tests einschliesslich Objektkartierung, Stitching und direktem WebRTC-Empfang
 (mit installierten Empfangsabhaengigkeiten) und 38 Signaling-/Browser-Tests aktuell
-bestanden. Die zehn Tests fuer Jetson-Pipeline und Sender-Callbacks waren
+bestanden. Vollstaendiger Sandboxlauf mit geordnetem Qt-Testabbau:
+`.venv/bin/python -X faulthandler run_tests.py`. Die zehn Tests fuer Jetson-Pipeline und Sender-Callbacks waren
 zuvor bestanden; der Sender bleibt bei der Mac-Kamera-Erweiterung unveraendert.
 
 Die Sandbox verfolgt Ziele inzwischen zeitlich, protokolliert Quellframe und

@@ -1,0 +1,8 @@
+.qt.qpa.fonts: Populating font family aliases took 234 ms. Replace uses of missing font family "Segoe UI" with one that exists to avoid this cost. 
+.......................................................................................................This plugin does not support propagateSizeHints()
+....This plugin does not support propagateSizeHints()
+................................
+----------------------------------------------------------------------
+Ran 140 tests in 27.386s
+
+OK

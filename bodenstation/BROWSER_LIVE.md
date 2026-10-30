@@ -1,5 +1,11 @@
 # USB-Kamera des Jetson im Mac-Browser anzeigen
 
+**Objektkartierung (30.10.2026):** [Farbziele auf der gemeinsamen Karte](video_sandbox/OBJECT_MAP.md).
+Start im Sandboxordner: `bash run_object_map.sh --show`. Die Offline-Kontrolldemo
+zeigt fuenf bekannte synthetische Ziele mit IDs, Quellbildern und Farbmasken.
+Sie benoetigt keinen Jetson und veraendert den Liveempfang nicht.
+Echte Eimererkennung und GPS-Bezug sind noch offen.
+
 **Projektkern Umgebungskarte:** Der [Stitching-Prototyp](video_sandbox/STITCHING.md)
 fuegt sieben Luftaufnahmen zu einer gemeinsamen Pixelkarte zusammen.
 Start im Sandboxordner: `bash run_stitching.sh --show`.

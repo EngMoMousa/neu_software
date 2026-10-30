@@ -7,6 +7,19 @@ weggelassen: Videos, Aufnahmen, Modellgewichte, virtuelle Umgebungen,
 
 Erzeugt mit [make_uebergabe.py](make_uebergabe.py).
 
+## Objektliste auf der gemeinsamen Karte (30.10.2026)
+
+Der [Objektkarten-Prototyp](bodenstation/video_sandbox/OBJECT_MAP.md) verbindet
+klassische blaue/rote Farberkennung, Quellbild-zu-Karte-Transformationen,
+konservative Mehrfachzuordnung und anwaehlbare IDs mit CSV-/JSON-Exporten.
+Start im Sandboxordner: `bash run_object_map.sh --show`.
+Die Standarddemo ist ein synthetischer Kontrollversuch: fuenf bekannte Ziele
+aus 19 Beobachtungen; ein einmaliges Stoerziel bleibt vorlaeufig. Im separaten
+echten Parkplatzlauf werden nur ungepruefte Farbkandidaten gezeigt.
+Echte Eimer, Bodenkontaktpunkte und GPS sind noch nicht abgenommen.
+140 Sandboxtests mit geordnetem Qt-Testabbau bestanden; die neuen Ansichten
+und jede Objekt-ID sind auch per simuliertem Kartenklick geprueft.
+
 ## Umgebungskarte durch Stitching
 
 Der [aktualisierte Arbeitsplan](PROJEKTPLAN.md) umfasst die vollstaendige
@@ -15,7 +28,7 @@ erkennen, deren Karten-/GPS-Positionen bestimmen und ein ausgewaehltes Ziel
 auf festgelegter Hoehe anfliegen. Der erste [Stitching-Prototyp](bodenstation/video_sandbox/STITCHING.md)
 erzeugt aus sieben echten Luftaufnahmen eine 1332 × 563 Pixel grosse Karte
 mit gespeicherten Quellframe-zu-Karte-Matrizen. Start im Sandboxordner:
-`bash run_stitching.sh --show`. Noch keine GPS-Zuordnung, Objektliste oder
+`bash run_stitching.sh --show`. Noch keine GPS-Zuordnung oder
 Flugsteuerung. Erhoehte Lampen zeigen sichtbare Parallaxe-Doppelkonturen.
 
 ## Direkter Jetson-Empfang ohne Browser

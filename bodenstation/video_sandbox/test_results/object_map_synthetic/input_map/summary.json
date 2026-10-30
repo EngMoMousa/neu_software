@@ -1,0 +1,99 @@
+{
+  "status": "completed",
+  "canvas_size": [
+    1015,
+    472
+  ],
+  "covered_pixels": 458097,
+  "multiple_view_pixels": 361131,
+  "covered_area_relative_to_first": 1.4542761904761905,
+  "coordinate_system": "map pixels, upper-left origin, x right, y down; first image orientation; not north-aligned or georeferenced",
+  "configuration": {
+    "feature_limit": 4000,
+    "ratio": 0.75,
+    "ransac_threshold": 3.0,
+    "min_matches": 24,
+    "min_inliers": 16,
+    "min_inlier_ratio": 0.45,
+    "min_spread": 0.04,
+    "min_overlap": 0.25,
+    "max_canvas_pixels": 12000000,
+    "max_canvas_side": 8192,
+    "seed": 20261029
+  },
+  "images": 4,
+  "registration_method": "SIFT, mutual Lowe-ratio matches, held-out matches, RANSAC homography, chained planar transforms, distance-weighted blending",
+  "provenance": {
+    "input_kind": "synthetic textured plane and colored markers, not real buckets",
+    "frame_indices": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "code_sha256": {
+      "object_map_fixture.py": "a5510ad94bc12055e42d7b3e40bfd4ad435e5d4a46b0046ac38fbbeff64e9098",
+      "stitching.py": "44c7013b24a6d3492f3514db04b002f70709584c58539a65490392ffb2c1a5ec"
+    }
+  },
+  "pairs": [
+    {
+      "source_image": 1,
+      "target_image": 0,
+      "source_features": 4000,
+      "target_features": 4000,
+      "mutual_ratio_matches": 2125,
+      "fit_matches": 1700,
+      "inliers": 1699,
+      "inlier_ratio": 0.9994117647058823,
+      "held_out_matches": 425,
+      "source_inlier_spread": 0.8161011975283745,
+      "target_inlier_spread": 0.8152383316289286,
+      "area_ratio": 1.0003222951151791,
+      "overlap_fraction": 0.8472446917486323,
+      "inlier_median_error_px": 0.06149591883896415,
+      "inlier_p95_error_px": 0.21102998532530187,
+      "held_out_median_error_px": 0.06225986605465182,
+      "held_out_fraction_within_threshold": 1.0
+    },
+    {
+      "source_image": 2,
+      "target_image": 1,
+      "source_features": 4001,
+      "target_features": 4000,
+      "mutual_ratio_matches": 2274,
+      "fit_matches": 1820,
+      "inliers": 1819,
+      "inlier_ratio": 0.9994505494505495,
+      "held_out_matches": 454,
+      "source_inlier_spread": 0.8144258873346607,
+      "target_inlier_spread": 0.8113003526108726,
+      "area_ratio": 0.9974434398104193,
+      "overlap_fraction": 0.8496451737324887,
+      "inlier_median_error_px": 0.07371287546016515,
+      "inlier_p95_error_px": 0.22173635659926294,
+      "held_out_median_error_px": 0.07152658584604721,
+      "held_out_fraction_within_threshold": 1.0
+    },
+    {
+      "source_image": 3,
+      "target_image": 2,
+      "source_features": 4001,
+      "target_features": 4001,
+      "mutual_ratio_matches": 2268,
+      "fit_matches": 1815,
+      "inliers": 1814,
+      "inlier_ratio": 0.9994490358126722,
+      "held_out_matches": 453,
+      "source_inlier_spread": 0.8199484744291671,
+      "target_inlier_spread": 0.8142741646624104,
+      "area_ratio": 0.994598371253896,
+      "overlap_fraction": 0.8522926398946048,
+      "inlier_median_error_px": 0.07657239713133543,
+      "inlier_p95_error_px": 0.21273816561026618,
+      "held_out_median_error_px": 0.07812838479399374,
+      "held_out_fraction_within_threshold": 1.0
+    }
+  ],
+  "limitations": "Plane and colors are synthetic. This is not evidence of real bucket detection, real ground accuracy or GPS."
+}

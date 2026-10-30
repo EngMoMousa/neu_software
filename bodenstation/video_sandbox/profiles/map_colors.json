@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "measurement_point": "color_contour_centroid",
+  "description": "Development color candidates; neither bucket semantics nor ground contact is verified.",
+  "classes": [
+    {"id": "blue_target", "label": "Blaues Farbziel", "hsv_ranges": [[[95, 70, 45], [135, 255, 255]]], "min_area": 25, "max_area": 3000, "max_aspect": 3.0, "min_solidity": 0.7},
+    {"id": "red_target", "label": "Rotes Farbziel", "hsv_ranges": [[[0, 90, 60], [10, 255, 255]], [[170, 90, 60], [179, 255, 255]]], "min_area": 25, "max_area": 3000, "max_aspect": 3.0, "min_solidity": 0.7}
+  ],
+  "association": {"radius_px": 12.0, "ambiguity_margin_px": 3.0, "area_ratio": 2.5, "min_views": 2}
+}
