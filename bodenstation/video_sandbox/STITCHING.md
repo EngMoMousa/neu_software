@@ -1,10 +1,17 @@
 # Erster Stitching-Prototyp fuer eine Umgebungskarte
 
+Ergaenzung vom 03.11.2026: [Automatische Videokartierung](VIDEO_MAPPING.md)
+waehlt Schluesselbilder aus weiteren Probevideos aus und dokumentiert
+Redundanz, Unschaerfe und abgewiesene Zuordnungen. Start:
+`bash run_video_mapping.sh --show`. Die unten beschriebenen ersten
+Ergebnisdateien bleiben als Nachweis des damaligen Stands erhalten.
+Die [Objektkarte](OBJECT_MAP.md) ergaenzt inzwischen anwaehlbare Farbziel-IDs.
+
 Stand: 29.10.2026. Aus **sieben echten Luftaufnahmen** eines Parkplatzes ist
 eine gemeinsame Pixelkarte erzeugt. Das ist die erste Ausbaustufe fuer das
 Teilziel „Zusammenfuehren von Luftaufnahmen zu einer Umgebungskarte“.
-Objekterkennung auf dieser Karte, GPS-Zuordnung und Anflug sind weitere,
-noch offene Schritte.
+Zum Zeitpunkt dieses ersten Laufs waren Objekterkennung auf dieser Karte,
+GPS-Zuordnung und Anflug weitere, noch offene Schritte.
 
 ## Start auf dem Mac
 

@@ -7,6 +7,16 @@ weggelassen: Videos, Aufnahmen, Modellgewichte, virtuelle Umgebungen,
 
 Erzeugt mit [make_uebergabe.py](make_uebergabe.py).
 
+## Offline-Videokartierung (03.11.2026)
+
+Da ein eigener Flug derzeit nicht moeglich ist, wird mit Probevideos
+weiterentwickelt. [Videokartierung](bodenstation/video_sandbox/VIDEO_MAPPING.md)
+ergänzt automatische Schluesselbildauswahl und Auswahlprotokolle. Start:
+`bash run_video_mapping.sh --show` im Sandboxordner. Feld und Parkplatz
+liefern Karten; Gewaechshaus-Schraegblick und bewusster Beschnitt zeigen
+Grenzen, ein Wasserclip wird abgewiesen. 151 Sandboxtests bestanden.
+Kein GPS- oder realer Bodengenauigkeitsnachweis; reale Fluege zurueckgestellt.
+
 ## Objektliste auf der gemeinsamen Karte (30.10.2026)
 
 Der [Objektkarten-Prototyp](bodenstation/video_sandbox/OBJECT_MAP.md) verbindet

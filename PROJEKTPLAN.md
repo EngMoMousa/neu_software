@@ -1,6 +1,6 @@
 # Arbeitsplan: Kartierung von Objekten in einer Umgebung
 
-Stand: 30.10.2026. Massgeblich ist die vom Benutzer genannte Aufgabenstellung:
+Stand: 03.11.2026. Massgeblich ist die vom Benutzer genannte Aufgabenstellung:
 
 1. Luftaufnahmen zu einer Umgebungskarte zusammenfuehren (Stitching).
 2. Unterschiedliche Objekte auf der Umgebungskarte erkennen.
@@ -12,12 +12,17 @@ Ein einzelner im Kamerabild verfolgter Eimer erfuellt die Gesamtaufgabe noch
 nicht. Die bisherige Pixelspur im Kamerabild und eine gemeinsame
 Umgebungskarte sind verschiedene Ergebnisse.
 
+Ein eigener Drohnenflug ist derzeit laut Benutzer nicht moeglich.
+Die naechste Entwicklungsphase erfolgt deshalb offline mit Probevideos:
+automatische Bildauswahl, Stitching, unabhaengige Bildreferenzen und
+Objektzuordnung. Der reale Flugteil bleibt zurueckgestellt.
+
 ## Aktueller Stand
 
 | Teil | Stand |
 |---|---|
 | Bildempfang und Analyse | Mac-Kamera direkt vom Benutzer als fluessig bestaetigt. Jetson-Empfang ohne Browser lokal mit echtem H.264/WebRTC geprueft; echter Jetson-/Tailscale-Test noch offen. |
-| Stitching | Erster Offline-Prototyp: sieben echte Luftaufnahmen zu einer 1332 × 563 Pixel grossen Karte zusammengefuegt. Interne Registrierung, bekannte synthetische Geometrie, Gegenprobe und Qt-Ansichten geprueft. Noch kein Orthofoto oder GPS-Bezug. |
+| Stitching | Automatische Schluesselbildauswahl ergaenzt. Feld und Parkplatz zu Pixelkarten zusammengesetzt; Gewaechshaus-Schraegblick mit/ohne Beschnitt als problematischer Vergleich, Wasserclip abgewiesen. Noch kein Orthofoto oder GPS-Bezug. |
 | Objekterkennung | Blaue und rote Farbkandidaten werden in Quellbildern erkannt, auf die gemeinsame Karte projiziert und zu IDs zusammengefuehrt. Fuenf bekannte synthetische Ziele geprueft; echte Eimerklassen und Realwelt-Fehlerraten noch offen. |
 | Positionsbestimmung | Pixelmesspunkte und Transformationsmatrizen ausgewaehlter Aufnahmen zur gemeinsamen Karte vorhanden. Reale Boden-/GPS-Genauigkeit noch nicht nachgewiesen. |
 | Anflug nach Kartenauswahl | Auswahl und Herkunftsanzeige auf der Pixelkarte vorhanden. Zieluebergabe und Anflug noch nicht implementiert; Plattform, Hoehenbezug und Schnittstelle sind festzulegen. |
@@ -30,6 +35,8 @@ Umgebungskarte sind verschiedene Ergebnisse.
 - [x] Unzureichende Zuordnungen und unplausible Transformationen abweisen.
 - [x] Einzelbilder, Merkmalszuordnungen, Ueberdeckung und Quellframe-zu-Karte-Matrizen speichern.
 - [x] Synthetische Geometrie, ungeeignete Eingabe und Qt-Ergebnisansicht pruefen.
+- [x] Automatische Auswahl mit Unschaerfe-, Redundanz- und Zuordnungspruefung ergaenzen; alle Entscheidungen speichern.
+- [x] Zwei weitere echte Entwicklungsclips und bewussten Bildbeschnitt vergleichen; ungueltige Horizonte als Grenze dokumentieren.
 - [ ] Weitere reale Bodenaufnahmen und unabhaengige Kontrollpunkte pruefen.
 - [ ] Kameraverzeichnung, Parallaxe, bewegte Objekte und Drift weiter behandeln.
 
@@ -37,6 +44,13 @@ Erster Lauf: sieben Parkplatzaufnahmen, gueltige Bildflaeche rund 1,413-mal
 so gross wie die erste Aufnahme. Erhoehte Lampen zeigen Doppelkonturen.
 Interne Merkmalsfehler sind keine vermessene Boden- oder GPS-Genauigkeit.
 Bedienung und Belege: [Stitching](bodenstation/video_sandbox/STITCHING.md).
+Neuer Ablauf ohne eigene Fluege: [Videokartierung](bodenstation/video_sandbox/VIDEO_MAPPING.md),
+Start `bash run_video_mapping.sh --show` im Sandboxordner.
+
+Naechste Offline-Schritte: unabhaengige Bildreferenzen fuer Boden und
+erhoehte Objekte trennen; danach Nahtwahl/Geisterbilder und Driftkorrektur
+gegen diese Referenzen vergleichen. Fuer reale Farbziele ist alternativ
+eine bewegte Kamera ueber einem bekannten Tisch-/Bodenaufbau geeignet.
 
 ## 2. Objekte in der gemeinsamen Karte — kontrollierter Prototyp ausgefuehrt
 

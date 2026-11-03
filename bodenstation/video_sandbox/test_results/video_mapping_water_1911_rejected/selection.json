@@ -1,0 +1,256 @@
+{
+  "schema_version": 1,
+  "configuration": {
+    "sample_seconds": 1.0,
+    "max_width": 640,
+    "crop_top_fraction": 0.0,
+    "min_sharpness": 12.0,
+    "min_motion_fraction": 0.06,
+    "min_new_fraction": 0.08,
+    "max_candidates": 120,
+    "max_keyframes": 20
+  },
+  "video_info": {
+    "fps": 59.94005994005994,
+    "total_frames": 829,
+    "candidate_indices": [
+      0,
+      60,
+      120,
+      180,
+      240,
+      300,
+      360,
+      420,
+      480,
+      540,
+      600,
+      660,
+      720,
+      780,
+      828
+    ]
+  },
+  "counts": {
+    "selected": 1,
+    "redundant": 0,
+    "low_sharpness": 0,
+    "insufficient_features": 0,
+    "registration_rejected": 14,
+    "keyframe_limit": 0
+  },
+  "selected_frame_indices": [
+    0
+  ],
+  "last_connected_source_frame": 0,
+  "last_sampled_source_frame": 828,
+  "sampled_tail_connected": false,
+  "last_sample_selected": false,
+  "candidates": [
+    {
+      "source_frame_index": 0,
+      "video_time_seconds": 0.0,
+      "sharpness_laplacian_variance": 145.9555640696584,
+      "features": 98,
+      "decision": "selected",
+      "image_id": 0
+    },
+    {
+      "source_frame_index": 60,
+      "video_time_seconds": 1.0010000000000001,
+      "sharpness_laplacian_variance": 120.42740032188512,
+      "features": 89,
+      "decision": "registration_rejected",
+      "reason": "Zu wenige beidseitig bestaetigte Merkmalszuordnungen.",
+      "registration": {
+        "source_features": 89,
+        "target_features": 98,
+        "mutual_ratio_matches": 3,
+        "reason": "Zu wenige beidseitig bestaetigte Merkmalszuordnungen."
+      }
+    },
+    {
+      "source_frame_index": 120,
+      "video_time_seconds": 2.0020000000000002,
+      "sharpness_laplacian_variance": 111.58457196043038,
+      "features": 100,
+      "decision": "registration_rejected",
+      "reason": "Zu wenige beidseitig bestaetigte Merkmalszuordnungen.",
+      "registration": {
+        "source_features": 100,
+        "target_features": 98,
+        "mutual_ratio_matches": 3,
+        "reason": "Zu wenige beidseitig bestaetigte Merkmalszuordnungen."
+      }
+    },
+    {
+      "source_frame_index": 180,
+      "video_time_seconds": 3.003,
+      "sharpness_laplacian_variance": 124.888434344181,
+      "features": 102,
+      "decision": "registration_rejected",
+      "reason": "Zu wenige beidseitig bestaetigte Merkmalszuordnungen.",
+      "registration": {
+        "source_features": 102,
+        "target_features": 98,
+        "mutual_ratio_matches": 2,
+        "reason": "Zu wenige beidseitig bestaetigte Merkmalszuordnungen."
+      }
+    },
+    {
+      "source_frame_index": 240,
+      "video_time_seconds": 4.0040000000000004,
+      "sharpness_laplacian_variance": 130.95311864539252,
+      "features": 124,
+      "decision": "registration_rejected",
+      "reason": "Zu wenige beidseitig bestaetigte Merkmalszuordnungen.",
+      "registration": {
+        "source_features": 124,
+        "target_features": 98,
+        "mutual_ratio_matches": 3,
+        "reason": "Zu wenige beidseitig bestaetigte Merkmalszuordnungen."
+      }
+    },
+    {
+      "source_frame_index": 300,
+      "video_time_seconds": 5.005,
+      "sharpness_laplacian_variance": 130.4137977791492,
+      "features": 113,
+      "decision": "registration_rejected",
+      "reason": "Zu wenige beidseitig bestaetigte Merkmalszuordnungen.",
+      "registration": {
+        "source_features": 113,
+        "target_features": 98,
+        "mutual_ratio_matches": 0,
+        "reason": "Zu wenige beidseitig bestaetigte Merkmalszuordnungen."
+      }
+    },
+    {
+      "source_frame_index": 360,
+      "video_time_seconds": 6.006,
+      "sharpness_laplacian_variance": 126.81986848837772,
+      "features": 138,
+      "decision": "registration_rejected",
+      "reason": "Zu wenige beidseitig bestaetigte Merkmalszuordnungen.",
+      "registration": {
+        "source_features": 138,
+        "target_features": 98,
+        "mutual_ratio_matches": 4,
+        "reason": "Zu wenige beidseitig bestaetigte Merkmalszuordnungen."
+      }
+    },
+    {
+      "source_frame_index": 420,
+      "video_time_seconds": 7.007000000000001,
+      "sharpness_laplacian_variance": 120.27966576046413,
+      "features": 136,
+      "decision": "registration_rejected",
+      "reason": "Zu wenige beidseitig bestaetigte Merkmalszuordnungen.",
+      "registration": {
+        "source_features": 136,
+        "target_features": 98,
+        "mutual_ratio_matches": 2,
+        "reason": "Zu wenige beidseitig bestaetigte Merkmalszuordnungen."
+      }
+    },
+    {
+      "source_frame_index": 480,
+      "video_time_seconds": 8.008000000000001,
+      "sharpness_laplacian_variance": 126.9481642059703,
+      "features": 134,
+      "decision": "registration_rejected",
+      "reason": "Zu wenige beidseitig bestaetigte Merkmalszuordnungen.",
+      "registration": {
+        "source_features": 134,
+        "target_features": 98,
+        "mutual_ratio_matches": 0,
+        "reason": "Zu wenige beidseitig bestaetigte Merkmalszuordnungen."
+      }
+    },
+    {
+      "source_frame_index": 540,
+      "video_time_seconds": 9.009,
+      "sharpness_laplacian_variance": 128.85916595767927,
+      "features": 152,
+      "decision": "registration_rejected",
+      "reason": "Zu wenige beidseitig bestaetigte Merkmalszuordnungen.",
+      "registration": {
+        "source_features": 152,
+        "target_features": 98,
+        "mutual_ratio_matches": 1,
+        "reason": "Zu wenige beidseitig bestaetigte Merkmalszuordnungen."
+      }
+    },
+    {
+      "source_frame_index": 600,
+      "video_time_seconds": 10.01,
+      "sharpness_laplacian_variance": 117.91637121913583,
+      "features": 116,
+      "decision": "registration_rejected",
+      "reason": "Zu wenige beidseitig bestaetigte Merkmalszuordnungen.",
+      "registration": {
+        "source_features": 116,
+        "target_features": 98,
+        "mutual_ratio_matches": 2,
+        "reason": "Zu wenige beidseitig bestaetigte Merkmalszuordnungen."
+      }
+    },
+    {
+      "source_frame_index": 660,
+      "video_time_seconds": 11.011000000000001,
+      "sharpness_laplacian_variance": 122.27391403897134,
+      "features": 129,
+      "decision": "registration_rejected",
+      "reason": "Zu wenige beidseitig bestaetigte Merkmalszuordnungen.",
+      "registration": {
+        "source_features": 129,
+        "target_features": 98,
+        "mutual_ratio_matches": 1,
+        "reason": "Zu wenige beidseitig bestaetigte Merkmalszuordnungen."
+      }
+    },
+    {
+      "source_frame_index": 720,
+      "video_time_seconds": 12.012,
+      "sharpness_laplacian_variance": 126.77652044270836,
+      "features": 119,
+      "decision": "registration_rejected",
+      "reason": "Zu wenige beidseitig bestaetigte Merkmalszuordnungen.",
+      "registration": {
+        "source_features": 119,
+        "target_features": 98,
+        "mutual_ratio_matches": 0,
+        "reason": "Zu wenige beidseitig bestaetigte Merkmalszuordnungen."
+      }
+    },
+    {
+      "source_frame_index": 780,
+      "video_time_seconds": 13.013,
+      "sharpness_laplacian_variance": 115.76675200992159,
+      "features": 137,
+      "decision": "registration_rejected",
+      "reason": "Zu wenige beidseitig bestaetigte Merkmalszuordnungen.",
+      "registration": {
+        "source_features": 137,
+        "target_features": 98,
+        "mutual_ratio_matches": 0,
+        "reason": "Zu wenige beidseitig bestaetigte Merkmalszuordnungen."
+      }
+    },
+    {
+      "source_frame_index": 828,
+      "video_time_seconds": 13.8138,
+      "sharpness_laplacian_variance": 117.91979425453843,
+      "features": 91,
+      "decision": "registration_rejected",
+      "reason": "Zu wenige beidseitig bestaetigte Merkmalszuordnungen.",
+      "registration": {
+        "source_features": 91,
+        "target_features": 98,
+        "mutual_ratio_matches": 0,
+        "reason": "Zu wenige beidseitig bestaetigte Merkmalszuordnungen."
+      }
+    }
+  ],
+  "limitation": "Quality and novelty are development heuristics at working resolution. Registered frames do not prove correct ground geometry. Rejected gaps are not mapped."
+}

@@ -1,0 +1,47 @@
+{
+  "field_823": {
+    "title": "Top down aerial view of an agriculture field",
+    "page": "https://mixkit.co/free-stock-video/top-down-aerial-view-of-an-agriculture-field-823/",
+    "download": "https://assets.mixkit.co/videos/823/823-720.mp4",
+    "filename": "mixkit_823.mp4",
+    "sha256": "6bcc7b45ddfae1a0400c3ec6bfdf29741c2a4c0252c3a5a87ebf5aec65d4c753",
+    "license": "https://mixkit.co/license/#videoFree",
+    "license_label_on_source_page": "Mixkit Stock Video Free License",
+    "download_date": "2026-11-03",
+    "evaluation_role": "additional development video; no surveyed ground reference or semantic target labels",
+    "scene_warning": "Vegetation und erhoehte Objekte sind nicht eben; interne Bildfehler belegen keine Bodenmessgenauigkeit."
+  },
+  "greenhouses_820": {
+    "title": "Agriculture field from above",
+    "page": "https://mixkit.co/free-stock-video/agriculture-field-from-above-820/",
+    "download": "https://assets.mixkit.co/videos/820/820-720.mp4",
+    "filename": "mixkit_820.mp4",
+    "sha256": "fd08d8c94f824ccaa1d44d6f1635d2cfe6b3007b6c654e409435f158d0d12b9d",
+    "license": "https://mixkit.co/license/#videoFree",
+    "license_label_on_source_page": "Mixkit Stock Video Free License",
+    "download_date": "2026-11-03",
+    "evaluation_role": "additional development video; no surveyed ground reference or semantic target labels",
+    "scene_warning": "Schraegblick mit Horizont und erhoehten Gewaechshaeusern: Bildmontage als Gegenversuch, keine freigegebene Bodenkarte."
+  },
+  "parking_49817": {
+    "title": "Sunny parking lot in an aerial view from above",
+    "page": "https://mixkit.co/free-stock-video/sunny-parking-lot-in-an-aerial-view-from-above-49817/",
+    "download": "https://assets.mixkit.co/videos/49817/49817-720.mp4",
+    "sha256": "a926d8201a70a4968940efe7c13ddb03669a0b092169b6a8b1eee9db7210d466",
+    "license": "https://mixkit.co/license/#videoFree",
+    "license_label_on_source_page": "Mixkit Stock Video Free License",
+    "download_date": "2026-10-29",
+    "default_frame_indices": [
+      0,
+      60,
+      120,
+      180,
+      240,
+      300,
+      360
+    ],
+    "evaluation_role": "existing development baseline, automatic selection compared to fixed frame selection",
+    "filename": "mixkit_49817.mp4",
+    "scene_warning": "Erhoehte Lampen und bewegte Fahrzeuge koennen Parallaxe und Geisterbilder erzeugen."
+  }
+}

@@ -1,5 +1,10 @@
 # USB-Kamera des Jetson im Mac-Browser anzeigen
 
+**Weiterarbeit ohne Drohnenflug (03.11.2026):** [Videokartierung mit Probevideos](video_sandbox/VIDEO_MAPPING.md).
+Start im Sandboxordner: `bash run_video_mapping.sh --show`. Die neue
+Feld-Demo mit automatischer Bildauswahl laeuft offline ohne Jetson und
+ohne Browser; Liveempfang und dessen Konfiguration bleiben erhalten.
+
 **Objektkartierung (30.10.2026):** [Farbziele auf der gemeinsamen Karte](video_sandbox/OBJECT_MAP.md).
 Start im Sandboxordner: `bash run_object_map.sh --show`. Die Offline-Kontrolldemo
 zeigt fuenf bekannte synthetische Ziele mit IDs, Quellbildern und Farbmasken.

@@ -1,0 +1,246 @@
+{
+  "date": "2026-11-03",
+  "environment": {
+    "python": "3.9.6",
+    "opencv": "4.12.0",
+    "numpy": "2.0.2",
+    "pyside": "6.10.3"
+  },
+  "sandbox_suite": {
+    "tests": 151,
+    "exit_code": 0,
+    "command": ".venv/bin/python -X faulthandler run_tests.py"
+  },
+  "runs": {
+    "field_823": {
+      "status": "completed",
+      "configuration": {
+        "sample_seconds": 0.5,
+        "max_width": 960,
+        "crop_top_fraction": 0.0,
+        "min_sharpness": 12.0,
+        "min_motion_fraction": 0.06,
+        "min_new_fraction": 0.08,
+        "max_candidates": 120,
+        "max_keyframes": 20
+      },
+      "selection": {
+        "selected": 13,
+        "redundant": 13,
+        "low_sharpness": 0,
+        "insufficient_features": 0,
+        "registration_rejected": 0,
+        "keyframe_limit": 0
+      },
+      "canvas_size": [
+        1809,
+        1720
+      ],
+      "covered_area_relative_to_first": 2.9438233024691356,
+      "heldout_median_range_px": [
+        0.15931313053649238,
+        0.30157883889900233
+      ],
+      "chain_consistency": {
+        "status": "available",
+        "points": 380,
+        "median_difference_px": 0.8633416486044807,
+        "p95_difference_px": 1.818692337902411,
+        "scope": "Internal direct-versus-chain check on same footage, not ground truth."
+      },
+      "warnings": [
+        "Vegetation und erhoehte Objekte sind nicht eben; interne Bildfehler belegen keine Bodenmessgenauigkeit."
+      ],
+      "gui": {
+        "rendered": true,
+        "views_checked": 29,
+        "display": "offscreen",
+        "limitation": "Software rendering check; not surveyed ground accuracy."
+      },
+      "bundle_compatible": true,
+      "manifest_sha256": "eb6a9a3176f1607960aa798a460414860b43b4c5965b0a0ec87b16a984444275"
+    },
+    "parking_49817": {
+      "status": "completed",
+      "configuration": {
+        "sample_seconds": 0.5,
+        "max_width": 960,
+        "crop_top_fraction": 0.0,
+        "min_sharpness": 12.0,
+        "min_motion_fraction": 0.06,
+        "min_new_fraction": 0.08,
+        "max_candidates": 120,
+        "max_keyframes": 20
+      },
+      "selection": {
+        "selected": 6,
+        "redundant": 26,
+        "low_sharpness": 0,
+        "insufficient_features": 0,
+        "registration_rejected": 0,
+        "keyframe_limit": 0
+      },
+      "canvas_size": [
+        1335,
+        564
+      ],
+      "covered_area_relative_to_first": 1.4163792438271605,
+      "heldout_median_range_px": [
+        0.3537806759386196,
+        0.6058332181746667
+      ],
+      "chain_consistency": {
+        "status": "available",
+        "points": 66,
+        "median_difference_px": 1.2038039974713817,
+        "p95_difference_px": 1.6509860112363517,
+        "scope": "Internal direct-versus-chain check on same footage, not ground truth."
+      },
+      "warnings": [
+        "Erhoehte Lampen und bewegte Fahrzeuge koennen Parallaxe und Geisterbilder erzeugen."
+      ],
+      "gui": {
+        "rendered": true,
+        "views_checked": 15,
+        "display": "offscreen",
+        "limitation": "Software rendering check; not surveyed ground accuracy."
+      },
+      "bundle_compatible": true,
+      "manifest_sha256": "3c986be594c18cd653311f4beff56c87471730fbc6a36d0f00b3f7b8b7fdf9c7"
+    },
+    "greenhouses_820_full": {
+      "status": "completed",
+      "configuration": {
+        "sample_seconds": 0.5,
+        "max_width": 640,
+        "crop_top_fraction": 0.0,
+        "min_sharpness": 12.0,
+        "min_motion_fraction": 0.06,
+        "min_new_fraction": 0.08,
+        "max_candidates": 120,
+        "max_keyframes": 20
+      },
+      "selection": {
+        "selected": 11,
+        "redundant": 10,
+        "low_sharpness": 0,
+        "insufficient_features": 0,
+        "registration_rejected": 0,
+        "keyframe_limit": 0
+      },
+      "canvas_size": [
+        1274,
+        406
+      ],
+      "covered_area_relative_to_first": 1.2578776041666666,
+      "heldout_median_range_px": [
+        0.38019511733384836,
+        0.7228987082027454
+      ],
+      "chain_consistency": {
+        "status": "not_available",
+        "reason": "Zu wenige beidseitig bestaetigte Merkmalszuordnungen."
+      },
+      "warnings": [
+        "Schraegblick mit Horizont und erhoehten Gewaechshaeusern: Bildmontage als Gegenversuch, keine freigegebene Bodenkarte.",
+        "Keine direkte Erst-/Letztbildkontrolle moeglich; Kettendrift nicht dadurch geprueft."
+      ],
+      "gui": {
+        "rendered": true,
+        "views_checked": 25,
+        "display": "offscreen",
+        "limitation": "Software rendering check; not surveyed ground accuracy."
+      },
+      "bundle_compatible": true,
+      "manifest_sha256": "4078b417682b17187ab97e5d9c9644c644d9b71364341c3f3e9e3f683e05753c"
+    },
+    "greenhouses_820_ground_crop": {
+      "status": "completed",
+      "configuration": {
+        "sample_seconds": 0.5,
+        "max_width": 640,
+        "crop_top_fraction": 0.3,
+        "min_sharpness": 12.0,
+        "min_motion_fraction": 0.06,
+        "min_new_fraction": 0.08,
+        "max_candidates": 120,
+        "max_keyframes": 20
+      },
+      "selection": {
+        "selected": 11,
+        "redundant": 10,
+        "low_sharpness": 0,
+        "insufficient_features": 0,
+        "registration_rejected": 0,
+        "keyframe_limit": 0
+      },
+      "canvas_size": [
+        640,
+        279
+      ],
+      "covered_area_relative_to_first": 1.0713479662698413,
+      "heldout_median_range_px": [
+        0.28073105446548446,
+        0.6693475516903926
+      ],
+      "chain_consistency": {
+        "status": "not_available",
+        "reason": "Zu wenige beidseitig bestaetigte Merkmalszuordnungen."
+      },
+      "warnings": [
+        "Schraegblick mit Horizont und erhoehten Gewaechshaeusern: Bildmontage als Gegenversuch, keine freigegebene Bodenkarte.",
+        "Nur der dokumentierte untere Bildausschnitt wird kartiert. Beschnitt beseitigt keine Hoehenparallaxe.",
+        "Keine direkte Erst-/Letztbildkontrolle moeglich; Kettendrift nicht dadurch geprueft."
+      ],
+      "gui": {
+        "rendered": true,
+        "views_checked": 25,
+        "display": "offscreen",
+        "limitation": "Software rendering check; not surveyed ground accuracy."
+      },
+      "bundle_compatible": true,
+      "manifest_sha256": "1450faba8470f2c51333e78f857eb748040fa65523ef472be7513436214c1168"
+    }
+  },
+  "negative_water": {
+    "status": "rejected",
+    "selection": {
+      "selected": 1,
+      "redundant": 0,
+      "low_sharpness": 0,
+      "insufficient_features": 0,
+      "registration_rejected": 14,
+      "keyframe_limit": 0
+    },
+    "no_mosaic_created": true,
+    "video_sha256": "aaccaeaab5fa0a85fde79b58bf6ec9969dba5cd531e208a58565b929fd56637a"
+  },
+  "replay": {
+    "dataset": "parking_49817",
+    "byte_identical_files": 20,
+    "files": {
+      "coverage_count.png": true,
+      "coverage_preview.png": true,
+      "footprints.png": true,
+      "frame_00.png": true,
+      "frame_01.png": true,
+      "frame_02.png": true,
+      "frame_03.png": true,
+      "frame_04.png": true,
+      "frame_05.png": true,
+      "matches_01.jpg": true,
+      "matches_02.jpg": true,
+      "matches_03.jpg": true,
+      "matches_04.jpg": true,
+      "matches_05.jpg": true,
+      "mosaic.png": true,
+      "selection.json": true,
+      "selection_contact_sheet.png": true,
+      "summary.json": true,
+      "transforms.json": true,
+      "valid_mask.png": true
+    },
+    "scope": "Fresh calculation in same software environment; GUI and manifests excluded"
+  },
+  "limitations": "Development footage only, no independent surveyed references. Greenhouse composites are explicitly problematic. No proof of real ground/GPS accuracy."
+}

@@ -1,0 +1,54 @@
+{
+  "status": "rejected",
+  "provenance": {
+    "video_sha256": "aaccaeaab5fa0a85fde79b58bf6ec9969dba5cd531e208a58565b929fd56637a",
+    "source": null,
+    "selection_configuration": {
+      "sample_seconds": 1.0,
+      "max_width": 640,
+      "crop_top_fraction": 0.0,
+      "min_sharpness": 12.0,
+      "min_motion_fraction": 0.06,
+      "min_new_fraction": 0.08,
+      "max_candidates": 120,
+      "max_keyframes": 20
+    },
+    "configuration": {
+      "feature_limit": 4000,
+      "ratio": 0.75,
+      "ransac_threshold": 3.0,
+      "min_matches": 24,
+      "min_inliers": 16,
+      "min_inlier_ratio": 0.45,
+      "min_spread": 0.04,
+      "min_overlap": 0.25,
+      "max_canvas_pixels": 12000000,
+      "max_canvas_side": 8192,
+      "seed": 20261029
+    },
+    "opencv_version": "4.12.0",
+    "code_sha256": {
+      "video_keyframes.py": "7e89eaa3ffd0d3fb864400f554869f47bed4b856d610b38916a6562f794e65c3",
+      "run_video_mapping.py": "da69bad36305e9d5eb64ed972e8de9665752e6b5a4f74ce03532113d501adfc2",
+      "video_mapping_viewer.py": "b9827c177b6c8260c226bf0485c80fec939d95da77a9bfb5d17e086196ecf10e",
+      "stitching.py": "44c7013b24a6d3492f3514db04b002f70709584c58539a65490392ffb2c1a5ec",
+      "run_stitching.py": "fbf1afdbedfa02b6f706ea21b971f08c2158802d5978eeb7511a5e2c0962fb59",
+      "stitching_viewer.py": "3c117dd691aa80f7f9d320aaa5795cec3c5c5ecfd16aba98626e314b3e075b42"
+    }
+  },
+  "selection": {
+    "selected": 1,
+    "redundant": 0,
+    "low_sharpness": 0,
+    "insufficient_features": 0,
+    "registration_rejected": 14,
+    "keyframe_limit": 0
+  },
+  "selected_frame_indices": [
+    0
+  ],
+  "reason": "Weniger als zwei geeignete unterschiedliche Schluesselbilder.",
+  "details": {
+    "reason": "Weniger als zwei geeignete unterschiedliche Schluesselbilder."
+  }
+}
