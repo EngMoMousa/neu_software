@@ -1,0 +1,12 @@
+{
+  "gui_check.json": "37336002ed6796b11afe31ab376a9d2a23c5c5d2fa9a3712fda5e7a9bba7b743",
+  "observations.csv": "1c19f637a00245842d772fa29b6f69bc4164add357e66a22dddb1c07a4e22624",
+  "pairs.csv": "18c812ebe302b41daa40be81d01bd4bc348a52abf3a39549fc9b4f6ed3bfee10",
+  "quality.json": "03b96eba45924c440a2642091cd9e34a49afd0b628524bcc83cc923fb0dcf2f2",
+  "reference_disagreement.png": "03ff46b8b77c68a4f97e4606cc1a1c554f3383142ccd967761d814cc152fe036",
+  "reference_sources.png": "3065c3498c96f59e85be637b64f67b9c3e424cd1b34645936a572d25412423e7",
+  "references.json": "848f6b848dc43327c9e107d5cb7a0e3a7a8735ca33e20ac71677ec56b8191f66",
+  "summary.json": "b875eec6cc7535424044014a9cb8e1a34482189ddbfe45ea5b831f782389dfc1",
+  "viewer_gui.png": "14446aa50fb7d8abb796088b087e02a7e39bb27bdcf69cf7fe4771d20116d339",
+  "viewer_raw_comparison.png": "02234fee68c7512370d3e8d78b487fd955b7fbbfa6ffc5bc3833e0642fca2f4b"
+}

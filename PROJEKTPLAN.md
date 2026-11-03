@@ -37,6 +37,7 @@ Objektzuordnung. Der reale Flugteil bleibt zurueckgestellt.
 - [x] Synthetische Geometrie, ungeeignete Eingabe und Qt-Ergebnisansicht pruefen.
 - [x] Automatische Auswahl mit Unschaerfe-, Redundanz- und Zuordnungspruefung ergaenzen; alle Entscheidungen speichern.
 - [x] Zwei weitere echte Entwicklungsclips und bewussten Bildbeschnitt vergleichen; ungueltige Horizonte als Grenze dokumentieren.
+- [x] Separate visuelle Entwicklungsreferenzen auf Rohbildern pruefen: fuenf Bodenstellen und zwei Lampen, Abweichungen getrennt auswerten.
 - [ ] Weitere reale Bodenaufnahmen und unabhaengige Kontrollpunkte pruefen.
 - [ ] Kameraverzeichnung, Parallaxe, bewegte Objekte und Drift weiter behandeln.
 
@@ -47,9 +48,16 @@ Bedienung und Belege: [Stitching](bodenstation/video_sandbox/STITCHING.md).
 Neuer Ablauf ohne eigene Fluege: [Videokartierung](bodenstation/video_sandbox/VIDEO_MAPPING.md),
 Start `bash run_video_mapping.sh --show` im Sandboxordner.
 
-Naechste Offline-Schritte: unabhaengige Bildreferenzen fuer Boden und
-erhoehte Objekte trennen; danach Nahtwahl/Geisterbilder und Driftkorrektur
-gegen diese Referenzen vergleichen. Fuer reale Farbziele ist alternativ
+Der erste [Bildreferenzvergleich](bodenstation/video_sandbox/MAP_QUALITY.md)
+zeigt 1,10 px Median bei den Bodenmarkierungen und bis zu 39,48 px bei
+Lampenkoepfen. Dies sind Bilddifferenzen an Entwicklungsstellen, keine
+vermessenen Bodenfehler. Start: `bash run_map_quality.sh --show`.
+
+Naechste Offline-Schritte: Nahtwahl gegen sichtbare Doppelkonturen
+vergleichen und weitere Referenzen vorab markieren. Reine Bildkomposition
+und geometrische Korrektur getrennt bewerten; keine Korrektur an allen
+Pruefpunkten fitten und anschliessend dieselben Punkte als unabhaengigen
+Nachweis verwenden. Fuer reale Farbziele ist alternativ
 eine bewegte Kamera ueber einem bekannten Tisch-/Bodenaufbau geeignet.
 
 ## 2. Objekte in der gemeinsamen Karte — kontrollierter Prototyp ausgefuehrt

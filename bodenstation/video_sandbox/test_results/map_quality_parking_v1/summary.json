@@ -1,0 +1,33 @@
+{
+  "status": "image_consistency_only",
+  "groups": {
+    "ground": {
+      "landmarks": 5,
+      "pair_comparisons": 13,
+      "median_gap_px": 1.100098880558575,
+      "max_gap_px": 2.8536189632703053,
+      "pairs_above_declared_tolerance": 0
+    },
+    "elevated": {
+      "landmarks": 2,
+      "pair_comparisons": 6,
+      "median_gap_px": 25.09333123246573,
+      "max_gap_px": 39.48199526404454,
+      "pairs_above_declared_tolerance": 6
+    }
+  },
+  "landmarks": 7,
+  "observations": 20,
+  "provenance": {
+    "map_manifest_sha256": "3c986be594c18cd653311f4beff56c87471730fbc6a36d0f00b3f7b8b7fdf9c7",
+    "references_sha256": "848f6b848dc43327c9e107d5cb7a0e3a7a8735ca33e20ac71677ec56b8191f66",
+    "opencv_version": "4.12.0",
+    "numpy_version": "2.0.2",
+    "code_sha256": {
+      "map_quality.py": "ae77b1dd49d3ffe3fa6e9335617bddefb31f1d3f0e6c1f4fc8d8124a1e2ccea5",
+      "run_map_quality.py": "93abb7a26fa8447b3dbc7a5e77c87ec1b614399e98f8881447ccb49de365a5b6",
+      "map_quality_viewer.py": "ab48072264f16350d495dc163e3c259c09097c07e74fa22a9db969f41a9fd3e5"
+    }
+  },
+  "limitations": "Approximate visual annotations independent of automatic matching, on development footage. Shared-image pair comparisons are dependent. Disagreement mixes annotation, registration and scene-depth effects; not surveyed ground error or GPS accuracy. No correction has been fitted to these checkpoints."
+}

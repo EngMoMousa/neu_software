@@ -13,6 +13,13 @@ neu_software/
 
 ## Aktueller Schwerpunkt (03.11.2026)
 
+**Kartenqualitaet getrennt nach Boden und erhoehten Objekten:** Der neue
+[Bildreferenzvergleich](bodenstation/video_sandbox/MAP_QUALITY.md) zeigt
+sieben separat in Rohbildern markierte Entwicklungsstellen. Bodenmarkierungen
+weichen im Median um 1,10 Kartenpixel ab, Lampenkoepfe um bis zu 39,48 Pixel.
+Start: `bash run_map_quality.sh --show` im Sandboxordner. Rohbilder und
+Kartenabweichungen sind gemeinsam pruefbar; keine vermessene Boden-/GPS-Genauigkeit.
+
 **Videokartierung ohne eigenen Drohnenflug:** Der neue [Offline-Ablauf](bodenstation/video_sandbox/VIDEO_MAPPING.md)
 waehlt Schluesselbilder automatisch aus, dokumentiert ausgelassene Bilder
 und erzeugt Karten aus Probevideos. Start: `bash run_video_mapping.sh --show`
@@ -91,7 +98,7 @@ speicherbare Profile und Bodenkoordinaten im Export. Ein kompletter
 synthetischer Durchlauf mit bekanntem Massstab ist ausgefuehrt; fuer die
 Internetvideos bleiben die Werte ohne vermessene Referenzen in Pixeln.
 Bedienung und Nachweis: [Kalibrierung](bodenstation/video_sandbox/KALIBRIERUNG.md).
-Video-Sandbox: 151 automatische Tests einschliesslich automatischer Bildauswahl, Objektkartierung, Stitching und direktem WebRTC-Empfang
+Video-Sandbox: 160 automatische Tests einschliesslich Bildreferenzvergleich, automatischer Bildauswahl, Objektkartierung, Stitching und direktem WebRTC-Empfang
 (mit installierten Empfangsabhaengigkeiten) und 38 Signaling-/Browser-Tests aktuell
 bestanden. Vollstaendiger Sandboxlauf mit geordnetem Qt-Testabbau:
 `.venv/bin/python -X faulthandler run_tests.py`. Die zehn Tests fuer Jetson-Pipeline und Sender-Callbacks waren

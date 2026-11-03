@@ -1,0 +1,665 @@
+{
+  "schema_version": 1,
+  "reference_id": "parking_49817_manual_image_points_v1",
+  "units": "map_pixels",
+  "georeferenced": false,
+  "status": "image_consistency_only",
+  "groups": {
+    "ground": {
+      "landmarks": 5,
+      "pair_comparisons": 13,
+      "median_gap_px": 1.100098880558575,
+      "max_gap_px": 2.8536189632703053,
+      "pairs_above_declared_tolerance": 0
+    },
+    "elevated": {
+      "landmarks": 2,
+      "pair_comparisons": 6,
+      "median_gap_px": 25.09333123246573,
+      "max_gap_px": 39.48199526404454,
+      "pairs_above_declared_tolerance": 6
+    }
+  },
+  "landmarks": [
+    {
+      "landmark_id": "G01",
+      "label": "Linienkreuzung in linker Parkreihe, unterer Abschnitt",
+      "surface": "ground",
+      "observations": [
+        {
+          "source_frame_index": 0,
+          "image_id": 0,
+          "working_point": [
+            215.0,
+            399.0
+          ],
+          "map_point": [
+            590.0,
+            400.0
+          ],
+          "declared_map_tolerance_px": 2.8284271247461903
+        },
+        {
+          "source_frame_index": 252,
+          "image_id": 3,
+          "working_point": [
+            429.0,
+            385.0
+          ],
+          "map_point": [
+            590.5348303423859,
+            399.5673861224765
+          ],
+          "declared_map_tolerance_px": 2.8571338838476943
+        },
+        {
+          "source_frame_index": 362,
+          "image_id": 5,
+          "working_point": [
+            551.0,
+            387.0
+          ],
+          "map_point": [
+            588.9360181613035,
+            399.607666808938
+          ],
+          "declared_map_tolerance_px": 2.8588875135452065
+        }
+      ],
+      "max_pair_gap_px": 1.5993195190702993,
+      "long_baseline_gap_px": 1.1340117662020945,
+      "long_baseline_source_frames": [
+        0,
+        362
+      ],
+      "pairs_above_declared_tolerance": 0
+    },
+    {
+      "landmark_id": "G02",
+      "label": "Linienkreuzung in rechter Parkreihe, oberhalb des weissen Autos",
+      "surface": "ground",
+      "observations": [
+        {
+          "source_frame_index": 0,
+          "image_id": 0,
+          "working_point": [
+            497.0,
+            376.0
+          ],
+          "map_point": [
+            872.0,
+            377.0
+          ],
+          "declared_map_tolerance_px": 2.8284271247461903
+        },
+        {
+          "source_frame_index": 252,
+          "image_id": 3,
+          "working_point": [
+            708.0,
+            365.0
+          ],
+          "map_point": [
+            870.5901361860085,
+            377.7421704405796
+          ],
+          "declared_map_tolerance_px": 2.812279028259687
+        },
+        {
+          "source_frame_index": 362,
+          "image_id": 5,
+          "working_point": [
+            833.0,
+            368.0
+          ],
+          "map_point": [
+            871.1199379618364,
+            378.2537381270553
+          ],
+          "declared_map_tolerance_px": 2.791941375338893
+        }
+      ],
+      "max_pair_gap_px": 1.5932774199343804,
+      "long_baseline_gap_px": 1.5317860432347834,
+      "long_baseline_source_frames": [
+        0,
+        362
+      ],
+      "pairs_above_declared_tolerance": 0
+    },
+    {
+      "landmark_id": "G03",
+      "label": "Linienkreuzung in linker Parkreihe, mittlerer Abschnitt",
+      "surface": "ground",
+      "observations": [
+        {
+          "source_frame_index": 0,
+          "image_id": 0,
+          "working_point": [
+            215.0,
+            314.0
+          ],
+          "map_point": [
+            590.0,
+            315.0
+          ],
+          "declared_map_tolerance_px": 2.8284271247461903
+        },
+        {
+          "source_frame_index": 252,
+          "image_id": 3,
+          "working_point": [
+            429.0,
+            301.0
+          ],
+          "map_point": [
+            589.9083621060461,
+            315.13642283374685
+          ],
+          "declared_map_tolerance_px": 2.8649975480418184
+        },
+        {
+          "source_frame_index": 362,
+          "image_id": 5,
+          "working_point": [
+            550.0,
+            303.0
+          ],
+          "map_point": [
+            587.1604133467201,
+            315.28264611451556
+          ],
+          "declared_map_tolerance_px": 2.87180882177886
+        }
+      ],
+      "max_pair_gap_px": 2.8536189632703053,
+      "long_baseline_gap_px": 2.8536189632703053,
+      "long_baseline_source_frames": [
+        0,
+        362
+      ],
+      "pairs_above_declared_tolerance": 0
+    },
+    {
+      "landmark_id": "G04",
+      "label": "Linienkreuzung in rechter Parkreihe, mittlerer Abschnitt",
+      "surface": "ground",
+      "observations": [
+        {
+          "source_frame_index": 0,
+          "image_id": 0,
+          "working_point": [
+            496.0,
+            251.0
+          ],
+          "map_point": [
+            871.0,
+            252.0
+          ],
+          "declared_map_tolerance_px": 2.8284271247461903
+        },
+        {
+          "source_frame_index": 252,
+          "image_id": 3,
+          "working_point": [
+            708.0,
+            239.0
+          ],
+          "map_point": [
+            869.9686639457032,
+            252.38283611390992
+          ],
+          "declared_map_tolerance_px": 2.820496026047877
+        },
+        {
+          "source_frame_index": 362,
+          "image_id": 5,
+          "working_point": [
+            833.0,
+            241.0
+          ],
+          "map_point": [
+            870.5936424345989,
+            252.76772949664954
+          ],
+          "declared_map_tolerance_px": 2.800790126392927
+        }
+      ],
+      "max_pair_gap_px": 1.100098880558575,
+      "long_baseline_gap_px": 0.8686397705518991,
+      "long_baseline_source_frames": [
+        0,
+        362
+      ],
+      "pairs_above_declared_tolerance": 0
+    },
+    {
+      "landmark_id": "G05",
+      "label": "Linienkreuzung in aeusserer rechter Parkreihe, mittlerer Abschnitt",
+      "surface": "ground",
+      "observations": [
+        {
+          "source_frame_index": 0,
+          "image_id": 0,
+          "working_point": [
+            636.0,
+            272.0
+          ],
+          "map_point": [
+            1011.0,
+            273.0
+          ],
+          "declared_map_tolerance_px": 2.8284271247461903
+        },
+        {
+          "source_frame_index": 252,
+          "image_id": 3,
+          "working_point": [
+            851.0,
+            260.0
+          ],
+          "map_point": [
+            1011.4704916665693,
+            273.0001503802062
+          ],
+          "declared_map_tolerance_px": 2.7934169732195837
+        }
+      ],
+      "max_pair_gap_px": 0.4704916906017989,
+      "long_baseline_gap_px": 0.4704916906017989,
+      "long_baseline_source_frames": [
+        0,
+        252
+      ],
+      "pairs_above_declared_tolerance": 0
+    },
+    {
+      "landmark_id": "E01",
+      "label": "Ungefaehre sichtbare Mitte des ersten weissen Lampenkopfs",
+      "surface": "elevated",
+      "observations": [
+        {
+          "source_frame_index": 0,
+          "image_id": 0,
+          "working_point": [
+            190.0,
+            166.0
+          ],
+          "map_point": [
+            565.0,
+            167.0
+          ],
+          "declared_map_tolerance_px": 2.8284271247461903
+        },
+        {
+          "source_frame_index": 252,
+          "image_id": 3,
+          "working_point": [
+            430.0,
+            153.0
+          ],
+          "map_point": [
+            589.8196129655112,
+            166.0739597841591
+          ],
+          "declared_map_tolerance_px": 2.8787463619833873
+        },
+        {
+          "source_frame_index": 362,
+          "image_id": 5,
+          "working_point": [
+            566.0,
+            156.0
+          ],
+          "map_point": [
+            602.1759619876505,
+            167.1963030783245
+          ],
+          "declared_map_tolerance_px": 2.8907984879759683
+        }
+      ],
+      "max_pair_gap_px": 37.17648026112465,
+      "long_baseline_gap_px": 37.17648026112465,
+      "long_baseline_source_frames": [
+        0,
+        362
+      ],
+      "pairs_above_declared_tolerance": 3
+    },
+    {
+      "landmark_id": "E02",
+      "label": "Ungefaehre sichtbare Mitte des zweiten weissen Lampenkopfs",
+      "surface": "elevated",
+      "observations": [
+        {
+          "source_frame_index": 0,
+          "image_id": 0,
+          "working_point": [
+            505.0,
+            166.0
+          ],
+          "map_point": [
+            880.0,
+            167.0
+          ],
+          "declared_map_tolerance_px": 2.8284271247461903
+        },
+        {
+          "source_frame_index": 252,
+          "image_id": 3,
+          "working_point": [
+            744.0,
+            152.0
+          ],
+          "map_point": [
+            905.3184682097577,
+            165.74043430526598
+          ],
+          "declared_map_tolerance_px": 2.822134849461507
+        },
+        {
+          "source_frame_index": 362,
+          "image_id": 5,
+          "working_point": [
+            883.0,
+            153.0
+          ],
+          "map_point": [
+            919.4622027599409,
+            165.74999865465966
+          ],
+          "declared_map_tolerance_px": 2.8005954671003246
+        }
+      ],
+      "max_pair_gap_px": 39.48199526404454,
+      "long_baseline_gap_px": 39.48199526404454,
+      "long_baseline_source_frames": [
+        0,
+        362
+      ],
+      "pairs_above_declared_tolerance": 3
+    }
+  ],
+  "pairs": [
+    {
+      "landmark_id": "G01",
+      "surface": "ground",
+      "source_a": 0,
+      "source_b": 252,
+      "source_frame_separation": 252,
+      "difference_map_px": [
+        0.5348303423859306,
+        -0.4326138775235222
+      ],
+      "gap_map_px": 0.6878940777202467,
+      "declared_pair_tolerance_px": 5.685561008593885,
+      "exceeds_declared_tolerance": false
+    },
+    {
+      "landmark_id": "G01",
+      "surface": "ground",
+      "source_a": 0,
+      "source_b": 362,
+      "source_frame_separation": 362,
+      "difference_map_px": [
+        -1.0639818386964635,
+        -0.3923331910619936
+      ],
+      "gap_map_px": 1.1340117662020945,
+      "declared_pair_tolerance_px": 5.687314638291397,
+      "exceeds_declared_tolerance": false
+    },
+    {
+      "landmark_id": "G01",
+      "surface": "ground",
+      "source_a": 252,
+      "source_b": 362,
+      "source_frame_separation": 110,
+      "difference_map_px": [
+        -1.598812181082394,
+        0.0402806864615286
+      ],
+      "gap_map_px": 1.5993195190702993,
+      "declared_pair_tolerance_px": 5.7160213973929,
+      "exceeds_declared_tolerance": false
+    },
+    {
+      "landmark_id": "G02",
+      "surface": "ground",
+      "source_a": 0,
+      "source_b": 252,
+      "source_frame_separation": 252,
+      "difference_map_px": [
+        -1.4098638139914783,
+        0.7421704405796277
+      ],
+      "gap_map_px": 1.5932774199343804,
+      "declared_pair_tolerance_px": 5.640706153005877,
+      "exceeds_declared_tolerance": false
+    },
+    {
+      "landmark_id": "G02",
+      "surface": "ground",
+      "source_a": 0,
+      "source_b": 362,
+      "source_frame_separation": 362,
+      "difference_map_px": [
+        -0.8800620381636008,
+        1.2537381270553283
+      ],
+      "gap_map_px": 1.5317860432347834,
+      "declared_pair_tolerance_px": 5.620368500085084,
+      "exceeds_declared_tolerance": false
+    },
+    {
+      "landmark_id": "G02",
+      "surface": "ground",
+      "source_a": 252,
+      "source_b": 362,
+      "source_frame_separation": 110,
+      "difference_map_px": [
+        0.5298017758278775,
+        0.5115676864757006
+      ],
+      "gap_map_px": 0.7364722802091557,
+      "declared_pair_tolerance_px": 5.60422040359858,
+      "exceeds_declared_tolerance": false
+    },
+    {
+      "landmark_id": "G03",
+      "surface": "ground",
+      "source_a": 0,
+      "source_b": 252,
+      "source_frame_separation": 252,
+      "difference_map_px": [
+        -0.09163789395392996,
+        0.13642283374684894
+      ],
+      "gap_map_px": 0.16434321761433326,
+      "declared_pair_tolerance_px": 5.693424672788009,
+      "exceeds_declared_tolerance": false
+    },
+    {
+      "landmark_id": "G03",
+      "surface": "ground",
+      "source_a": 0,
+      "source_b": 362,
+      "source_frame_separation": 362,
+      "difference_map_px": [
+        -2.8395866532798664,
+        0.28264611451555766
+      ],
+      "gap_map_px": 2.8536189632703053,
+      "declared_pair_tolerance_px": 5.7002359465250505,
+      "exceeds_declared_tolerance": false
+    },
+    {
+      "landmark_id": "G03",
+      "surface": "ground",
+      "source_a": 252,
+      "source_b": 362,
+      "source_frame_separation": 110,
+      "difference_map_px": [
+        -2.7479487593259364,
+        0.14622328076870872
+      ],
+      "gap_map_px": 2.7518364107845725,
+      "declared_pair_tolerance_px": 5.736806369820679,
+      "exceeds_declared_tolerance": false
+    },
+    {
+      "landmark_id": "G04",
+      "surface": "ground",
+      "source_a": 0,
+      "source_b": 252,
+      "source_frame_separation": 252,
+      "difference_map_px": [
+        -1.031336054296844,
+        0.38283611390991723
+      ],
+      "gap_map_px": 1.100098880558575,
+      "declared_pair_tolerance_px": 5.648923150794067,
+      "exceeds_declared_tolerance": false
+    },
+    {
+      "landmark_id": "G04",
+      "surface": "ground",
+      "source_a": 0,
+      "source_b": 362,
+      "source_frame_separation": 362,
+      "difference_map_px": [
+        -0.4063575654010947,
+        0.7677294966495367
+      ],
+      "gap_map_px": 0.8686397705518991,
+      "declared_pair_tolerance_px": 5.629217251139117,
+      "exceeds_declared_tolerance": false
+    },
+    {
+      "landmark_id": "G04",
+      "surface": "ground",
+      "source_a": 252,
+      "source_b": 362,
+      "source_frame_separation": 110,
+      "difference_map_px": [
+        0.6249784888957493,
+        0.3848933827396195
+      ],
+      "gap_map_px": 0.7339898007868784,
+      "declared_pair_tolerance_px": 5.621286152440804,
+      "exceeds_declared_tolerance": false
+    },
+    {
+      "landmark_id": "G05",
+      "surface": "ground",
+      "source_a": 0,
+      "source_b": 252,
+      "source_frame_separation": 252,
+      "difference_map_px": [
+        0.47049166656927355,
+        0.00015038020620750103
+      ],
+      "gap_map_px": 0.4704916906017989,
+      "declared_pair_tolerance_px": 5.621844097965774,
+      "exceeds_declared_tolerance": false
+    },
+    {
+      "landmark_id": "E01",
+      "surface": "elevated",
+      "source_a": 0,
+      "source_b": 252,
+      "source_frame_separation": 252,
+      "difference_map_px": [
+        24.81961296551117,
+        -0.9260402158409136
+      ],
+      "gap_map_px": 24.83688261918401,
+      "declared_pair_tolerance_px": 5.707173486729578,
+      "exceeds_declared_tolerance": true
+    },
+    {
+      "landmark_id": "E01",
+      "surface": "elevated",
+      "source_a": 0,
+      "source_b": 362,
+      "source_frame_separation": 362,
+      "difference_map_px": [
+        37.17596198765045,
+        0.19630307832449034
+      ],
+      "gap_map_px": 37.17648026112465,
+      "declared_pair_tolerance_px": 5.719225612722159,
+      "exceeds_declared_tolerance": true
+    },
+    {
+      "landmark_id": "E01",
+      "surface": "elevated",
+      "source_a": 252,
+      "source_b": 362,
+      "source_frame_separation": 110,
+      "difference_map_px": [
+        12.356349022139284,
+        1.122343294165404
+      ],
+      "gap_map_px": 12.40721627226996,
+      "declared_pair_tolerance_px": 5.769544849959356,
+      "exceeds_declared_tolerance": true
+    },
+    {
+      "landmark_id": "E02",
+      "surface": "elevated",
+      "source_a": 0,
+      "source_b": 252,
+      "source_frame_separation": 252,
+      "difference_map_px": [
+        25.318468209757725,
+        -1.2595656947340217
+      ],
+      "gap_map_px": 25.349779845747445,
+      "declared_pair_tolerance_px": 5.650561974207697,
+      "exceeds_declared_tolerance": true
+    },
+    {
+      "landmark_id": "E02",
+      "surface": "elevated",
+      "source_a": 0,
+      "source_b": 362,
+      "source_frame_separation": 362,
+      "difference_map_px": [
+        39.46220275994085,
+        -1.250001345340337
+      ],
+      "gap_map_px": 39.48199526404454,
+      "declared_pair_tolerance_px": 5.629022591846515,
+      "exceeds_declared_tolerance": true
+    },
+    {
+      "landmark_id": "E02",
+      "surface": "elevated",
+      "source_a": 252,
+      "source_b": 362,
+      "source_frame_separation": 110,
+      "difference_map_px": [
+        14.143734550183126,
+        0.009564349393684779
+      ],
+      "gap_map_px": 14.143737784009685,
+      "declared_pair_tolerance_px": 5.622730316561832,
+      "exceeds_declared_tolerance": true
+    }
+  ],
+  "marking_tolerance_working_px": 2.0,
+  "tolerance_definition": "Sum of mapped per-observation square marking tolerances. Declared comparison budget, not an empirical confidence interval.",
+  "limitations": "Approximate visual annotations independent of automatic matching, on development footage. Shared-image pair comparisons are dependent. Disagreement mixes annotation, registration and scene-depth effects; not surveyed ground error or GPS accuracy. No correction has been fitted to these checkpoints.",
+  "provenance": {
+    "map_manifest_sha256": "3c986be594c18cd653311f4beff56c87471730fbc6a36d0f00b3f7b8b7fdf9c7",
+    "references_sha256": "848f6b848dc43327c9e107d5cb7a0e3a7a8735ca33e20ac71677ec56b8191f66",
+    "opencv_version": "4.12.0",
+    "numpy_version": "2.0.2",
+    "code_sha256": {
+      "map_quality.py": "ae77b1dd49d3ffe3fa6e9335617bddefb31f1d3f0e6c1f4fc8d8124a1e2ccea5",
+      "run_map_quality.py": "93abb7a26fa8447b3dbc7a5e77c87ec1b614399e98f8881447ccb49de365a5b6",
+      "map_quality_viewer.py": "ab48072264f16350d495dc163e3c259c09097c07e74fa22a9db969f41a9fd3e5"
+    }
+  }
+}

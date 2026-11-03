@@ -1,5 +1,9 @@
 # USB-Kamera des Jetson im Mac-Browser anzeigen
 
+**Kartenqualitaet offline pruefen:** [Separate Bildreferenzen fuer Boden und Lampen](video_sandbox/MAP_QUALITY.md).
+Start im Sandboxordner: `bash run_map_quality.sh --show`. Die Ansicht zeigt
+Rohbilder und Kartenabweichungen, ohne einen Liveempfang oder Flug zu benoetigen.
+
 **Weiterarbeit ohne Drohnenflug (03.11.2026):** [Videokartierung mit Probevideos](video_sandbox/VIDEO_MAPPING.md).
 Start im Sandboxordner: `bash run_video_mapping.sh --show`. Die neue
 Feld-Demo mit automatischer Bildauswahl laeuft offline ohne Jetson und

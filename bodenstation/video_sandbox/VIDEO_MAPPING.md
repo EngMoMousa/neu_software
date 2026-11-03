@@ -148,9 +148,13 @@ kein bisher unbenutzter Genauigkeits- oder Transfernachweis.
 
 ## Weiterarbeit ohne Drohne
 
-Als Naechstes unabhaengige Bildreferenzen markieren und Fehler auf
-Bodenmerkmalen getrennt von erhoehten Objekten auswerten. Danach koennen
-Nahtwahl gegen Geisterbilder und Driftkorrektur gezielt verglichen werden.
+Der erste [separate Bildreferenzvergleich](MAP_QUALITY.md) ist inzwischen
+ausgefuehrt: fuenf Bodenmarkierungen und zwei Lampenkoepfe in Rohbildern,
+getrennte Abweichungen und nachvollziehbare Referenzherkunft.
+Start: `bash run_map_quality.sh --show`. Diese geprueften Entwicklungsstellen
+sind kein blinder Holdout- oder vermessener Bodenreferenztest.
+Als Naechstes koennen Nahtwahl gegen Geisterbilder und spaeter geometrische
+Korrekturen getrennt verglichen werden, mit weiteren vorab markierten Punkten.
 Reale Farbziele lassen sich zusaetzlich mit einer ueber einem Tisch oder
 Boden bewegten Kamera und bekannten Abstaenden aufnehmen. Ein Drohnenflug
 ist fuer diese Software- und Objektversuche nicht erforderlich.

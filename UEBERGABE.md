@@ -7,6 +7,17 @@ weggelassen: Videos, Aufnahmen, Modellgewichte, virtuelle Umgebungen,
 
 Erzeugt mit [make_uebergabe.py](make_uebergabe.py).
 
+## Qualitaetspruefung an Bildreferenzen (03.11.2026)
+
+Der [Bildreferenzvergleich](bodenstation/video_sandbox/MAP_QUALITY.md)
+prueft fuenf Bodenmarkierungen und zwei Lampenkoepfe in 20 Rohbildbeobachtungen.
+Bodenabweichung: 1,10 px Median, 2,85 px Maximum; Lampen: bis zu 39,48 px.
+Das spricht fuer Hoehenparallaxe als Beitrag zu Lampen-Doppelkonturen,
+belegt aber keine absolute Boden-/GPS-Genauigkeit. Die Markierungen sind
+gepruefte Entwicklungsreferenzen, kein blinder Holdout. Start im Sandboxordner:
+`bash run_map_quality.sh --show`. 160 Sandboxtests bestanden; alle sieben
+Bildstellen und Rohbildansichten per Qt geprueft.
+
 ## Offline-Videokartierung (03.11.2026)
 
 Da ein eigener Flug derzeit nicht moeglich ist, wird mit Probevideos

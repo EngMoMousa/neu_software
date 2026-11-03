@@ -1,0 +1,228 @@
+{
+  "schema_version": 1,
+  "reference_id": "parking_49817_manual_image_points_v1",
+  "video_sha256": "a926d8201a70a4968940efe7c13ddb03669a0b092169b6a8b1eee9db7210d466",
+  "coordinate_space": "working_image_pixels",
+  "annotation_method": "manual visual inspection of raw source-frame crops; no estimated homography or automatic match used to generate points",
+  "annotation_date": "2026-11-03",
+  "marking_tolerance_px": 2.0,
+  "marking_tolerance_definition": "User-declared per-axis square tolerance in working pixels, not a measured confidence interval.",
+  "role": "development image checkpoints, never used to fit the stored transforms",
+  "origin_bundle_manifest_sha256": "3c986be594c18cd653311f4beff56c87471730fbc6a36d0f00b3f7b8b7fdf9c7",
+  "frames": {
+    "0": {
+      "working_size": [
+        960,
+        540
+      ],
+      "working_bgr_sha256": "837dd123f3e374a7c75dc2cedc4964bb606478c704969a9081db8e7c10595706"
+    },
+    "252": {
+      "working_size": [
+        960,
+        540
+      ],
+      "working_bgr_sha256": "e50e7eef27ce8284e3b021ccbc98cb52d018ffc7c0aedd2cd7a4a98f092db5f8"
+    },
+    "362": {
+      "working_size": [
+        960,
+        540
+      ],
+      "working_bgr_sha256": "5c6a43a460ac7c1af51ee26ba0344bc9476f75698c1c4c86941d4b020f7cf31f"
+    }
+  },
+  "landmarks": [
+    {
+      "landmark_id": "G01",
+      "label": "Linienkreuzung in linker Parkreihe, unterer Abschnitt",
+      "surface": "ground",
+      "observations": [
+        {
+          "source_frame_index": 0,
+          "point": [
+            215.0,
+            399.0
+          ]
+        },
+        {
+          "source_frame_index": 252,
+          "point": [
+            429.0,
+            385.0
+          ]
+        },
+        {
+          "source_frame_index": 362,
+          "point": [
+            551.0,
+            387.0
+          ]
+        }
+      ]
+    },
+    {
+      "landmark_id": "G02",
+      "label": "Linienkreuzung in rechter Parkreihe, oberhalb des weissen Autos",
+      "surface": "ground",
+      "observations": [
+        {
+          "source_frame_index": 0,
+          "point": [
+            497.0,
+            376.0
+          ]
+        },
+        {
+          "source_frame_index": 252,
+          "point": [
+            708.0,
+            365.0
+          ]
+        },
+        {
+          "source_frame_index": 362,
+          "point": [
+            833.0,
+            368.0
+          ]
+        }
+      ]
+    },
+    {
+      "landmark_id": "G03",
+      "label": "Linienkreuzung in linker Parkreihe, mittlerer Abschnitt",
+      "surface": "ground",
+      "observations": [
+        {
+          "source_frame_index": 0,
+          "point": [
+            215.0,
+            314.0
+          ]
+        },
+        {
+          "source_frame_index": 252,
+          "point": [
+            429.0,
+            301.0
+          ]
+        },
+        {
+          "source_frame_index": 362,
+          "point": [
+            550.0,
+            303.0
+          ]
+        }
+      ]
+    },
+    {
+      "landmark_id": "G04",
+      "label": "Linienkreuzung in rechter Parkreihe, mittlerer Abschnitt",
+      "surface": "ground",
+      "observations": [
+        {
+          "source_frame_index": 0,
+          "point": [
+            496.0,
+            251.0
+          ]
+        },
+        {
+          "source_frame_index": 252,
+          "point": [
+            708.0,
+            239.0
+          ]
+        },
+        {
+          "source_frame_index": 362,
+          "point": [
+            833.0,
+            241.0
+          ]
+        }
+      ]
+    },
+    {
+      "landmark_id": "G05",
+      "label": "Linienkreuzung in aeusserer rechter Parkreihe, mittlerer Abschnitt",
+      "surface": "ground",
+      "observations": [
+        {
+          "source_frame_index": 0,
+          "point": [
+            636.0,
+            272.0
+          ]
+        },
+        {
+          "source_frame_index": 252,
+          "point": [
+            851.0,
+            260.0
+          ]
+        }
+      ]
+    },
+    {
+      "landmark_id": "E01",
+      "label": "Ungefaehre sichtbare Mitte des ersten weissen Lampenkopfs",
+      "surface": "elevated",
+      "observations": [
+        {
+          "source_frame_index": 0,
+          "point": [
+            190.0,
+            166.0
+          ]
+        },
+        {
+          "source_frame_index": 252,
+          "point": [
+            430.0,
+            153.0
+          ]
+        },
+        {
+          "source_frame_index": 362,
+          "point": [
+            566.0,
+            156.0
+          ]
+        }
+      ]
+    },
+    {
+      "landmark_id": "E02",
+      "label": "Ungefaehre sichtbare Mitte des zweiten weissen Lampenkopfs",
+      "surface": "elevated",
+      "observations": [
+        {
+          "source_frame_index": 0,
+          "point": [
+            505.0,
+            166.0
+          ]
+        },
+        {
+          "source_frame_index": 252,
+          "point": [
+            744.0,
+            152.0
+          ]
+        },
+        {
+          "source_frame_index": 362,
+          "point": [
+            883.0,
+            153.0
+          ]
+        }
+      ]
+    }
+  ],
+  "limitations": "Approximate visual image annotations by the developer on development footage. Not surveyed ground truth, not blind holdout footage, no metre or GPS reference. Paint crossings are assumed on ground; lamp globes are elevated.",
+  "annotation_review": "Ground crossings manually localized in raw-frame crops with coordinate axes and local grayscale line profiles. Initial approximate draft points were corrected after raw-crop review; draft residuals were visible. Development references, not a blind holdout. Final points are not generated from estimated transforms."
+}
