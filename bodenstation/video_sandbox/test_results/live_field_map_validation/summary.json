@@ -1,0 +1,88 @@
+{
+  "date": "2026-11-05",
+  "environment": {
+    "python": "3.9.6",
+    "opencv": "4.12.0",
+    "numpy": "2.0.2",
+    "pyside": "6.10.3"
+  },
+  "sandbox_suite": {
+    "tests": 174,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "modules": 17,
+    "failed_modules": [],
+    "exit_code": 0
+  },
+  "field_module_after_ui_refinements": {
+    "tests": 11,
+    "failures": 0,
+    "errors": 0,
+    "exit_code": 0
+  },
+  "controlled_geometry": {
+    "passed": true,
+    "targets": [
+      {
+        "truth_id": "near",
+        "object_id": "T001",
+        "error_px": 0.04693609974636916,
+        "views": 4,
+        "relative_point": [
+          -10.01835795177891,
+          -0.04319702612315268
+        ]
+      },
+      {
+        "truth_id": "late",
+        "object_id": "T002",
+        "error_px": 0.04932149322320745,
+        "views": 2,
+        "relative_point": [
+          499.95067851127794,
+          -120.00002107147026
+        ]
+      }
+    ],
+    "max_error_px": 0.04932149322320745,
+    "scope": "Known synthetic geometry only; not real bucket, field boundary or GPS accuracy.",
+    "profile_sha256": "622e54c83ca7cc574cc6c568ec84c30b0e3681fd376aba9ccdd030985a73de89",
+    "code_sha256": {
+      "field_mapping.py": "c1f78fb15a2842d87601648ca3b9eb4d5a02fc297763fc4f5b2f8bddef7e8ee4",
+      "live_field_mapping.py": "e148a516ba4e57f347aff37c030f64e6727a0143d610e3da7bbddbbe2812e026",
+      "run_field_mapping_demo.py": "245cb02c169058205886af79e21ab812e182b0e8de6f823d78012046ef1b1d2d"
+    }
+  },
+  "replay": {
+    "byte_identical_files": 18,
+    "files": {
+      "coverage_contours.json": true,
+      "coverage_count.png": true,
+      "decisions.json": true,
+      "frame_00.png": true,
+      "frame_01.png": true,
+      "frame_02.png": true,
+      "frame_03.png": true,
+      "frame_04.png": true,
+      "frame_05.png": true,
+      "ground_truth.json": true,
+      "mosaic.png": true,
+      "object_map.png": true,
+      "objects.csv": true,
+      "objects.json": true,
+      "summary.json": true,
+      "transforms.json": true,
+      "valid_mask.png": true,
+      "validation.json": true
+    },
+    "scope": "same software environment, core exports excluding GUI evidence and manifests"
+  },
+  "gui": {
+    "rendered": true,
+    "objects": 2,
+    "source_kind": "synthetic_field_scene",
+    "asynchronous_mapping": true
+  },
+  "limitations": "Synthetic planar scene and injected packets, not a real field/Eimer or hardware WebRTC mapping run. Existing real Jetson reception is a separate prior test. Metric scale, GPS, actual field boundary and 3D pose remain unverified."
+}

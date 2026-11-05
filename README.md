@@ -13,6 +13,14 @@ neu_software/
 
 ## Aktueller Schwerpunkt (05.11.2026)
 
+**Live-Feldkarte mit festem Ursprung:** Der neue [Entwicklungsmodus](bodenstation/video_sandbox/FIELD_MAPPING.md)
+baut die Karte im Hintergrund auf, ordnet mehrere blaue Farbziele zu IDs
+und zeigt ihre Positionen relativ zu einem gewaehlten Bodenpunkt `(0,0)`.
+Start: `bash start_field_mapping.sh` im Sandboxordner. Ein synthetischer
+Kontrolllauf prueft ein spaet auftauchendes Ziel und seine erhaltene Position
+nach Rueckkehr der Kamera. Echter Feld-/Eimertest, Meter/GPS und eine
+verifizierte Feldgrenze stehen noch aus. Arbeitsgrenzen: begrenzte Teilkarten.
+
 **Echter Jetson-Liveempfang direkt in der Analyse bestaetigt:** Nach zwei
 Kompatibilitaetskorrekturen am Mac (separate ICE-Nachrichten und passive
 DTLS-Antwortrolle fuer GStreamer 1.14) funktioniert der Hardwareaufbau ueber
@@ -107,9 +115,9 @@ speicherbare Profile und Bodenkoordinaten im Export. Ein kompletter
 synthetischer Durchlauf mit bekanntem Massstab ist ausgefuehrt; fuer die
 Internetvideos bleiben die Werte ohne vermessene Referenzen in Pixeln.
 Bedienung und Nachweis: [Kalibrierung](bodenstation/video_sandbox/KALIBRIERUNG.md).
-Video-Sandbox: 163 automatische Tests einschliesslich Bildreferenzvergleich, automatischer Bildauswahl, Objektkartierung, Stitching und direktem WebRTC-Empfang
+Video-Sandbox: 174 automatische Tests einschliesslich Live-Feldkartierung, Bildreferenzvergleich, automatischer Bildauswahl, Objektkartierung, Stitching und direktem WebRTC-Empfang
 (mit installierten Empfangsabhaengigkeiten) und 38 Signaling-/Browser-Tests aktuell
-bestanden. Vollstaendiger Sandboxlauf mit getrennten Prozessen fuer alle 16 Testmodule und geordnetem Qt-Testabbau:
+bestanden. Vollstaendiger Sandboxlauf mit getrennten Prozessen fuer alle 17 Testmodule und geordnetem Qt-Testabbau:
 `.venv/bin/python -X faulthandler run_tests.py`. Die zehn Tests fuer Jetson-Pipeline und Sender-Callbacks waren
 zuvor bestanden; der Sender bleibt bei der Mac-Kamera-Erweiterung unveraendert.
 

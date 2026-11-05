@@ -1,0 +1,23 @@
+{
+  "coverage_contours.json": "662dc75cb52d5d354a1aab850cba1ee1bc06c6ee8fd33123e27426e1dd789763",
+  "coverage_count.png": "f9586d92b5b3ad1e48f61c4d62fe610ef9c77e7d0deaaba17b74eab8fe955828",
+  "decisions.json": "e802e5a551505639a7520a7afc781d7f0f3c0ea6f1614d7cd1e3f3f5db257563",
+  "frame_00.png": "9807f6846c09f870fafe774effe3ccd954b800b94da3b0e3ba2016b312d35159",
+  "frame_01.png": "0ceee694f6a9802b2a404003f9792c805e2f2f10bd56d7f8f60ea07e5ec5ab36",
+  "frame_02.png": "9807f6846c09f870fafe774effe3ccd954b800b94da3b0e3ba2016b312d35159",
+  "frame_03.png": "f5c2f5c80df7a4baef0fbdc5acccb2d32e82d2976035c501c38f0cfa17e260b2",
+  "frame_04.png": "0eb9105cedbc59768edee2bb8dcf0ec2ee0f3385f9dc3938107f932a3d6117a5",
+  "frame_05.png": "9807f6846c09f870fafe774effe3ccd954b800b94da3b0e3ba2016b312d35159",
+  "ground_truth.json": "cdaae82420a07304b4991f43d5171cbf120c6fb30c58187d4de932358cd37dca",
+  "gui_check.json": "50f769cd27d5bdcbb729aeb502f7c1ff7816e59485c2dd4209e9c5a636e7cb1d",
+  "mosaic.png": "ffdac0a461351a718391ee8cfb4868a139d4184328066db39e7edcb7eba45d6a",
+  "object_map.png": "03f777a89c154a917b53027a3f21b21f12811e2108fef9c3367e632cc4de26ff",
+  "objects.csv": "d91701c14774f27fd66a48b904196448e1c85fa56681c29ba2cf20997d1f7dd8",
+  "objects.json": "e5ca4f3301601c6d615cd0114652d58107be167073d21d7f9ce9a7ee3829c44c",
+  "summary.json": "347e675d5232ec8bd8f32e5447a551ff469b0311121c12770b821b12ac2c3a3b",
+  "transforms.json": "a7cc05f216a4217874f22c3d9802208b711ff4d85f811dbbaabb5adee200ec04",
+  "valid_mask.png": "e2757d0ad0dce6e2f4b22a8a8706cf32c91e3eed424517fdb80606048d644230",
+  "validation.json": "78c8d3f0d12ba6edbea8c5d4a8ca62c59f662a65b80fd52ca6b26b2fb07559d3",
+  "viewer_gui.png": "a42f64c874bceb802c0018dfb959360f5dfdc5e794ebfd6a145eb93b1565af09",
+  "viewer_small.png": "097756505c817ea4bf8dfd247b5c46e1955e6583e9a7ec2637bacdb6e66b7dcd"
+}

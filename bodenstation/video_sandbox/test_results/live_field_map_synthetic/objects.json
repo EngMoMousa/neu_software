@@ -1,0 +1,299 @@
+{
+  "objects": [
+    {
+      "object_id": "T001",
+      "class_id": "blue_target",
+      "class_label": "Blaues Farbziel",
+      "status": "confirmed",
+      "views": 4,
+      "observation_ids": [
+        "F0-D0",
+        "F30-D0",
+        "F60-D0",
+        "F150-D0"
+      ],
+      "max_observed_scatter_px": 0.00048227248438867924,
+      "map_area_median": 463.0,
+      "semantic_class_verified": false,
+      "anchor_point": [
+        89.98164204822109,
+        100.04319702612315
+      ],
+      "sample_ids": [
+        0,
+        1,
+        2,
+        5
+      ],
+      "relative_point": [
+        -10.01835795177891,
+        -0.04319702612315268
+      ],
+      "canvas_point": [
+        249.9816420482211,
+        101.04319702612315
+      ],
+      "last_seen_source_time": 5.0
+    },
+    {
+      "object_id": "T002",
+      "class_id": "blue_target",
+      "class_label": "Blaues Farbziel",
+      "status": "confirmed",
+      "views": 2,
+      "observation_ids": [
+        "F90-D0",
+        "F120-D0"
+      ],
+      "max_observed_scatter_px": 2.931338699673421e-06,
+      "map_area_median": 466.0010070805438,
+      "semantic_class_verified": false,
+      "anchor_point": [
+        599.9506785112779,
+        220.00002107147026
+      ],
+      "sample_ids": [
+        3,
+        4
+      ],
+      "relative_point": [
+        499.95067851127794,
+        -120.00002107147026
+      ],
+      "canvas_point": [
+        759.9506785112779,
+        221.00002107147026
+      ],
+      "last_seen_source_time": 4.0
+    }
+  ],
+  "observations": [
+    {
+      "observation_id": "F0-D0",
+      "source_frame_index": 0,
+      "class_id": "blue_target",
+      "class_label": "Blaues Farbziel",
+      "working_point": [
+        89.98164146868251,
+        100.04319654427646
+      ],
+      "working_bbox": [
+        78,
+        88,
+        25,
+        25
+      ],
+      "map_area": 463.0,
+      "working_area": 463.0,
+      "source_time_seconds": 0.0,
+      "measurement_point_kind": "color_contour_centroid",
+      "semantic_class_verified": false,
+      "object_id": "T001",
+      "association": "new",
+      "anchor_point": [
+        89.98164146868251,
+        100.04319654427646
+      ],
+      "sample_id": 0,
+      "relative_point": [
+        -10.018358531317489,
+        -0.04319654427645503
+      ]
+    },
+    {
+      "observation_id": "F30-D0",
+      "source_frame_index": 30,
+      "class_id": "blue_target",
+      "class_label": "Blaues Farbziel",
+      "working_point": [
+        249.9816414686825,
+        100.04319654427646
+      ],
+      "working_bbox": [
+        238,
+        88,
+        25,
+        25
+      ],
+      "map_area": 462.99959564217716,
+      "working_area": 463.0,
+      "source_time_seconds": 1.0,
+      "measurement_point_kind": "color_contour_centroid",
+      "semantic_class_verified": false,
+      "object_id": "T001",
+      "association": "matched",
+      "anchor_point": [
+        89.98166519271606,
+        100.04320830167028
+      ],
+      "sample_id": 1,
+      "relative_point": [
+        -10.018334807283935,
+        -0.04320830167027623
+      ]
+    },
+    {
+      "observation_id": "F60-D0",
+      "source_frame_index": 60,
+      "class_id": "blue_target",
+      "class_label": "Blaues Farbziel",
+      "working_point": [
+        89.98164146868251,
+        100.04319654427646
+      ],
+      "working_bbox": [
+        78,
+        88,
+        25,
+        25
+      ],
+      "map_area": 463.0,
+      "working_area": 463.0,
+      "source_time_seconds": 2.0,
+      "measurement_point_kind": "color_contour_centroid",
+      "semantic_class_verified": false,
+      "object_id": "T001",
+      "association": "matched",
+      "anchor_point": [
+        89.98164262775965,
+        100.04319750796986
+      ],
+      "sample_id": 2,
+      "relative_point": [
+        -10.018357372240345,
+        -0.043197507969864546
+      ]
+    },
+    {
+      "observation_id": "F90-D0",
+      "source_frame_index": 90,
+      "class_id": "blue_target",
+      "class_label": "Blaues Farbziel",
+      "working_point": [
+        439.95064377682405,
+        220.0
+      ],
+      "working_bbox": [
+        428,
+        208,
+        25,
+        25
+      ],
+      "map_area": 466.0003128051758,
+      "working_area": 466.0,
+      "source_time_seconds": 3.0,
+      "measurement_point_kind": "color_contour_centroid",
+      "semantic_class_verified": false,
+      "object_id": "T002",
+      "association": "new",
+      "anchor_point": [
+        599.9506813535642,
+        220.0000217885167
+      ],
+      "sample_id": 3,
+      "relative_point": [
+        499.95068135356416,
+        -120.0000217885167
+      ]
+    },
+    {
+      "observation_id": "F120-D0",
+      "source_frame_index": 120,
+      "class_id": "blue_target",
+      "class_label": "Blaues Farbziel",
+      "working_point": [
+        279.95064377682405,
+        220.0
+      ],
+      "working_bbox": [
+        268,
+        208,
+        25,
+        25
+      ],
+      "map_area": 466.0017013559118,
+      "working_area": 466.0,
+      "source_time_seconds": 4.0,
+      "measurement_point_kind": "color_contour_centroid",
+      "semantic_class_verified": false,
+      "object_id": "T002",
+      "association": "matched",
+      "anchor_point": [
+        599.9506756689917,
+        220.0000203544238
+      ],
+      "sample_id": 4,
+      "relative_point": [
+        499.9506756689917,
+        -120.00002035442381
+      ]
+    },
+    {
+      "observation_id": "F150-D0",
+      "source_frame_index": 150,
+      "class_id": "blue_target",
+      "class_label": "Blaues Farbziel",
+      "working_point": [
+        89.98164146868251,
+        100.04319654427646
+      ],
+      "working_bbox": [
+        78,
+        88,
+        25,
+        25
+      ],
+      "map_area": 463.0017776504101,
+      "working_area": 463.0,
+      "source_time_seconds": 5.0,
+      "measurement_point_kind": "color_contour_centroid",
+      "semantic_class_verified": false,
+      "object_id": "T001",
+      "association": "matched",
+      "anchor_point": [
+        89.98118378277299,
+        100.04304676126274
+      ],
+      "sample_id": 5,
+      "relative_point": [
+        -10.018816217227013,
+        -0.04304676126274387
+      ]
+    }
+  ],
+  "profile": {
+    "schema_version": 1,
+    "measurement_point": "color_contour_centroid",
+    "description": "Live field development: blue color candidates at different image scales; not a trained bucket class or verified ground-contact point.",
+    "classes": [
+      {
+        "id": "blue_target",
+        "label": "Blaues Farbziel",
+        "hsv_ranges": [
+          [
+            [
+              95,
+              70,
+              40
+            ],
+            [
+              135,
+              255,
+              255
+            ]
+          ]
+        ],
+        "min_area": 40,
+        "max_area": 50000,
+        "max_aspect": 3.0,
+        "min_solidity": 0.55
+      }
+    ],
+    "association": {
+      "radius_px": 12.0,
+      "ambiguity_margin_px": 3.0,
+      "area_ratio": 2.5,
+      "min_views": 2
+    }
+  }
+}

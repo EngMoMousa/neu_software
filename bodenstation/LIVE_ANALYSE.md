@@ -1,10 +1,16 @@
 # Klassische Liveanalyse und Pixelkarte
 
+Ergaenzung vom 05.11.2026: [Live-Feldkarte mit festem Ursprung](video_sandbox/FIELD_MAPPING.md).
+`bash start_field_mapping.sh` startet die neue Hintergrundkartierung mit
+mehreren Farbziel-IDs und Koordinaten relativ zu einem gewaehlten Bodenpunkt.
+Der nachfolgend beschriebene Bildspurmodus bleibt separat verfuegbar.
+
 **Jetson ohne Browser:** Der [direkte WebRTC-Empfang](JETSON_DIREKT.md)
 uebergibt dekodierte Bilder im selben Programm an die Analyse. Er verwendet
 die Empfaenger-ID `pcB-direct` und wird mit `bash start_jetson_analysis.sh`
 gestartet. Ein lokaler H.264-/WebRTC-/Qt-Test einschliesslich ausgeblendetem
-Fenster und Senderneustart ist bestanden; der echte Jetson-Test steht aus.
+Fenster und Senderneustart ist bestanden; der kurze echte Jetson-Empfang
+wurde am 05.11. ebenfalls bestaetigt. Der reale Feldkarten-Test steht noch aus.
 
 **Lokaler Test ohne Jetson:** Die [Mac-Kamera-Anleitung](MAC_KAMERA_TEST.md)
 beschreibt den Heimtest mit derselben Verarbeitung.

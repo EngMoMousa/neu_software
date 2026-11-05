@@ -1,5 +1,11 @@
 # USB-Kamera des Jetson im Mac-Browser anzeigen
 
+**Neuer Entwicklungsmodus: [Live-Feldkarte mit festem Nullpunkt](video_sandbox/FIELD_MAPPING.md).**
+Mac-Start im Sandboxordner: `bash start_field_mapping.sh`. Danach im
+Fenster Kartierung starten und einen Bodenpunkt als `(0,0)` waehlen.
+Hintergrund-Stitching und mehrere relative Farbzielpositionen sind
+synthetisch geprueft; reale Feld-/Eimerabnahme und Meter/GPS stehen noch aus.
+
 **05.11.2026: Echter Jetson-Empfang direkt in der Analyse bestaetigt.**
 Der [direkte Weg](JETSON_DIREKT.md) funktioniert nach Anpassung der ICE-
 Nachrichten und DTLS-Rolle mit GStreamer 1.14: 1.407 Bilder dekodiert,

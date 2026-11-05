@@ -1,5 +1,13 @@
 # Jetson-Liveanalyse ohne Browser
 
+Der zusaetzliche [Live-Feldkartenmodus](video_sandbox/FIELD_MAPPING.md)
+verbindet den direkten Eingang mit Hintergrund-Stitching, waehlbarem
+Bodenursprung und mehreren relativen Farbzielpositionen.
+Mac-Start: `bash start_field_mapping.sh` im Sandboxordner. Der vorhandene
+Jetson-Sender wird wie unten mit `RECEIVER_ID=pcB-direct` gestartet.
+Die neue Kartierung ist synthetisch geprueft und noch am realen Feldaufbau
+abzunehmen; der folgende Hardwarebefund belegt den direkten Videoempfang.
+
 ## Erfolgreicher Hardwaretest am 05.11.2026
 
 **Direktes Livebild vom echten Jetson auf dem Mac bestaetigt.** Nach den

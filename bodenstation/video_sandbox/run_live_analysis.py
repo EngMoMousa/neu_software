@@ -40,6 +40,8 @@ def main():
     parser.add_argument("--port", type=int, default=8082)
     parser.add_argument("--profile", default=str(BASE / "profiles/live_white.json"))
     parser.add_argument("--source", choices=("browser", "mac-camera", "jetson-webrtc"), default="browser")
+    parser.add_argument("--field-mapping", action="store_true", help="Asynchrone Feldkarte mit festem Ursprung und Farbziel-Objektliste")
+    parser.add_argument("--field-profile", default=str(BASE / "profiles/field_blue.json"))
     parser.add_argument("--signaling-url", default="ws://127.0.0.1:8080")
     parser.add_argument("--receiver-id", default="pcB-direct")
     parser.add_argument("--sender-id", default="pcA")
@@ -50,12 +52,17 @@ def main():
     parser.add_argument("--benchmark", action="store_true", help="Paced synthetic 20-FPS HTTP/GUI test; no camera latency measurement")
     parser.add_argument("--log-dir", default=str(BASE / "logs"))
     options = parser.parse_args()
+    if options.field_mapping and (options.self_test or options.benchmark):
+        parser.error("Fuer den Feldkarten-Kontrollversuch run_field_mapping_demo.py verwenden.")
     if options.self_test_source != "live_browser_webrtc" and not options.self_test:
         parser.error("--self-test-source ist nur mit --self-test verwendbar.")
     if options.camera_index < 0 or (options.benchmark and options.source != "browser"):
         parser.error("Kameraindex muss positiv sein; --benchmark ist nur fuer den Browsereingang vorgesehen.")
     if options.self_test or options.benchmark:
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    if options.field_mapping:
+        import cv2
+        cv2.setNumThreads(1)
     from PySide6.QtCore import QTimer
     from PySide6.QtWidgets import QApplication
     from live_analysis import LiveAnalysisWidget
@@ -68,7 +75,14 @@ def main():
     store = LatestFrames(diagnostics, input_mode=options.source)
     server = start_bridge(store, 0 if options.self_test or options.benchmark else options.port) if options.source == "browser" else None
     app = QApplication.instance() or QApplication([])
-    widget = LiveAnalysisWidget(sandbox_args(Path(options.profile)), store)
+    if options.field_mapping:
+        from live_field_mapping import FieldMappingLiveWidget
+        widget = FieldMappingLiveWidget(sandbox_args(Path(options.profile)),store,Path(options.field_profile))
+        diagnostics.record("FIELD_MAP_MODE", "Asynchrone Feldkarte bereit. Kartierung starten und Bodenursprung waehlen.",
+            field_profile_sha256=hashlib.sha256(Path(options.field_profile).read_bytes()).hexdigest(),
+            code_sha256={name:hashlib.sha256((BASE/name).read_bytes()).hexdigest() for name in ("field_mapping.py","live_field_mapping.py","run_live_analysis.py")})
+    else:
+        widget = LiveAnalysisWidget(sandbox_args(Path(options.profile)), store)
     widget.show()
     if server:
         print(f"Liveanalyse bereit: http://127.0.0.1:{server.server_port}/health", flush=True)

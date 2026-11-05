@@ -7,6 +7,19 @@ weggelassen: Videos, Aufnahmen, Modellgewichte, virtuelle Umgebungen,
 
 Erzeugt mit [make_uebergabe.py](make_uebergabe.py).
 
+## Live-Feldkartierung mit Nullpunkt (05.11.2026)
+
+Der [neue Modus](bodenstation/video_sandbox/FIELD_MAPPING.md) verbindet
+Livevideo, Hintergrund-Stitching, feste Ursprungswahl und mehrere
+Farbzielpositionen. Start: `bash start_field_mapping.sh` im Sandboxordner.
+Danach Kartierung starten und einen Bodenpunkt im ersten Kartenbild als
+`(0,0)` waehlen. Exportiert werden Karte, Objektliste, relative Pixelpositionen,
+Quellbilder/Matrizen und Konturen der aufgenommenen Bildflaeche.
+174 Tests bestanden; spaetes Ziel und Rueckkehr synthetisch geprueft.
+Echte Feld-/Eimerdaten, Meter/GPS, Feldgrenze und groessere Karten bleiben
+weitere Entwicklungsschritte. Vor Wechsel der Liveanwendung vorhandene
+Messdaten bei Bedarf exportieren und die bisherige Empfaengerinstanz schliessen.
+
 ## Echter direkter Jetson-Empfang bestaetigt (05.11.2026)
 
 Der [Hardwaretest](bodenstation/JETSON_DIREKT.md) mit GStreamer 1.14.5,

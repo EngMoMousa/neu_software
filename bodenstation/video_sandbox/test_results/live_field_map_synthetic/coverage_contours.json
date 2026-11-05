@@ -1,0 +1,51 @@
+{
+  "kind": "observed_image_coverage_only",
+  "field_boundary_verified": false,
+  "units": "anchor_pixels",
+  "origin_anchor": [
+    100.0,
+    100.0
+  ],
+  "contours": [
+    {
+      "contour_id": 0,
+      "parent_id": -1,
+      "anchor_points": [
+        [
+          -160.0,
+          0.0
+        ],
+        [
+          -160.0,
+          359.0
+        ],
+        [
+          819.0,
+          359.0
+        ],
+        [
+          819.0,
+          0.0
+        ]
+      ],
+      "relative_points": [
+        [
+          -260.0,
+          100.0
+        ],
+        [
+          -260.0,
+          -259.0
+        ],
+        [
+          719.0,
+          -259.0
+        ],
+        [
+          719.0,
+          100.0
+        ]
+      ]
+    }
+  ]
+}

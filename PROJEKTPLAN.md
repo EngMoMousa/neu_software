@@ -12,10 +12,18 @@ Ein einzelner im Kamerabild verfolgter Eimer erfuellt die Gesamtaufgabe noch
 nicht. Die bisherige Pixelspur im Kamerabild und eine gemeinsame
 Umgebungskarte sind verschiedene Ergebnisse.
 
+Am 05.11. wurde das Zielbild konkretisiert: einen sichtbaren Bodenpunkt
+als `(0,0)` waehlen, waehrend der Kamerabewegung eine gemeinsame Karte
+aufbauen und spaeter entdeckte Eimer/Gegenstaende relativ dazu dauerhaft
+eintragen. Zusaetzlich sollen Feldgeometrie, Konturen und spaeter ein
+geografischer Bezug hinzukommen. Der neue
+[Live-Feldkartenmodus](bodenstation/video_sandbox/FIELD_MAPPING.md)
+verbindet dafuer die bisherigen Bausteine als begrenzten Entwicklungsstand.
+
 Ein eigener Drohnenflug ist derzeit laut Benutzer nicht moeglich.
-Die naechste Entwicklungsphase erfolgt deshalb offline mit Probevideos:
-automatische Bildauswahl, Stitching, unabhaengige Bildreferenzen und
-Objektzuordnung. Der reale Flugteil bleibt zurueckgestellt.
+Die Entwicklung erfolgt deshalb mit Probevideos und dem inzwischen
+bestaetigten Live-Kameraaufbau. Strukturierte Tisch-/Bodenflaechen koennen
+den neuen Live-Kartenmodus pruefen. Der reale Flugteil bleibt zurueckgestellt.
 
 ## Aktueller Stand
 
@@ -25,6 +33,8 @@ Objektzuordnung. Der reale Flugteil bleibt zurueckgestellt.
 | Stitching | Automatische Schluesselbildauswahl ergaenzt. Feld und Parkplatz zu Pixelkarten zusammengesetzt; Gewaechshaus-Schraegblick mit/ohne Beschnitt als problematischer Vergleich, Wasserclip abgewiesen. Noch kein Orthofoto oder GPS-Bezug. |
 | Objekterkennung | Blaue und rote Farbkandidaten werden in Quellbildern erkannt, auf die gemeinsame Karte projiziert und zu IDs zusammengefuehrt. Fuenf bekannte synthetische Ziele geprueft; echte Eimerklassen und Realwelt-Fehlerraten noch offen. |
 | Positionsbestimmung | Pixelmesspunkte und Transformationsmatrizen ausgewaehlter Aufnahmen zur gemeinsamen Karte vorhanden. Reale Boden-/GPS-Genauigkeit noch nicht nachgewiesen. |
+| Live-Feldkarte | Hintergrundkartierung, waehlbarer fester Ursprung, mehrere Farbziel-IDs und relative Pixelpositionen implementiert. Spaetes Ziel und Rueckkehr im synthetischen Ablauf geprueft; echter Feld-/Eimertest offen. |
+| Feldgeometrie | Konturen und Loecher der beobachteten Bildflaeche exportierbar. Echte Feldgrenze, Massstab und geografische Referenzen noch nicht bestimmt. |
 | Anflug nach Kartenauswahl | Auswahl und Herkunftsanzeige auf der Pixelkarte vorhanden. Zieluebergabe und Anflug noch nicht implementiert; Plattform, Hoehenbezug und Schnittstelle sind festzulegen. |
 
 ## 1. Kleine, nachvollziehbare Umgebungskarte — erster Prototyp ausgefuehrt
@@ -38,6 +48,7 @@ Objektzuordnung. Der reale Flugteil bleibt zurueckgestellt.
 - [x] Automatische Auswahl mit Unschaerfe-, Redundanz- und Zuordnungspruefung ergaenzen; alle Entscheidungen speichern.
 - [x] Zwei weitere echte Entwicklungsclips und bewussten Bildbeschnitt vergleichen; ungueltige Horizonte als Grenze dokumentieren.
 - [x] Separate visuelle Entwicklungsreferenzen auf Rohbildern pruefen: fuenf Bodenstellen und zwei Lampen, Abweichungen getrennt auswerten.
+- [x] Inkrementelle Live-Kartierung als Hintergrundprozess mit begrenzter Warteschlange integrieren.
 - [ ] Weitere reale Bodenaufnahmen und unabhaengige Kontrollpunkte pruefen.
 - [ ] Kameraverzeichnung, Parallaxe, bewegte Objekte und Drift weiter behandeln.
 
@@ -69,7 +80,17 @@ eine bewegte Kamera ueber einem bekannten Tisch-/Bodenaufbau geeignet.
 - [x] Objektmesspunkte aus dem richtigen Arbeitsbildkoordinatensystem in Kartenpixel uebertragen und synthetisch pruefen.
 - [x] Mehrfachsichtungen konservativ zusammenfuehren, Mehrdeutigkeiten behalten und eine Objektliste mit IDs aufbauen.
 - [x] Markierungen und anwaehlbare Objekte auf der gemeinsamen Karte darstellen.
+- [x] Bodenursprung `(0,0)` waehlen und Objektpositionen bei wachsendem Mosaik stabil relativ dazu halten.
+- [x] Spaet entdeckte Farbziele nach Verlassen des Kamerabilds behalten; Rueckkehr und laufendes Video bei beschaeftigtem Worker testen.
 - [ ] Zuordnung und Positionen an getrennten realen Objektaufnahmen abnehmen.
+
+Live-Entwicklungsmodus: `bash start_field_mapping.sh`, dann Kartierung
+starten und Ursprung waehlen. Elf neue Tests pruefen Ursprung, Exporte,
+Abweisungen und Hintergrundverarbeitung. Der synthetische Kontrolllauf
+liefert zwei korrekte IDs, darunter ein erst spaeter sichtbares Ziel.
+Noch begrenzte Teilkarten: 24 Schluesselbilder und vier Millionen Kartenpixel.
+Grosse zusammenhaengende Feldkarten brauchen Kachel-/Teilkartenverwaltung
+und weitere Driftpruefung.
 
 Kontrollversuch: vier Perspektiven, 19 Beobachtungen, fuenf bekannte Ziele
 als fuenf mehrfach gesehene IDs; ein einmaliges Stoerziel bleibt vorlaeufig.
@@ -90,6 +111,7 @@ an getrennten Referenzen ausgewiesen.
 - [ ] Fuer GPS georeferenzierte Bezugspunkte oder eine geeignete Kombination aus
       Kamerakalibrierung, Kamerapose, Hoehe und Telemetrie verwenden.
 - [ ] Abweichungen an unabhaengigen Kontrollpunkten pruefen.
+- [ ] Beobachtungsgrenze und echte Feldgrenze unterscheiden; reale Feldkontur definieren und validieren.
 
 Die GPS-Position der Drohne ist nicht automatisch die GPS-Position eines
 sichtbaren Objekts. Die bereits vorhandene feste Ebenenkalibrierung ist

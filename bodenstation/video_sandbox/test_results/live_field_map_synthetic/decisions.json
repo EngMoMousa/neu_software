@@ -1,0 +1,163 @@
+[
+  {
+    "source_frame_index": 0,
+    "source_time_seconds": 0.0,
+    "decision": "keyframe",
+    "reason": "Karte erweitert.",
+    "detections": 1,
+    "reference_keyframe": null,
+    "sharpness": 3692.5543969772834,
+    "registration": null,
+    "novelty": null
+  },
+  {
+    "source_frame_index": 30,
+    "source_time_seconds": 1.0,
+    "decision": "keyframe",
+    "reason": "Karte erweitert.",
+    "detections": 1,
+    "reference_keyframe": 0,
+    "sharpness": 3673.7251522108336,
+    "registration": {
+      "source_features": 2315,
+      "target_features": 2326,
+      "mutual_ratio_matches": 1592,
+      "fit_matches": 1274,
+      "inliers": 1273,
+      "inlier_ratio": 0.9992150706436421,
+      "held_out_matches": 318,
+      "source_inlier_spread": 0.6268631230595642,
+      "target_inlier_spread": 0.6268602051430342,
+      "area_ratio": 0.9999995143917725,
+      "overlap_fraction": 0.6793590037262927,
+      "inlier_median_error_px": 1.7861275653482364e-05,
+      "inlier_p95_error_px": 5.8220509724736556e-05,
+      "held_out_median_error_px": 1.837005551203065e-05,
+      "held_out_fraction_within_threshold": 1.0
+    },
+    "novelty": {
+      "new_fraction": 0.320640974613277,
+      "corner_motion_fraction": 0.25969087335470126
+    }
+  },
+  {
+    "source_frame_index": 60,
+    "source_time_seconds": 2.0,
+    "decision": "keyframe",
+    "reason": "Karte erweitert.",
+    "detections": 1,
+    "reference_keyframe": 1,
+    "sharpness": 3692.5543969772834,
+    "registration": {
+      "source_features": 2326,
+      "target_features": 2315,
+      "mutual_ratio_matches": 1592,
+      "fit_matches": 1274,
+      "inliers": 1274,
+      "inlier_ratio": 1.0,
+      "held_out_matches": 318,
+      "source_inlier_spread": 0.6271230565432897,
+      "target_inlier_spread": 0.6271259745063977,
+      "area_ratio": 0.9999998624927242,
+      "overlap_fraction": 0.6793588544625537,
+      "inlier_median_error_px": 1.6934426926385734e-05,
+      "inlier_p95_error_px": 5.8147885015242356e-05,
+      "held_out_median_error_px": 1.9538187764661778e-05,
+      "held_out_fraction_within_threshold": 0.9968553459119497
+    },
+    "novelty": {
+      "new_fraction": 0.32064111388852834,
+      "corner_motion_fraction": 0.2596908609111146
+    }
+  },
+  {
+    "source_frame_index": 90,
+    "source_time_seconds": 3.0,
+    "decision": "keyframe",
+    "reason": "Karte erweitert.",
+    "detections": 1,
+    "reference_keyframe": 2,
+    "sharpness": 3644.971115444414,
+    "registration": {
+      "source_features": 2333,
+      "target_features": 2326,
+      "mutual_ratio_matches": 1529,
+      "fit_matches": 1224,
+      "inliers": 1223,
+      "inlier_ratio": 0.9991830065359477,
+      "held_out_matches": 305,
+      "source_inlier_spread": 0.6307926759346069,
+      "target_inlier_spread": 0.6307935418898961,
+      "area_ratio": 1.0000001321852197,
+      "overlap_fraction": 0.6793587174348698,
+      "inlier_median_error_px": 9.660669495303008e-06,
+      "inlier_p95_error_px": 2.4091342822295786e-05,
+      "held_out_median_error_px": 8.973661540420661e-06,
+      "held_out_fraction_within_threshold": 1.0
+    },
+    "novelty": {
+      "new_fraction": 0.32064138223339533,
+      "corner_motion_fraction": 0.25969101648345566
+    }
+  },
+  {
+    "source_frame_index": 120,
+    "source_time_seconds": 4.0,
+    "decision": "keyframe",
+    "reason": "Karte erweitert.",
+    "detections": 1,
+    "reference_keyframe": 3,
+    "sharpness": 3908.2268321258944,
+    "registration": {
+      "source_features": 2337,
+      "target_features": 2333,
+      "mutual_ratio_matches": 1582,
+      "fit_matches": 1266,
+      "inliers": 1266,
+      "inlier_ratio": 1.0,
+      "held_out_matches": 316,
+      "source_inlier_spread": 0.629294851077766,
+      "target_inlier_spread": 0.6292944498263002,
+      "area_ratio": 1.0000000798329147,
+      "overlap_fraction": 0.6793585866021737,
+      "inlier_median_error_px": 1.1671432980125136e-05,
+      "inlier_p95_error_px": 4.11901858113266e-05,
+      "held_out_median_error_px": 1.0582991163537443e-05,
+      "held_out_fraction_within_threshold": 1.0
+    },
+    "novelty": {
+      "new_fraction": 0.32064143098842046,
+      "corner_motion_fraction": 0.2596910663397438
+    }
+  },
+  {
+    "source_frame_index": 150,
+    "source_time_seconds": 5.0,
+    "decision": "keyframe",
+    "reason": "Karte erweitert.",
+    "detections": 1,
+    "reference_keyframe": 4,
+    "sharpness": 3692.5543969772834,
+    "registration": {
+      "source_features": 2326,
+      "target_features": 2337,
+      "mutual_ratio_matches": 783,
+      "fit_matches": 627,
+      "inliers": 626,
+      "inlier_ratio": 0.9984051036682615,
+      "held_out_matches": 156,
+      "source_inlier_spread": 0.31671880934169877,
+      "target_inlier_spread": 0.316717772046837,
+      "area_ratio": 1.000002790224291,
+      "overlap_fraction": 0.3587174130642901,
+      "inlier_median_error_px": 2.5603031970350296e-05,
+      "inlier_p95_error_px": 0.00010135991614845014,
+      "held_out_median_error_px": 2.5848145052761646e-05,
+      "held_out_fraction_within_threshold": 1.0
+    },
+    "novelty": {
+      "new_fraction": 0.6412835796072299,
+      "corner_motion_fraction": 0.5193826733378757
+    }
+  }
+]

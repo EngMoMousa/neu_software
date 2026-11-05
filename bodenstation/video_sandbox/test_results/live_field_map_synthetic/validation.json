@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "targets": [
+    {
+      "truth_id": "near",
+      "object_id": "T001",
+      "error_px": 0.04693609974636916,
+      "views": 4,
+      "relative_point": [
+        -10.01835795177891,
+        -0.04319702612315268
+      ]
+    },
+    {
+      "truth_id": "late",
+      "object_id": "T002",
+      "error_px": 0.04932149322320745,
+      "views": 2,
+      "relative_point": [
+        499.95067851127794,
+        -120.00002107147026
+      ]
+    }
+  ],
+  "max_error_px": 0.04932149322320745,
+  "scope": "Known synthetic geometry only; not real bucket, field boundary or GPS accuracy.",
+  "profile_sha256": "622e54c83ca7cc574cc6c568ec84c30b0e3681fd376aba9ccdd030985a73de89",
+  "code_sha256": {
+    "field_mapping.py": "c1f78fb15a2842d87601648ca3b9eb4d5a02fc297763fc4f5b2f8bddef7e8ee4",
+    "live_field_mapping.py": "e148a516ba4e57f347aff37c030f64e6727a0143d610e3da7bbddbbe2812e026",
+    "run_field_mapping_demo.py": "245cb02c169058205886af79e21ab812e182b0e8de6f823d78012046ef1b1d2d"
+  }
+}

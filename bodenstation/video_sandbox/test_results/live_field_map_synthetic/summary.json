@@ -1,0 +1,144 @@
+{
+  "revision": 7,
+  "status": "keyframe",
+  "message": "Karte erweitert.",
+  "stream_id": "synthetic-field-scene",
+  "source_kind": "synthetic_field_scene",
+  "keyframes": 6,
+  "samples": 6,
+  "objects": [
+    {
+      "object_id": "T001",
+      "class_id": "blue_target",
+      "class_label": "Blaues Farbziel",
+      "status": "confirmed",
+      "views": 4,
+      "observation_ids": [
+        "F0-D0",
+        "F30-D0",
+        "F60-D0",
+        "F150-D0"
+      ],
+      "max_observed_scatter_px": 0.00048227248438867924,
+      "map_area_median": 463.0,
+      "semantic_class_verified": false,
+      "anchor_point": [
+        89.98164204822109,
+        100.04319702612315
+      ],
+      "sample_ids": [
+        0,
+        1,
+        2,
+        5
+      ],
+      "relative_point": [
+        -10.01835795177891,
+        -0.04319702612315268
+      ],
+      "canvas_point": [
+        249.9816420482211,
+        101.04319702612315
+      ],
+      "last_seen_source_time": 5.0
+    },
+    {
+      "object_id": "T002",
+      "class_id": "blue_target",
+      "class_label": "Blaues Farbziel",
+      "status": "confirmed",
+      "views": 2,
+      "observation_ids": [
+        "F90-D0",
+        "F120-D0"
+      ],
+      "max_observed_scatter_px": 2.931338699673421e-06,
+      "map_area_median": 466.0010070805438,
+      "semantic_class_verified": false,
+      "anchor_point": [
+        599.9506785112779,
+        220.00002107147026
+      ],
+      "sample_ids": [
+        3,
+        4
+      ],
+      "relative_point": [
+        499.95067851127794,
+        -120.00002107147026
+      ],
+      "canvas_point": [
+        759.9506785112779,
+        221.00002107147026
+      ],
+      "last_seen_source_time": 4.0
+    }
+  ],
+  "origin_anchor": [
+    100.0,
+    100.0
+  ],
+  "origin_canvas": [
+    260.0,
+    101.0
+  ],
+  "canvas_to_anchor": [
+    [
+      1.0,
+      0.0,
+      -160.0
+    ],
+    [
+      0.0,
+      1.0,
+      -1.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "anchor_size": [
+    500,
+    360
+  ],
+  "covered_pixels": 352800,
+  "current_registered": true,
+  "source_frame_index": 150,
+  "source_time_seconds": 5.0,
+  "contour_kind": "observed_image_coverage_only",
+  "field_boundary_verified": false,
+  "georeferenced": false,
+  "coordinate_space": "anchor working pixels; relative x right, y up; orientation of first image",
+  "limitations": "Planar development map. Color candidates, not verified bucket semantics. No metric/GPS scale, field boundary, 3D pose or flight control. Unsampled/rejected areas are not established as mapped.",
+  "configuration": {
+    "sample_seconds": 0.75,
+    "max_width": 640,
+    "max_keyframes": 24,
+    "max_samples": 600,
+    "min_sharpness": 12.0,
+    "min_new_fraction": 0.08,
+    "min_motion_fraction": 0.06,
+    "max_canvas_pixels": 4000000
+  },
+  "registration_configuration": {
+    "feature_limit": 2400,
+    "ratio": 0.75,
+    "ransac_threshold": 3.0,
+    "min_matches": 24,
+    "min_inliers": 16,
+    "min_inlier_ratio": 0.45,
+    "min_spread": 0.04,
+    "min_overlap": 0.25,
+    "max_canvas_pixels": 4000000,
+    "max_canvas_side": 8192,
+    "seed": 20261029
+  },
+  "source_capture_time_available": false,
+  "code_sha256": {
+    "field_mapping.py": "c1f78fb15a2842d87601648ca3b9eb4d5a02fc297763fc4f5b2f8bddef7e8ee4",
+    "object_mapping.py": "04a26265269f38f26a1143e132bea19324018761d1240f5bbcf5268c2ba295ee",
+    "stitching.py": "44c7013b24a6d3492f3514db04b002f70709584c58539a65490392ffb2c1a5ec"
+  }
+}
