@@ -1,5 +1,7 @@
 # Teamarbeit – Änderungen, Stand und nächste Aufgaben
 
+Hallo Mahmoud
+
 Stand: **05.11.2026**. Diese Datei dient als gemeinsamer Einstieg und als
 Arbeitsliste für die weitere Entwicklung. Sie fasst den Entwicklungsstand
 `4bf46ba` zusammen; ausführliche Anleitungen und Prüfnachweise sind unten verlinkt.
