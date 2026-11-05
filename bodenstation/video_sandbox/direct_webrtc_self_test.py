@@ -17,7 +17,7 @@ from websockets.asyncio.client import connect
 import cv2
 import numpy as np
 
-from direct_webrtc import DirectWebRTCReceiver
+from direct_webrtc import DirectWebRTCReceiver, parse_candidate
 from run_live_analysis import BASE
 from run_demo import write_csv
 
@@ -44,6 +44,7 @@ class SyntheticSender:
         self.loop = self.task = self.thread = None
         self.error = None
         self.codec = None
+        self.remote_ice_received = 0
         self.cancel = threading.Event()
 
     def start(self):
@@ -104,6 +105,9 @@ class SyntheticSender:
                     data = json.loads(raw)
                     if data.get("type") == "answer":
                         await peer.setRemoteDescription(RTCSessionDescription(sdp=data["sdp"], type="answer"))
+                    elif data.get("type") == "ice":
+                        await peer.addIceCandidate(parse_candidate(data))
+                        self.remote_ice_received += 1
         finally:
             await peer.close()
 
@@ -158,6 +162,8 @@ def run_test(app, widget, save=True):
         wait_for(lambda: len(widget.classic_frame_records) >= before_hidden+hidden_frames+45)
         if sender.codec != "video/H264" or not widget.classic_measurements:
             raise RuntimeError("H.264 oder bestaetigte Messpunkte fehlen.")
+        if not sender.remote_ice_received:
+            raise RuntimeError("Separate Empfaenger-ICE-Nachrichten fehlen.")
         records = list(widget.classic_frame_records)
         measurements = list(widget.classic_measurements)
         if any(row["source_kind"] != "jetson_webrtc_direct" or row["time_kind"] != "webrtc_rtp_presentation_time" for row in records):
@@ -171,6 +177,7 @@ def run_test(app, widget, save=True):
             measurements=len(measurements), frames_while_window_hidden=hidden_frames,
             sender_restart_new_stream=widget.active_stream != first_stream,
             stale_stream_removes_current_point=True, early_string_ice_tested=True,
+            separate_receiver_ice_received=sender.remote_ice_received,
             bridge=widget.store.status(), limitations="No Jetson hardware, GStreamer 1.14 sender, Tailscale/mobile link, real target accuracy or capture latency tested.")
         if save:
             output = BASE/"test_results/direct_jetson_webrtc"

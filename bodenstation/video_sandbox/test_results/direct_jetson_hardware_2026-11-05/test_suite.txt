@@ -1,0 +1,24 @@
+Pruefe test_calibration_ui
+Pruefe test_classic_pipeline
+Pruefe test_classic_tracking
+Pruefe test_direct_webrtc
+Pruefe test_hull_refinement
+Pruefe test_live_analysis
+Pruefe test_live_diagnostics
+Pruefe test_map_quality
+Pruefe test_native_camera
+Pruefe test_object_mapping
+Pruefe test_planar_calibration
+Pruefe test_reference_dialog
+Pruefe test_reference_evaluation
+Pruefe test_stitching
+Pruefe test_transfer_protocol
+Pruefe test_video_keyframes
+{
+  "tests": 163,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "modules": 16,
+  "failed_modules": []
+}

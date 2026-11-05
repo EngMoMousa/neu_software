@@ -1,10 +1,97 @@
 # Jetson-Liveanalyse ohne Browser
 
+## Erfolgreicher Hardwaretest am 05.11.2026
+
+**Direktes Livebild vom echten Jetson auf dem Mac bestaetigt.** Nach den
+beiden unten beschriebenen Kompatibilitaetskorrekturen meldet das Mac-
+Protokoll um 10:26:25 Uhr `ICE completed`, abgeschlossenen DTLS-Handshake,
+`connection_state=connected` und das erste direkt dekodierte Bild mit
+640 × 480 Pixeln. Der Benutzer bestaetigt: „Livebild ist sichtbar“.
+1.407 Bilder wurden dekodiert und 914 von der Analyse verarbeitet.
+Der anschliessende Stillstand ist durch den vom Benutzer bestaetigten
+bewussten Senderstopp erklaert.
+
+Das ist ein erfolgreicher kurzer Hardwarelauf mit Kamera und Tailscale,
+noch kein kontrollierter Dauer-, Latenz- oder Zielgenauigkeitstest.
+Aktive Raten-Stichproben zeigen 18,41 bis 20,22 angenommene Analysebilder/s.
+916 Stichproben wurden angenommen, 914 verarbeitet und zwei wartende
+Zwischenbilder durch neuere ersetzt. Der ausgewaehlte Video-ICE-Pfad wurde
+nicht gesondert protokolliert; ein DERP-Ping allein beweist keinen DERP-
+Videopfad. Die vollstaendigen 163 Tests bestehen jetzt mit getrennten
+Prozessen fuer alle 16 Testmodule. Der vorherige gemeinsame Qt-Testabbau
+war nach erfolgreichen Assertions abgestuerzt; Aufraeumfehler eines
+einzelnen Moduls werden vom neuen Runner weiterhin als Fehler gewertet.
+
+Belege: [Hardware-Zusammenfassung](video_sandbox/test_results/direct_jetson_hardware_2026-11-05/summary.json),
+[Verbindungsereignisse der drei Versuche](video_sandbox/test_results/direct_jetson_hardware_2026-11-05/connection_evidence.json),
+[Testvalidierung](video_sandbox/test_results/direct_jetson_hardware_2026-11-05/validation.json).
+
+### ICE-Kompatibilitaet
+
+Beim ersten echten Aufbau bestehen Kamera-/Encoder-Vortest und Signaling:
+Jetson meldet `Answer accepted`, waehrend der direkte Mac-Empfaenger bei
+`connecting` bleibt und keine Bilder dekodiert. Der Mac ist ueber
+`100.89.99.65` erreichbar, der Jetson ueber `100.64.225.27`; Tailscale-Ping
+antwortet ueber DERP. Dies bestaetigt noch keinen WebRTC-Videopfad.
+
+Eine Kompatibilitaetsluecke im Mac-Empfaenger wurde korrigiert: Die von
+aiortc gesammelten ICE-Kandidaten standen bisher nur in der SDP-Antwort.
+Der GStreamer-1.14-Sender braucht sie als separate `type=ice`-Nachrichten
+fuer seinen vorhandenen `add-ice-candidate`-Pfad. Der Empfaenger sendet
+jetzt zuerst die Antwort ohne eingebettete Kandidaten, danach jeden
+Kandidaten mit dem passenden `sdpMLineIndex`. Die lokale aiortc-Beschreibung
+bleibt vollstaendig. Es ist kein geaenderter Jetson-Sender erforderlich.
+
+Quellnachweis: [GStreamer 1.14.5, add-ice-candidate und set-description](https://github.com/GStreamer/gst-plugins-bad/blob/1.14.5/ext/webrtc/gstwebrtcbin.c),
+spaetere [webrtcbin-Erweiterungen, Folie 3](https://indico.freedesktop.org/event/5/contributions/276/attachments/103/161/2023%20GStreamer%20WebRTC%20-%20The%20Quadrennium%20Update.pdf).
+
+Zusaetzliche Protokolleintraege: `WEBRTC_LOCAL_ICE` fuer die Zahl separat
+gesendeter Adressen, `WEBRTC_REMOTE_ICE` fuer angewendete Jetson-Adressen
+und `WEBRTC_ICE_STATE` fuer den ICE-Verbindungszustand. Der synthetische
+H.264-Gegensender verarbeitet jetzt auch explizite Empfaenger-ICE-Nachrichten.
+
+Der anschliessende Hardwareversuch bestaetigt `ICE connected` am Jetson
+und `ice_connection_state=completed` am Mac. Danach scheitert der
+Peer-Verbindungsaufbau weiterhin, bei null dekodierten Bildern. Damit ist
+die ICE-Korrektur wirksam, der Videolauf aber noch nicht bestaetigt.
+
+Als naechste Kompatibilitaetskorrektur antwortet der Mac auf ein
+`setup:actpass`-Angebot mit der DTLS-Serverrolle (`setup:passive`). Der
+bisherige aiortc-Standard war die Clientrolle; dessen ECDSA-Cipherauswahl
+kann nicht mit einem RSA-Serverzertifikat des alten GStreamer zusammenpassen.
+Die Rollenwahl verwendet die vorhandene ECDSA-Identitaet des Mac. Fest
+vorgegebene Gegenstellenrollen bleiben erhalten. Hinweise zur bekannten
+GStreamer/aiortc-Konstellation:
+[Upstream-Diskussion](https://github.com/aiortc/aiortc/pull/1392).
+
+`WEBRTC_DTLS_ROLE` protokolliert die Antwortrolle; `WEBRTC_DTLS` uebernimmt
+gezielt Handshake-Ergebnis und Fehler aus der aiortc-DTLS-Diagnose.
+Elf direkte Empfangstests einschliesslich echtem lokalem H.264, separatem
+ICE in beide Richtungen, ausgeblendetem Fenster und Senderneustart bestehen.
+Der anschliessende echte Videolauf ist oben dokumentiert und vom Benutzer
+bestaetigt. Der Handshake verwendet im Mac-Protokoll die Serverrolle und
+das ausgehandelte Profil `SRTP_AES128_CM_SHA1_80`.
+
+Nach einer Empfaengerkorrektur: Mac-Analyse neu starten, Bereitschaft
+abwarten und den Jetson-Sender mit `RECEIVER_ID=pcB-direct` neu starten.
+Um das Gleichheitszeichen darf kein Leerzeichen stehen:
+
+```bash
+cd ~/Desktop/jetson/sender
+RECEIVER_ID=pcB-direct bash start_browser_stream.sh
+```
+
+`RECEIVER_ID =pcB-direct ...` fuehrt zu `command not found`, weil Bash
+dann `RECEIVER_ID` als Programmnamen behandelt.
+
+## Urspruenglicher lokaler Nachweis
+
 Stand: 29.10.2026. Der Mac kann den vorhandenen Jetson-WebRTC-Strom jetzt
 direkt im Analyseprogramm empfangen. Der Browser ist an diesem Weg nicht
 beteiligt. Damit entfaellt die Bilduebergabe, die bei ausgeblendetem
 VS-Code-Browser im bisherigen Versuch auf etwa 1 bis 2 Bilder/s sank.
-**Lokal mit echtem H.264 und WebRTC geprueft; der Test am Jetson steht noch aus.**
+**Historischer Ausgangsstand: damals lokal mit H.264 und WebRTC geprueft.
+Die spaetere Hardwarebestaetigung vom 05.11. steht oben.**
 
 ```text
 Jetson-Kamera → H.264/WebRTC → direkter Mac-Empfaenger → klassische Analyse → Pixelkarte

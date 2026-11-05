@@ -1,0 +1,116 @@
+{
+  "date": "2026-11-05",
+  "status": "short_real_video_run_confirmed",
+  "synthetic": false,
+  "sender": {
+    "device": "Jetson mb-desktop",
+    "camera": "USB /dev/video0",
+    "gstreamer": "1.14.5",
+    "raw_format": "YUY2",
+    "size": [
+      640,
+      480
+    ],
+    "configured_camera_fps": 30,
+    "encoder": "x264enc",
+    "receiver_id": "pcB-direct",
+    "evidence": "User-provided Jetson terminal photographs; camera/encoder/RTP preflight processes 30 frames."
+  },
+  "receiver": {
+    "first_video_time": "2026-11-05T10:26:25.911+01:00",
+    "source_kind": "jetson_webrtc_direct",
+    "decoded_frames": 1407,
+    "accepted": 916,
+    "processed": 914,
+    "overwritten": 2,
+    "expired": 0,
+    "rejected": 0,
+    "skipped_media_clock": 0,
+    "size": [
+      640,
+      480
+    ],
+    "dtls_answer_role": "passive/server",
+    "srtp_profile": "SRTP_AES128_CM_SHA1_80",
+    "last_rtp_stats": {
+      "packets_received": 10097,
+      "packets_lost": 0
+    }
+  },
+  "rate_samples": [
+    {
+      "time": "2026-11-05T10:26:30.361+01:00",
+      "receive_fps": 20.16,
+      "processed": 88,
+      "processing_ms_mean": 11.05
+    },
+    {
+      "time": "2026-11-05T10:26:35.379+01:00",
+      "receive_fps": 18.51,
+      "processed": 183,
+      "processing_ms_mean": 10.95
+    },
+    {
+      "time": "2026-11-05T10:26:40.389+01:00",
+      "receive_fps": 20.22,
+      "processed": 283,
+      "processing_ms_mean": 10.89
+    },
+    {
+      "time": "2026-11-05T10:26:45.400+01:00",
+      "receive_fps": 18.41,
+      "processed": 380,
+      "processing_ms_mean": 10.9
+    },
+    {
+      "time": "2026-11-05T10:26:50.409+01:00",
+      "receive_fps": 19.59,
+      "processed": 479,
+      "processing_ms_mean": 10.63
+    },
+    {
+      "time": "2026-11-05T10:26:55.416+01:00",
+      "receive_fps": 20.19,
+      "processed": 575,
+      "processing_ms_mean": 10.65
+    },
+    {
+      "time": "2026-11-05T10:27:00.422+01:00",
+      "receive_fps": 19.92,
+      "processed": 673,
+      "processing_ms_mean": 10.68
+    },
+    {
+      "time": "2026-11-05T10:27:05.422+01:00",
+      "receive_fps": 20.0,
+      "processed": 770,
+      "processing_ms_mean": 10.46
+    },
+    {
+      "time": "2026-11-05T10:27:10.426+01:00",
+      "receive_fps": 19.98,
+      "processed": 867,
+      "processing_ms_mean": 10.69
+    }
+  ],
+  "fixes": [
+    "Send answer ICE candidates as separate legacy signaling messages after SDP answer.",
+    "Choose DTLS server answer role for actpass offers; retain peer fingerprints and cipher policy."
+  ],
+  "user_confirmation": {
+    "live_picture": "Livebild ist sichtbar",
+    "stop_reason": "Sender wurde gestoppt"
+  },
+  "limitations": [
+    "Short hardware run, not a controlled sustained-uptime test.",
+    "No measured sensor-to-display latency or real target-position accuracy.",
+    "Rate samples describe locally accepted analysis frames, not known hardware capture timing.",
+    "Tailscale signaling/reachability confirmed; selected video ICE candidate pair was not recorded.",
+    "Last RTP counters are a snapshot, not an independent loss audit."
+  ],
+  "code_sha256": {
+    "direct_webrtc.py": "b09d196cb0d85bd8b886d9f2177d0464eca74b193863377e23a65ac35fb14255",
+    "direct_webrtc_self_test.py": "06ff5b6ba5b20b2889b446291450086a43c8ae0be5cc62197b2851e7745fa81d",
+    "run_live_analysis.py": "1b4a54b5dec706f81bb2a0e368706e6928997e7c7df04c1beeba4b4ec57990de"
+  }
+}

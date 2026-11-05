@@ -1,5 +1,12 @@
 # USB-Kamera des Jetson im Mac-Browser anzeigen
 
+**05.11.2026: Echter Jetson-Empfang direkt in der Analyse bestaetigt.**
+Der [direkte Weg](JETSON_DIREKT.md) funktioniert nach Anpassung der ICE-
+Nachrichten und DTLS-Rolle mit GStreamer 1.14: 1.407 Bilder dekodiert,
+914 analysiert; Benutzer bestaetigt Livebild und anschliessenden Senderstopp.
+Mac: `bash start_jetson_analysis.sh`; Jetson:
+`RECEIVER_ID=pcB-direct bash start_browser_stream.sh`. Dauerlauf noch offen.
+
 **Kartenqualitaet offline pruefen:** [Separate Bildreferenzen fuer Boden und Lampen](video_sandbox/MAP_QUALITY.md).
 Start im Sandboxordner: `bash run_map_quality.sh --show`. Die Ansicht zeigt
 Rohbilder und Kartenabweichungen, ohne einen Liveempfang oder Flug zu benoetigen.
@@ -25,7 +32,7 @@ Die vollstaendige Aufgabenstellung und die weiteren Schritte stehen im
 Start auf dem Mac mit `bash start_jetson_analysis.sh` in `video_sandbox`,
 danach auf dem Jetson mit `RECEIVER_ID=pcB-direct bash start_browser_stream.sh`.
 H.264/WebRTC und ausgeblendetes Analysefenster sind lokal geprueft;
-der Versuch am echten Jetson steht noch aus. Der folgende Browserweg bleibt
+der kurze echte Jetson-Lauf ist seit 05.11. ebenfalls bestaetigt. Der folgende Browserweg bleibt
 als Vergleich erhalten.
 
 **Zu Hause ohne Jetson:** [Mac-Kamera mit derselben Liveanalyse testen](MAC_KAMERA_TEST.md).

@@ -1,6 +1,6 @@
 # Arbeitsplan: Kartierung von Objekten in einer Umgebung
 
-Stand: 03.11.2026. Massgeblich ist die vom Benutzer genannte Aufgabenstellung:
+Stand: 05.11.2026. Massgeblich ist die vom Benutzer genannte Aufgabenstellung:
 
 1. Luftaufnahmen zu einer Umgebungskarte zusammenfuehren (Stitching).
 2. Unterschiedliche Objekte auf der Umgebungskarte erkennen.
@@ -21,7 +21,7 @@ Objektzuordnung. Der reale Flugteil bleibt zurueckgestellt.
 
 | Teil | Stand |
 |---|---|
-| Bildempfang und Analyse | Mac-Kamera direkt vom Benutzer als fluessig bestaetigt. Jetson-Empfang ohne Browser lokal mit echtem H.264/WebRTC geprueft; echter Jetson-/Tailscale-Test noch offen. |
+| Bildempfang und Analyse | Direkter Empfang vom echten Jetson ueber Tailscale am 05.11. bestaetigt: 1.407 dekodierte, 914 analysierte Bilder; anschliessend bewusster Senderstopp. ICE-Nachrichten und DTLS-Rollenwahl fuer GStreamer 1.14 angepasst. Dauerlauf und Zielgenauigkeit offen. |
 | Stitching | Automatische Schluesselbildauswahl ergaenzt. Feld und Parkplatz zu Pixelkarten zusammengesetzt; Gewaechshaus-Schraegblick mit/ohne Beschnitt als problematischer Vergleich, Wasserclip abgewiesen. Noch kein Orthofoto oder GPS-Bezug. |
 | Objekterkennung | Blaue und rote Farbkandidaten werden in Quellbildern erkannt, auf die gemeinsame Karte projiziert und zu IDs zusammengefuehrt. Fuenf bekannte synthetische Ziele geprueft; echte Eimerklassen und Realwelt-Fehlerraten noch offen. |
 | Positionsbestimmung | Pixelmesspunkte und Transformationsmatrizen ausgewaehlter Aufnahmen zur gemeinsamen Karte vorhanden. Reale Boden-/GPS-Genauigkeit noch nicht nachgewiesen. |

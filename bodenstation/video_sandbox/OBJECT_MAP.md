@@ -103,8 +103,10 @@ Automatische Pruefung im Sandboxordner:
 140 Tests bestanden, Prozess mit Status 0 beendet. Pruefprotokoll und
 Wiederholungsnachweis: [Validierung](test_results/object_map_validation/summary.json).
 
-Der Runner fuehrt alle Sandboxtests aus und zerstoert die gemeinsame Qt-
-Testanwendung vor der Python-Finalisierung. Beim direkten `unittest discover`
+Seit 05.11. fuehrt der Runner jedes Testmodul in einem eigenen Prozess aus
+und zerstoert dessen Qt-Testanwendung vor der Python-Finalisierung. Der
+vollstaendige aktuelle Lauf besteht mit 163 Tests in 16 Modulen ohne
+Fehler oder uebersprungene Tests. Beim direkten `unittest discover`
 wurde nach 140 erfolgreichen Testfaellen ein Absturz beim spaeten Zerstoeren
 alter Qt-Listenelemente beobachtet. Die neue Objektkarten-App hat ihre
 separaten GUI-Prueflaeufe sauber beendet.

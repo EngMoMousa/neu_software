@@ -7,6 +7,17 @@ weggelassen: Videos, Aufnahmen, Modellgewichte, virtuelle Umgebungen,
 
 Erzeugt mit [make_uebergabe.py](make_uebergabe.py).
 
+## Echter direkter Jetson-Empfang bestaetigt (05.11.2026)
+
+Der [Hardwaretest](bodenstation/JETSON_DIREKT.md) mit GStreamer 1.14.5,
+USB-Kamera und Tailscale liefert jetzt direkt Bilder in die Mac-Analyse.
+Zwei Mac-Korrekturen waren erforderlich: ICE-Kandidaten als separate
+Nachrichten und DTLS-Serverrolle bei einem actpass-Angebot.
+1.407 Bilder dekodiert, 914 analysiert; Livebild und anschliessender
+bewusster Senderstopp vom Benutzer bestaetigt. Aktive Raten-Stichproben
+liegen bei etwa 18,4 bis 20,2 Analysebildern/s. Kein Dauer- oder
+Hardware-Latenznachweis. Auf dem Jetson ist kein neuer Senderordner noetig.
+
 ## Qualitaetspruefung an Bildreferenzen (03.11.2026)
 
 Der [Bildreferenzvergleich](bodenstation/video_sandbox/MAP_QUALITY.md)
@@ -61,7 +72,8 @@ ohne Browser-/JPEG-Bildbruecke an dieselbe Liveanalyse. Mac-Start:
 Senderordner. Es genuegt der Signaling-Dienst auf 8080. Das bisherige
 Senderprogramm bleibt unveraendert. Lokaler H.264-/WebRTC-/Node-/Qt-Test
 einschliesslich ausgeblendetem Fenster und Senderneustart bestanden;
-Jetson-Hardware und Tailscale/LTE sind noch zu pruefen.
+Der kurze echte Jetson-/Tailscale-Lauf ist inzwischen bestaetigt;
+kontrollierter Dauerbetrieb und reale Zielgenauigkeit stehen noch aus.
 
 ## Heimtest mit der Mac-Kamera
 

@@ -11,7 +11,15 @@ neu_software/
     sender/
 ```
 
-## Aktueller Schwerpunkt (03.11.2026)
+## Aktueller Schwerpunkt (05.11.2026)
+
+**Echter Jetson-Liveempfang direkt in der Analyse bestaetigt:** Nach zwei
+Kompatibilitaetskorrekturen am Mac (separate ICE-Nachrichten und passive
+DTLS-Antwortrolle fuer GStreamer 1.14) funktioniert der Hardwareaufbau ueber
+Tailscale. Benutzer bestaetigt das Livebild; Protokoll: 1.407 dekodierte und
+914 analysierte Bilder, danach bewusster Senderstopp. Dauerlauf und echte
+Zielgenauigkeit bleiben offen. Startablauf und Befunde:
+[Jetson direkt](bodenstation/JETSON_DIREKT.md).
 
 **Kartenqualitaet getrennt nach Boden und erhoehten Objekten:** Der neue
 [Bildreferenzvergleich](bodenstation/video_sandbox/MAP_QUALITY.md) zeigt
@@ -50,7 +58,8 @@ verarbeitet den H.264-Strom im Analyseprogramm. Start auf dem Mac mit
 `bash start_jetson_analysis.sh`; den vorhandenen Sender mit
 `RECEIVER_ID=pcB-direct bash start_browser_stream.sh` starten. Lokal sind echte
 H.264-/WebRTC-Uebertragung, Weiterverarbeitung bei ausgeblendetem Fenster und
-Senderneustart geprueft. Der Test am echten Jetson steht noch aus.
+Senderneustart geprueft. Der kurze echte Jetson-Lauf ist inzwischen ebenfalls
+bestaetigt; ein kontrollierter Dauerlauf steht noch aus.
 
 **Heimtest ohne Jetson:** Die [Mac-Kamera](bodenstation/MAC_KAMERA_TEST.md)
 speist dieselbe Liveanalyse jetzt ohne Browser: `bash start_mac_camera.sh`
@@ -98,9 +107,9 @@ speicherbare Profile und Bodenkoordinaten im Export. Ein kompletter
 synthetischer Durchlauf mit bekanntem Massstab ist ausgefuehrt; fuer die
 Internetvideos bleiben die Werte ohne vermessene Referenzen in Pixeln.
 Bedienung und Nachweis: [Kalibrierung](bodenstation/video_sandbox/KALIBRIERUNG.md).
-Video-Sandbox: 160 automatische Tests einschliesslich Bildreferenzvergleich, automatischer Bildauswahl, Objektkartierung, Stitching und direktem WebRTC-Empfang
+Video-Sandbox: 163 automatische Tests einschliesslich Bildreferenzvergleich, automatischer Bildauswahl, Objektkartierung, Stitching und direktem WebRTC-Empfang
 (mit installierten Empfangsabhaengigkeiten) und 38 Signaling-/Browser-Tests aktuell
-bestanden. Vollstaendiger Sandboxlauf mit geordnetem Qt-Testabbau:
+bestanden. Vollstaendiger Sandboxlauf mit getrennten Prozessen fuer alle 16 Testmodule und geordnetem Qt-Testabbau:
 `.venv/bin/python -X faulthandler run_tests.py`. Die zehn Tests fuer Jetson-Pipeline und Sender-Callbacks waren
 zuvor bestanden; der Sender bleibt bei der Mac-Kamera-Erweiterung unveraendert.
 

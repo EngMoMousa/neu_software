@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import logging
 import math
 import re
 import threading
@@ -27,6 +28,51 @@ def parse_candidate(data):
     return candidate
 
 
+def split_answer_ice(sdp):
+    """GStreamer 1.14 needs explicit ICE messages instead of candidates inside SDP."""
+    lines, candidates = [], []
+    mline = -1
+    for line in sdp.splitlines():
+        if line.startswith("m="):
+            mline += 1
+        if line.startswith("a=candidate:"):
+            if mline < 0:
+                raise ValueError("ICE-Kandidat ohne Medienabschnitt.")
+            data = dict(candidate=line[2:],sdpMLineIndex=mline)
+            parse_candidate(data)
+            candidates.append(data)
+        elif line != "a=end-of-candidates":
+            lines.append(line)
+    return "\r\n".join(lines)+"\r\n", candidates
+
+
+def prefer_dtls_server(answer, offer_sdp):
+    """Answer actpass offers as DTLS server using our existing ECDSA certificate.
+
+    Old GStreamer uses an RSA certificate when acting as DTLS server, while
+    aiortc 1.13's client cipher list only offers ECDSA authentication.
+    Role negotiation avoids changing cipher/security policy or fingerprints.
+    """
+    offer_sections = offer_sdp.split("\nm=")
+    answer_sections = answer.sdp.split("\nm=")
+    for index in range(1,min(len(offer_sections),len(answer_sections))):
+        if "a=setup:actpass" in offer_sections[index]:
+            answer_sections[index] = answer_sections[index].replace("a=setup:active", "a=setup:passive")
+    return RTCSessionDescription(sdp="\nm=".join(answer_sections), type=answer.type)
+
+
+class DTLSDiagnostics(logging.Handler):
+    def __init__(self, diagnostics):
+        super().__init__()
+        self.diagnostics = diagnostics
+
+    def emit(self, record):
+        message = record.getMessage()
+        if "DTLS handshake" in message:
+            self.diagnostics.record("WEBRTC_DTLS", message,
+                                    "ERROR" if "failed" in message else "INFO")
+
+
 class WebRTCSession:
     def __init__(self, store, send, sender_id="pcA", target_fps=20, peer_factory=None):
         self.store, self.send, self.sender_id, self.target_fps = store, send, sender_id, target_fps
@@ -34,6 +80,8 @@ class WebRTCSession:
         self.peer = None
         self.pending_ice = []
         self.readers = set()
+        self.dtls_handler = None
+        self.dtls_log_level = None
 
     async def accept(self, data):
         if not isinstance(data, dict):
@@ -48,6 +96,11 @@ class WebRTCSession:
             self.pending_ice = []
             peer = self.peer_factory()
             self.peer = peer
+            logger = logging.getLogger("aiortc.rtcdtlstransport")
+            self.dtls_log_level = logger.level
+            self.dtls_handler = DTLSDiagnostics(self.store.diagnostics)
+            logger.addHandler(self.dtls_handler)
+            logger.setLevel(logging.DEBUG)
             self.store.camera_state("connecting")
             self.store.transport_report(connection_state="new", decoded_frames=0, skipped_media_clock=0,
                                         last_media_time_seconds=None, packets_received=None, packets_lost=None)
@@ -76,19 +129,36 @@ class WebRTCSession:
                 if state == "failed":
                     self.store.camera_state("error", "WebRTC-Verbindung fehlgeschlagen. Tailscale pruefen; Empfang und danach Jetson-Sender neu starten.")
 
+            @peer.on("iceconnectionstatechange")
+            async def ice_changed():
+                if self.peer is peer:
+                    state = peer.iceConnectionState
+                    self.store.transport_report(ice_connection_state=state)
+                    self.store.diagnostics.record("WEBRTC_ICE_STATE", "Direkte ICE-Verbindung: "+state, ice_connection_state=state)
+
             await peer.setRemoteDescription(RTCSessionDescription(sdp=sdp, type="offer"))
             for candidate in early:
                 await peer.addIceCandidate(candidate)
             answer = await peer.createAnswer()
+            answer = prefer_dtls_server(answer,sdp)
             await peer.setLocalDescription(answer)
-            await self.send(dict(to=self.sender_id, type="answer", sdp=peer.localDescription.sdp))
+            answer_sdp, candidates = split_answer_ice(peer.localDescription.sdp)
+            await self.send(dict(to=self.sender_id, type="answer", sdp=answer_sdp))
+            for candidate in candidates:
+                await self.send(dict(to=self.sender_id, type="ice", **candidate))
             self.store.diagnostics.record("WEBRTC_ANSWER", "Videoantwort an Jetson gesendet. Warte auf dekodierte Bilder.")
+            self.store.diagnostics.record("WEBRTC_LOCAL_ICE", "Verbindungsadressen separat an Jetson gesendet (GStreamer-1.14-Kompatibilitaet).",
+                                          candidates_sent=len(candidates))
+            self.store.diagnostics.record("WEBRTC_DTLS_ROLE", "DTLS-Antwortrolle fuer Jetson ausgehandelt.",
+                                          setup_roles=[line for line in answer_sdp.splitlines() if line.startswith("a=setup:")])
         elif kind == "ice":
             candidate = parse_candidate(data)
             if candidate is None:
                 return
             if self.peer and self.peer.remoteDescription:
                 await self.peer.addIceCandidate(candidate)
+                self.store.diagnostics.record("WEBRTC_REMOTE_ICE", "Jetson-Verbindungsadresse angewendet.",
+                                              candidate_type=candidate.type, address=candidate.ip, port=candidate.port)
             elif len(self.pending_ice) < 128:
                 self.pending_ice.append(candidate)
             else:
@@ -160,6 +230,11 @@ class WebRTCSession:
             await asyncio.gather(*tasks, return_exceptions=True)
         if peer:
             await peer.close()
+        if self.dtls_handler:
+            logger = logging.getLogger("aiortc.rtcdtlstransport")
+            logger.removeHandler(self.dtls_handler)
+            logger.setLevel(self.dtls_log_level)
+            self.dtls_handler = None
         self.pending_ice = []
 
 

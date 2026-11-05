@@ -22,7 +22,7 @@ if AVAILABLE:
     import av
     from aiortc import RTCSessionDescription
     from aiortc.mediastreams import MediaStreamError
-    from direct_webrtc import DirectWebRTCReceiver, WebRTCSession, parse_candidate
+    from direct_webrtc import DirectWebRTCReceiver, WebRTCSession, parse_candidate, split_answer_ice, prefer_dtls_server
 
 
 class FakePeer:
@@ -58,7 +58,7 @@ class DirectProtocolTests(unittest.IsolatedAsyncioTestCase):
         await session.accept(dict(type="ice", candidate="candidate:1 1 UDP 2122260223 127.0.0.1 34567 typ host", sdpMLineIndex=0))
         await session.accept(dict(type="offer", sdp="test-offer"))
         self.assertEqual(peers[0].candidates[0].sdpMLineIndex, 0)
-        self.assertEqual(messages[0], dict(to="pcA", type="answer", sdp="test-answer"))
+        self.assertEqual(messages[0], dict(to="pcA", type="answer", sdp="test-answer\r\n"))
         await session.accept(dict(type="offer", sdp="new-offer"))
         self.assertTrue(peers[0].closed)
         await session.close()
@@ -75,6 +75,40 @@ class DirectProtocolTests(unittest.IsolatedAsyncioTestCase):
         await session.accept(dict(type="offer", sdp="test-offer"))
         self.assertEqual(peer.localDescription.type, "answer")
         await session.close()
+
+    async def test_legacy_sender_receives_answer_before_separate_candidates(self):
+        sdp = ("v=0\r\nm=video 1234 UDP/TLS/RTP/SAVPF 96\r\na=mid:video0\r\n"
+               "a=candidate:1 1 UDP 2122260223 100.89.99.65 34567 typ host\r\n"
+               "a=end-of-candidates\r\n")
+        class GatheredPeer(FakePeer):
+            async def setLocalDescription(self, _):
+                self.localDescription = RTCSessionDescription(sdp=sdp,type="answer")
+        messages=[]
+        async def send(data):messages.append(data)
+        session=WebRTCSession(LatestFrames(input_mode="jetson-webrtc"),send,peer_factory=GatheredPeer)
+        await session.accept(dict(type="offer",sdp="test-offer"))
+        self.assertEqual([m['type'] for m in messages],['answer','ice'])
+        self.assertNotIn('a=candidate:',messages[0]['sdp'])
+        self.assertNotIn('a=end-of-candidates',messages[0]['sdp'])
+        self.assertEqual(messages[1],dict(to='pcA',type='ice',candidate='candidate:1 1 UDP 2122260223 100.89.99.65 34567 typ host',sdpMLineIndex=0))
+        await session.close()
+
+    async def test_candidate_media_indices_survive_sdp_extraction(self):
+        sdp=('v=0\nm=audio 9 UDP/TLS/RTP/SAVPF 0\na=mid:audio\n'
+             'm=video 9 UDP/TLS/RTP/SAVPF 96\na=mid:video\n'
+             'a=candidate:2 1 UDP 2122260223 100.89.99.65 45678 typ host\na=end-of-candidates\n')
+        answer,candidates=split_answer_ice(sdp)
+        self.assertEqual(candidates[0]['sdpMLineIndex'],1)
+        self.assertIn('a=mid:video',answer)
+        self.assertNotIn('a=candidate:',answer)
+
+    async def test_dtls_server_preference_only_changes_role_for_actpass_offer(self):
+        answer=RTCSessionDescription(sdp='v=0\r\nm=video 9 UDP/TLS/RTP/SAVPF 96\r\na=setup:active\r\na=fingerprint:sha-256 unchanged\r\n',type='answer')
+        offer='v=0\r\nm=video 9 UDP/TLS/RTP/SAVPF 96\r\na=setup:actpass\r\n'
+        updated=prefer_dtls_server(answer,offer)
+        self.assertIn('a=setup:passive',updated.sdp)
+        self.assertIn('a=fingerprint:sha-256 unchanged',updated.sdp)
+        self.assertEqual(prefer_dtls_server(answer,offer.replace('actpass','passive')).sdp,answer.sdp)
 
     async def test_frames_with_missing_or_repeated_rtp_time_are_skipped_and_reader_drains(self):
         store = LatestFrames(input_mode="jetson-webrtc")

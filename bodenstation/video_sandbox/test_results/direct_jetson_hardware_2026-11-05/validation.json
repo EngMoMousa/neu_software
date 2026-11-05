@@ -1,0 +1,23 @@
+{
+  "sandbox_suite": {
+    "tests": 163,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "modules": 16,
+    "failed_modules": [],
+    "exit_code": 0,
+    "module_process_isolation": true
+  },
+  "direct_receiver_tests": {
+    "tests": 11,
+    "exit_code": 0
+  },
+  "prior_shared_process_run": {
+    "tests": 163,
+    "assertions_successful": true,
+    "exit_code": 139,
+    "failure": "PySide Qt cleanup crash at QApplication.shutdown; replaced by module process isolation."
+  },
+  "hardware_summary_sha256": "bef50a419d5e32f7f692a5a9fbcbb760901640edd55819a31d0674c5e5cd2735"
+}

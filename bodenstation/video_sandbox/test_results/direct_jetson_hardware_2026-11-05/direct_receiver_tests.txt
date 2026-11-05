@@ -1,0 +1,17 @@
+test_candidate_media_indices_survive_sdp_extraction (test_direct_webrtc.DirectProtocolTests) ... ok
+test_dtls_server_preference_only_changes_role_for_actpass_offer (test_direct_webrtc.DirectProtocolTests) ... ok
+test_early_jetson_string_ice_is_applied_and_answer_is_addressed_to_sender (test_direct_webrtc.DirectProtocolTests) ... ok
+test_frames_with_missing_or_repeated_rtp_time_are_skipped_and_reader_drains (test_direct_webrtc.DirectProtocolTests) ... ok
+test_invalid_signaling_does_not_prevent_a_later_valid_offer (test_direct_webrtc.DirectProtocolTests) ... ok
+test_legacy_sender_receives_answer_before_separate_candidates (test_direct_webrtc.DirectProtocolTests) ... ok
+test_bad_addresses_ids_and_wrong_input_mode_are_rejected (test_direct_webrtc.DirectReceiverTests) ... ok
+test_browser_input_is_blocked_and_raw_frames_retain_rtp_provenance (test_direct_webrtc.DirectReceiverTests) ... ok
+test_stop_cancels_signaling_connection_or_retry_without_waiting_for_network_timeout (test_direct_webrtc.DirectReceiverTests) ... ok
+test_real_h264_webrtc_node_and_qt_keep_processing_hidden_and_resume_after_sender_restart (test_direct_webrtc.DirectWidgetTests) ... ok
+test_same_tracker_exports_direct_source_rtp_clock_and_no_browser_or_jpeg_claim (test_direct_webrtc.DirectWidgetTests) ... qt.qpa.fonts: Populating font family aliases took 200 ms. Replace uses of missing font family "Segoe UI" with one that exists to avoid this cost. 
+ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 9.939s
+
+OK

@@ -1,0 +1,427 @@
+[
+  {
+    "attempt": 1,
+    "session_started": "2026-11-05T10:00:05.998+01:00",
+    "events": [
+      {
+        "sequence": 159,
+        "time": "2026-11-05T10:11:13.161+01:00",
+        "monotonic": 668.214181,
+        "level": "INFO",
+        "code": "WEBRTC_OFFER",
+        "message": "Jetson-Angebot empfangen; direkte Videoverbindung wird ausgehandelt.",
+        "details": {}
+      },
+      {
+        "sequence": 160,
+        "time": "2026-11-05T10:11:13.221+01:00",
+        "monotonic": 668.274223,
+        "level": "INFO",
+        "code": "WEBRTC_ANSWER",
+        "message": "Videoantwort an Jetson gesendet. Warte auf dekodierte Bilder.",
+        "details": {}
+      },
+      {
+        "sequence": 161,
+        "time": "2026-11-05T10:11:13.263+01:00",
+        "monotonic": 668.316016,
+        "level": "INFO",
+        "code": "WEBRTC_STATE",
+        "message": "Direkte WebRTC-Verbindung: connecting",
+        "details": {
+          "connection_state": "connecting"
+        }
+      }
+    ],
+    "last_metrics": {
+      "sequence": 236,
+      "time": "2026-11-05T10:17:20.649+01:00",
+      "monotonic": 1035.70033,
+      "level": "INFO",
+      "code": "PIPELINE_METRICS",
+      "message": "Empfang und Verarbeitung: 5-Sekunden-Status.",
+      "details": {
+        "processed_total": 0,
+        "processing_ms_mean": null,
+        "processing_ms_max": null,
+        "measurements": 0,
+        "tracking": "searching",
+        "enabled": true,
+        "accepted": 0,
+        "overwritten": 0,
+        "supported_sources": [],
+        "source_kind": null,
+        "input_mode": "jetson-webrtc",
+        "camera": {
+          "state": "connecting",
+          "error": null
+        },
+        "transport": {
+          "receiver_id": "pcB-direct",
+          "sender_id": "pcA",
+          "target_fps": 20,
+          "connection_state": "connecting",
+          "decoded_frames": 0,
+          "skipped_media_clock": 0,
+          "last_media_time_seconds": null,
+          "packets_received": null,
+          "packets_lost": null
+        },
+        "ignored_browser_reports": 0,
+        "expired": 0,
+        "pending": 0,
+        "rejected": 0,
+        "responses_aborted": 0,
+        "browser": null,
+        "last_frame_index": -1,
+        "stream_id": null,
+        "receive_fps": 0.0,
+        "last_frame_age_seconds": null,
+        "last_frame_gap_seconds": null
+      }
+    }
+  },
+  {
+    "attempt": 2,
+    "session_started": "2026-11-05T10:17:19.635+01:00",
+    "events": [
+      {
+        "sequence": 11,
+        "time": "2026-11-05T10:17:50.510+01:00",
+        "monotonic": 31.520526,
+        "level": "INFO",
+        "code": "WEBRTC_OFFER",
+        "message": "Jetson-Angebot empfangen; direkte Videoverbindung wird ausgehandelt.",
+        "details": {}
+      },
+      {
+        "sequence": 12,
+        "time": "2026-11-05T10:17:50.526+01:00",
+        "monotonic": 31.536468,
+        "level": "INFO",
+        "code": "WEBRTC_ANSWER",
+        "message": "Videoantwort an Jetson gesendet. Warte auf dekodierte Bilder.",
+        "details": {}
+      },
+      {
+        "sequence": 13,
+        "time": "2026-11-05T10:17:50.526+01:00",
+        "monotonic": 31.536674,
+        "level": "INFO",
+        "code": "WEBRTC_LOCAL_ICE",
+        "message": "Verbindungsadressen separat an Jetson gesendet (GStreamer-1.14-Kompatibilitaet).",
+        "details": {
+          "candidates_sent": 5
+        }
+      },
+      {
+        "sequence": 23,
+        "time": "2026-11-05T10:17:50.532+01:00",
+        "monotonic": 31.542511,
+        "level": "INFO",
+        "code": "WEBRTC_ICE_STATE",
+        "message": "Direkte ICE-Verbindung: checking",
+        "details": {
+          "ice_connection_state": "checking"
+        }
+      },
+      {
+        "sequence": 24,
+        "time": "2026-11-05T10:17:50.532+01:00",
+        "monotonic": 31.54268,
+        "level": "INFO",
+        "code": "WEBRTC_STATE",
+        "message": "Direkte WebRTC-Verbindung: connecting",
+        "details": {
+          "connection_state": "connecting"
+        }
+      },
+      {
+        "sequence": 64,
+        "time": "2026-11-05T10:17:50.799+01:00",
+        "monotonic": 31.809881,
+        "level": "INFO",
+        "code": "WEBRTC_ICE_STATE",
+        "message": "Direkte ICE-Verbindung: completed",
+        "details": {
+          "ice_connection_state": "completed"
+        }
+      },
+      {
+        "sequence": 65,
+        "time": "2026-11-05T10:17:50.861+01:00",
+        "monotonic": 31.872132,
+        "level": "INFO",
+        "code": "WEBRTC_STATE",
+        "message": "Direkte WebRTC-Verbindung: failed",
+        "details": {
+          "connection_state": "failed"
+        }
+      }
+    ],
+    "last_metrics": {
+      "sequence": 131,
+      "time": "2026-11-05T10:23:09.709+01:00",
+      "monotonic": 350.718521,
+      "level": "INFO",
+      "code": "PIPELINE_METRICS",
+      "message": "Empfang und Verarbeitung: 5-Sekunden-Status.",
+      "details": {
+        "processed_total": 0,
+        "processing_ms_mean": null,
+        "processing_ms_max": null,
+        "measurements": 0,
+        "tracking": "searching",
+        "enabled": true,
+        "accepted": 0,
+        "overwritten": 0,
+        "supported_sources": [],
+        "source_kind": null,
+        "input_mode": "jetson-webrtc",
+        "camera": {
+          "state": "error",
+          "error": "WebRTC-Verbindung fehlgeschlagen. Tailscale pruefen; Empfang und danach Jetson-Sender neu starten."
+        },
+        "transport": {
+          "receiver_id": "pcB-direct",
+          "sender_id": "pcA",
+          "target_fps": 20,
+          "connection_state": "failed",
+          "decoded_frames": 0,
+          "skipped_media_clock": 0,
+          "last_media_time_seconds": null,
+          "packets_received": null,
+          "packets_lost": null,
+          "ice_connection_state": "completed"
+        },
+        "ignored_browser_reports": 0,
+        "expired": 0,
+        "pending": 0,
+        "rejected": 0,
+        "responses_aborted": 0,
+        "browser": null,
+        "last_frame_index": -1,
+        "stream_id": null,
+        "receive_fps": 0.0,
+        "last_frame_age_seconds": null,
+        "last_frame_gap_seconds": null
+      }
+    }
+  },
+  {
+    "attempt": 3,
+    "session_started": "2026-11-05T10:23:27.924+01:00",
+    "events": [
+      {
+        "sequence": 42,
+        "time": "2026-11-05T10:26:25.270+01:00",
+        "monotonic": 178.204154,
+        "level": "INFO",
+        "code": "WEBRTC_OFFER",
+        "message": "Jetson-Angebot empfangen; direkte Videoverbindung wird ausgehandelt.",
+        "details": {}
+      },
+      {
+        "sequence": 43,
+        "time": "2026-11-05T10:26:25.294+01:00",
+        "monotonic": 178.227347,
+        "level": "INFO",
+        "code": "WEBRTC_ANSWER",
+        "message": "Videoantwort an Jetson gesendet. Warte auf dekodierte Bilder.",
+        "details": {}
+      },
+      {
+        "sequence": 44,
+        "time": "2026-11-05T10:26:25.294+01:00",
+        "monotonic": 178.227578,
+        "level": "INFO",
+        "code": "WEBRTC_LOCAL_ICE",
+        "message": "Verbindungsadressen separat an Jetson gesendet (GStreamer-1.14-Kompatibilitaet).",
+        "details": {
+          "candidates_sent": 5
+        }
+      },
+      {
+        "sequence": 45,
+        "time": "2026-11-05T10:26:25.294+01:00",
+        "monotonic": 178.227695,
+        "level": "INFO",
+        "code": "WEBRTC_DTLS_ROLE",
+        "message": "DTLS-Antwortrolle fuer Jetson ausgehandelt.",
+        "details": {
+          "setup_roles": [
+            "a=setup:passive"
+          ]
+        }
+      },
+      {
+        "sequence": 55,
+        "time": "2026-11-05T10:26:25.326+01:00",
+        "monotonic": 178.259934,
+        "level": "INFO",
+        "code": "WEBRTC_ICE_STATE",
+        "message": "Direkte ICE-Verbindung: checking",
+        "details": {
+          "ice_connection_state": "checking"
+        }
+      },
+      {
+        "sequence": 56,
+        "time": "2026-11-05T10:26:25.326+01:00",
+        "monotonic": 178.260156,
+        "level": "INFO",
+        "code": "WEBRTC_STATE",
+        "message": "Direkte WebRTC-Verbindung: connecting",
+        "details": {
+          "connection_state": "connecting"
+        }
+      },
+      {
+        "sequence": 97,
+        "time": "2026-11-05T10:26:25.723+01:00",
+        "monotonic": 178.656757,
+        "level": "INFO",
+        "code": "WEBRTC_ICE_STATE",
+        "message": "Direkte ICE-Verbindung: completed",
+        "details": {
+          "ice_connection_state": "completed"
+        }
+      },
+      {
+        "sequence": 98,
+        "time": "2026-11-05T10:26:25.802+01:00",
+        "monotonic": 178.736191,
+        "level": "INFO",
+        "code": "WEBRTC_DTLS",
+        "message": "RTCDtlsTransport(server) x DTLS handshake negotiated SRTP_AES128_CM_SHA1_80",
+        "details": {}
+      },
+      {
+        "sequence": 99,
+        "time": "2026-11-05T10:26:25.820+01:00",
+        "monotonic": 178.753665,
+        "level": "INFO",
+        "code": "WEBRTC_DTLS",
+        "message": "RTCDtlsTransport(server) - DTLS handshake complete",
+        "details": {}
+      },
+      {
+        "sequence": 100,
+        "time": "2026-11-05T10:26:25.821+01:00",
+        "monotonic": 178.754387,
+        "level": "INFO",
+        "code": "WEBRTC_STATE",
+        "message": "Direkte WebRTC-Verbindung: connected",
+        "details": {
+          "connection_state": "connected"
+        }
+      },
+      {
+        "sequence": 101,
+        "time": "2026-11-05T10:26:25.911+01:00",
+        "monotonic": 178.845054,
+        "level": "INFO",
+        "code": "WEBRTC_VIDEO",
+        "message": "Erstes Videobild direkt dekodiert. Browser ist nicht beteiligt.",
+        "details": {
+          "source_kind": "jetson_webrtc_direct",
+          "width": 640,
+          "height": 480
+        }
+      },
+      {
+        "sequence": 127,
+        "time": "2026-11-05T10:27:12.770+01:00",
+        "monotonic": 225.703552,
+        "level": "WARNING",
+        "code": "FRAME_GAP",
+        "message": "Analyse wurde im Analysefenster angehalten.",
+        "details": {
+          "frame_index": 1406,
+          "gap_seconds": 0.035,
+          "enabled": false,
+          "accepted": 916,
+          "overwritten": 2,
+          "supported_sources": [],
+          "source_kind": "jetson_webrtc_direct",
+          "input_mode": "jetson-webrtc",
+          "camera": {
+            "state": "running",
+            "error": null
+          },
+          "transport": {
+            "receiver_id": "pcB-direct",
+            "sender_id": "pcA",
+            "target_fps": 20,
+            "connection_state": "connected",
+            "decoded_frames": 1407,
+            "skipped_media_clock": 0,
+            "last_media_time_seconds": 48.06464444444445,
+            "packets_received": 10097,
+            "packets_lost": 0,
+            "ice_connection_state": "completed"
+          },
+          "ignored_browser_reports": 0,
+          "expired": 0,
+          "pending": 0,
+          "rejected": 0,
+          "responses_aborted": 0,
+          "browser": null,
+          "last_frame_index": 1406,
+          "stream_id": "webrtc-703980b0075349f5b404813b10b77bda",
+          "receive_fps": 19.9,
+          "last_frame_age_seconds": 0.035,
+          "last_frame_gap_seconds": 0.064
+        }
+      }
+    ],
+    "last_metrics": {
+      "sequence": 223,
+      "time": "2026-11-05T10:34:27.407+01:00",
+      "monotonic": 660.339767,
+      "level": "INFO",
+      "code": "PIPELINE_METRICS",
+      "message": "Empfang und Verarbeitung: 5-Sekunden-Status.",
+      "details": {
+        "processed_total": 914,
+        "processing_ms_mean": 10.91,
+        "processing_ms_max": 20.31,
+        "measurements": 0,
+        "tracking": "stream_missing",
+        "enabled": false,
+        "accepted": 916,
+        "overwritten": 2,
+        "supported_sources": [],
+        "source_kind": "jetson_webrtc_direct",
+        "input_mode": "jetson-webrtc",
+        "camera": {
+          "state": "stopped",
+          "error": null
+        },
+        "transport": {
+          "receiver_id": "pcB-direct",
+          "sender_id": "pcA",
+          "target_fps": 20,
+          "connection_state": "connected",
+          "decoded_frames": 1407,
+          "skipped_media_clock": 0,
+          "last_media_time_seconds": 48.06464444444445,
+          "packets_received": 10097,
+          "packets_lost": 0,
+          "ice_connection_state": "completed"
+        },
+        "ignored_browser_reports": 0,
+        "expired": 0,
+        "pending": 0,
+        "rejected": 0,
+        "responses_aborted": 0,
+        "browser": null,
+        "last_frame_index": 1406,
+        "stream_id": "webrtc-703980b0075349f5b404813b10b77bda",
+        "receive_fps": 0.0,
+        "last_frame_age_seconds": 434.671,
+        "last_frame_gap_seconds": 0.064
+      }
+    }
+  }
+]
