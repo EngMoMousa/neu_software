@@ -1,0 +1,53 @@
+{
+  "date": "2026-11-12",
+  "sandbox_suite": {
+    "tests": 185,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "modules": 18,
+    "failed_modules": []
+  },
+  "new_archive_tests": 11,
+  "storage_probe": {
+    "kind": "synthetic_storage_probe",
+    "width": 640,
+    "height": 480,
+    "offered_fps": 30,
+    "offered_frames": 300,
+    "elapsed_seconds": 10.016,
+    "max_observed_queued": 2,
+    "archive_bytes": 346298852,
+    "limitations": "Synthetic decoded frames on this Mac; no actual Jetson flight, mobile link or sensor accuracy measured.",
+    "capture": {
+      "received": 300,
+      "written": 300,
+      "dropped": 0,
+      "failed": 0,
+      "queued": 0
+    }
+  },
+  "checks": [
+    "lossless PNG roundtrip and per-frame hashes",
+    "AVI fully decodable after close",
+    "unique restarts and stream changes",
+    "bounded nonblocking writer with explicit omissions",
+    "simulated storage failure",
+    "readable in-progress files",
+    "full logs beyond 2 MB",
+    "abrupt child process exit recovery",
+    "periodic, origin, pre-reset and final map exports",
+    "Qt finish button saves map",
+    "actual local H.264/WebRTC/Node/Qt records before analysis sampling"
+  ],
+  "code_sha256": {
+    "flight_archive.py": "7acbe675aa20959f4279d15561bc8e5ca43c00fd6c5ca6e0efec326f1aa0ad1b",
+    "flight_mapping.py": "b457cf9e40d6686e2147538c3ad2df774115e9fdb725d2f19a2486abede5242b",
+    "direct_webrtc.py": "b20f374ba6f6a1a224107ed0e0126cc00fca92c34253ee29c8b7b7d1b8256faf",
+    "run_live_analysis.py": "b525330cb2b7dff235194172a2f25894cd3997b078ed613b9265dc52628b8975",
+    "test_flight_archive.py": "5ac81b12c19fd3e5f2aabe05403fb38d5381bae1ffbe365a920c816cef0dd3ed",
+    "start_first_flight.sh": "d83ebb02f2410292a7f56173013df92fe036422002fde0e4dcd6859ef212794c"
+  },
+  "note": "Full suite preceded only the final button text change from ampersand to und; no behavioral code changed afterwards.",
+  "limitations": "Synthetic frames and local receiver/storage tests only. Real flight/mobile link recording not yet verified. Mac archive excludes sensor originals and remote Jetson/flight-controller logs."
+}

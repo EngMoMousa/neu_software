@@ -1,5 +1,14 @@
 # Uebergabe
 
+## Flugarchiv vorbereitet (12.11.2026)
+
+Start `bash start_first_flight.sh` im Sandboxordner speichert dekodierte
+Jetson-Empfangsbilder, AVI-Vorschauen, automatische Kartenstände und
+Mac-Diagnosen unter `erste Flug/<Sitzung>/`. Aufnahmeausfälle werden gezählt;
+vorhandene Daten werden bei einem Neustart nicht überschrieben.
+Anleitung: [Erster Flug](bodenstation/video_sandbox/ERSTER_FLUG.md).
+Dies dokumentiert die vorbereitete Funktion, noch keinen durchgeführten Flug.
+
 Dieses Paket enthaelt **nur Quellcode, Konfiguration und Dokumentation**.
 Alle Dateien, die sich neu laden oder neu erzeugen lassen, wurden bewusst
 weggelassen: Videos, Aufnahmen, Modellgewichte, virtuelle Umgebungen,

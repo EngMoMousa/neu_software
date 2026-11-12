@@ -42,6 +42,7 @@ def main():
     parser.add_argument("--source", choices=("browser", "mac-camera", "jetson-webrtc"), default="browser")
     parser.add_argument("--field-mapping", action="store_true", help="Asynchrone Feldkarte mit festem Ursprung und Farbziel-Objektliste")
     parser.add_argument("--field-profile", default=str(BASE / "profiles/field_blue.json"))
+    parser.add_argument("--flight-dir", help="Flugsitzung mit allen dekodierten Jetson-Bildern, Kartenständen und Logs speichern")
     parser.add_argument("--signaling-url", default="ws://127.0.0.1:8080")
     parser.add_argument("--receiver-id", default="pcB-direct")
     parser.add_argument("--sender-id", default="pcA")
@@ -52,6 +53,8 @@ def main():
     parser.add_argument("--benchmark", action="store_true", help="Paced synthetic 20-FPS HTTP/GUI test; no camera latency measurement")
     parser.add_argument("--log-dir", default=str(BASE / "logs"))
     options = parser.parse_args()
+    if options.flight_dir and (not options.field_mapping or options.source != "jetson-webrtc" or options.self_test or options.benchmark):
+        parser.error("--flight-dir benötigt --source jetson-webrtc --field-mapping ohne synthetischen Test.")
     if options.field_mapping and (options.self_test or options.benchmark):
         parser.error("Fuer den Feldkarten-Kontrollversuch run_field_mapping_demo.py verwenden.")
     if options.self_test_source != "live_browser_webrtc" and not options.self_test:
@@ -63,36 +66,75 @@ def main():
     if options.field_mapping:
         import cv2
         cv2.setNumThreads(1)
-    from PySide6.QtCore import QTimer
-    from PySide6.QtWidgets import QApplication
-    from live_analysis import LiveAnalysisWidget
+    return run_window(options)
+
+
+def run_window(options):
+    session = None
+    if options.flight_dir:
+        from flight_archive import FlightSession
+        session = FlightSession(options.flight_dir)
+        try:
+            session.provenance(vars(options), options.field_profile)
+            return run_application(options, session, session.diagnostics)
+        except BaseException as exc:
+            session.error("Flugsitzung abgebrochen: " + str(exc))
+            raise
+        finally:
+            session.close(getattr(session, "receiver_status", None))
+            session.diagnostics.close()
+    return run_application(options)
+
+
+def run_application(options, session=None, diagnostics=None):
     path = Path(options.log_dir) / f"live_analysis_{datetime.now(ZoneInfo('Europe/Berlin')):%Y%m%d_%H%M%S}_{os.getpid()}.jsonl"
-    diagnostics = LiveDiagnostics(path)
+    diagnostics = diagnostics or LiveDiagnostics(path)
     diagnostics.record("SESSION_STARTED", "Liveanalyse-Diagnose gestartet.",
         synthetic=options.self_test or options.benchmark, input_mode=options.source,
         fingerprints={name: hashlib.sha256((BASE / name).read_bytes()).hexdigest()
                       for name in ("live_analysis.py", "live_frame_bridge.py", "live_logging.py", "live_layout.py", "native_camera.py", "direct_webrtc.py")})
     store = LatestFrames(diagnostics, input_mode=options.source)
-    server = start_bridge(store, 0 if options.self_test or options.benchmark else options.port) if options.source == "browser" else None
-    app = QApplication.instance() or QApplication([])
-    if options.field_mapping:
-        from live_field_mapping import FieldMappingLiveWidget
-        widget = FieldMappingLiveWidget(sandbox_args(Path(options.profile)),store,Path(options.field_profile))
-        diagnostics.record("FIELD_MAP_MODE", "Asynchrone Feldkarte bereit. Kartierung starten und Bodenursprung waehlen.",
-            field_profile_sha256=hashlib.sha256(Path(options.field_profile).read_bytes()).hexdigest(),
-            code_sha256={name:hashlib.sha256((BASE/name).read_bytes()).hexdigest() for name in ("field_mapping.py","live_field_mapping.py","run_live_analysis.py")})
-    else:
-        widget = LiveAnalysisWidget(sandbox_args(Path(options.profile)), store)
-    widget.show()
-    if server:
-        print(f"Liveanalyse bereit: http://127.0.0.1:{server.server_port}/health", flush=True)
-    elif options.source == "mac-camera":
-        print(f"Direkte Mac-Kamera {options.camera_index}: kein Browser und keine Ports erforderlich.", flush=True)
-    else:
-        print(f"Direkter Jetson-Empfang: {options.signaling_url}; Empfaenger-ID {options.receiver_id}. Kein Browser erforderlich.", flush=True)
-    print(f"Diagnoselog: {path}", flush=True)
-    print("Im Analysefenster Erkennung einstellen." if not server else "Im Mac-Browser 'Analyse einschalten'; im Analysefenster Erkennung einstellen.", flush=True)
+    if session:
+        store.flight_recorder = session.recorder
+        print("Flugordner: " + str(session.path), flush=True)
     try:
+        return start_application(options, store, session, diagnostics)
+    finally:
+        if session:
+            session.receiver_status = store.status()
+        else:
+            diagnostics.close()
+
+
+def start_application(options, store, session, diagnostics):
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QApplication
+    from live_analysis import LiveAnalysisWidget
+    server = widget = None
+    try:
+        server = start_bridge(store, 0 if options.self_test or options.benchmark else options.port) if options.source == "browser" else None
+        app = QApplication.instance() or QApplication([])
+        if options.field_mapping:
+            if session:
+                from flight_mapping import FlightMappingWidget
+                widget = FlightMappingWidget(sandbox_args(Path(options.profile)),store,Path(options.field_profile),session)
+            else:
+                from live_field_mapping import FieldMappingLiveWidget
+                widget = FieldMappingLiveWidget(sandbox_args(Path(options.profile)),store,Path(options.field_profile))
+            diagnostics.record("FIELD_MAP_MODE", "Asynchrone Feldkarte bereit. Kartierung starten und Bodenursprung waehlen.",
+                field_profile_sha256=hashlib.sha256(Path(options.field_profile).read_bytes()).hexdigest(),
+                code_sha256={name:hashlib.sha256((BASE/name).read_bytes()).hexdigest() for name in ("field_mapping.py","live_field_mapping.py","run_live_analysis.py")})
+        else:
+            widget = LiveAnalysisWidget(sandbox_args(Path(options.profile)), store)
+        widget.show()
+        if server:
+            print(f"Liveanalyse bereit: http://127.0.0.1:{server.server_port}/health", flush=True)
+        elif options.source == "mac-camera":
+            print(f"Direkte Mac-Kamera {options.camera_index}: kein Browser und keine Ports erforderlich.", flush=True)
+        else:
+            print(f"Direkter Jetson-Empfang: {options.signaling_url}; Empfaenger-ID {options.receiver_id}. Kein Browser erforderlich.", flush=True)
+        print(f"Diagnoselog: {diagnostics.path}", flush=True)
+        print("Im Analysefenster Erkennung einstellen." if not server else "Im Mac-Browser 'Analyse einschalten'; im Analysefenster Erkennung einstellen.", flush=True)
         if options.benchmark:
             from live_benchmark import run_benchmark
             run_benchmark(app, widget, server)
@@ -119,11 +161,11 @@ def main():
         heartbeat.start(200)
         return app.exec()
     finally:
-        widget.shutdown()
+        if widget:
+            widget.shutdown()
         if server:
             server.shutdown()
             server.server_close()
-        diagnostics.close()
 
 
 def self_test(app, widget, server, source_kind="live_browser_webrtc"):

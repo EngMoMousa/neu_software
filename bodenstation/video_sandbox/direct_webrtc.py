@@ -179,6 +179,9 @@ class WebRTCSession:
                     break
                 index += 1
                 decoded += 1
+                recorder = getattr(self.store, "flight_recorder", None)
+                if recorder is not None:
+                    recorder.submit(frame, stream, index, received_at)
                 media_time = frame.time
                 if media_time is None or not math.isfinite(media_time) or media_time < 0 or media_time <= last_media:
                     dropped_clock += 1

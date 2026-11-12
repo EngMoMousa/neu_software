@@ -4,6 +4,17 @@ Hallo Mahmoud
 
 Wie geht’s?
 
+## Ergänzung 12.11.2026: Aufzeichnung des ersten Flugs
+
+Neuer Start auf dem Mac im Sandboxordner: `bash start_first_flight.sh`.
+Der Ordner `erste Flug` im Projekt enthält je Sitzung die dekodierten
+Empfangsbilder, Vorschauvideos, Kartenstände, Objektlisten, Transformationen,
+Mac-Logs und verwendete Konfiguration. Karten werden regelmäßig und beim
+normalen Beenden gesichert; Aufnahmefehler werden angezeigt und gezählt.
+Jetson-/Flugsteuerungslogs müssen zusätzlich übernommen werden.
+Bedienung und Vollständigkeitsprüfung: [ERSTER_FLUG.md](bodenstation/video_sandbox/ERSTER_FLUG.md).
+Der reale erste Flug ist damit vorbereitet, noch nicht als durchgeführt dokumentiert.
+
 Stand: **05.11.2026**. Diese Datei dient als gemeinsamer Einstieg und als
 Arbeitsliste für die weitere Entwicklung. Sie fasst den Entwicklungsstand
 `4bf46ba` zusammen; ausführliche Anleitungen und Prüfnachweise sind unten verlinkt.

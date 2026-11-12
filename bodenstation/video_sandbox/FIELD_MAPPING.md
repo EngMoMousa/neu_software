@@ -1,5 +1,10 @@
 # Live-Feldkarte mit festem Ursprung und Objektpositionen
 
+Ergänzung 12.11.2026: Für die gemeinsame Speicherung von Empfangsbildern,
+Kartenständen und Logs den [Flugstart](ERSTER_FLUG.md) mit
+`bash start_first_flight.sh` verwenden. Der normale Start unten zeichnet
+weiterhin kein vollständiges Empfangsvideo auf.
+
 Stand: 05.11.2026. Das Ziel ist die vom Benutzer beschriebene Kette:
 Startpunkt auf dem Boden als `(0,0)` festlegen, waehrend der Bewegung eine
 Umgebungskarte aufbauen, spaeter auftauchende Objekte kartieren und ihre

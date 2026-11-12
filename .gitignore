@@ -17,6 +17,7 @@ node_modules/
 *.avi
 *.mov
 *.mkv
+/erste Flug/
 
 # Entwicklungsreste der Video-Sandbox
 logs_*.txt
