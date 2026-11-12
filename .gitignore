@@ -18,6 +18,7 @@ node_modules/
 *.mov
 *.mkv
 /erste Flug/
+jetson/sender/.autostart.lock
 
 # Entwicklungsreste der Video-Sandbox
 logs_*.txt

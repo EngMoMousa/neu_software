@@ -1,0 +1,36 @@
+{
+  "date": "2026-11-12",
+  "tests": {
+    "total": 21,
+    "new_autostart_tests": 11,
+    "failures": 0,
+    "errors": 0
+  },
+  "covered": [
+    "camera/network wait",
+    "receiver missing at startup",
+    "ICE disconnected then retry",
+    "legacy peer NEW after ICE CONNECTED stays healthy",
+    "process exit and startup deadline",
+    "whole process group cleanup including SIGTERM-ignoring descendant",
+    "duplicate supervisor refusal",
+    "SIGTERM orderly supervisor stop",
+    "unprivileged service and quoted paths",
+    "print-only installation preview",
+    "Python 3.6 syntax check",
+    "systemd 237 scalar WorkingDirectory distinct from ExecStart argument quoting"
+  ],
+  "hardware": {
+    "installed": false,
+    "reboot_tested": false,
+    "modem_boot_tested": false,
+    "remote_access": "Strict SSH check refused connection because no ED25519 host key is known for Jetson."
+  },
+  "limitations": "Tests on Mac with generated native-process substitutes. No actual Linux systemd verification/installation, Jetson reboot or mobile-link recovery tested. Existing camera pipeline is unchanged.",
+  "sha256": {
+    "autostart_sender.py": "147e86145e9d9a1a770580cc38706a7ff23b46af487cdb9a66723fe74bac0b24",
+    "install_autostart.py": "da4fb08fa70e48b2e69f71fc3dc6ca0a9ff27e511c1d3064deb849e703bbc8b6",
+    "install_autostart.sh": "e3be37aa6798d100fe72836a54a110aa80c17b32e1440e09ed47ca81186029f6",
+    "test_autostart.py": "ec87c5a78b45ba8eeb9b3b8b892a9a361d2af4b785a5605a7ad8b75b18eabd7d"
+  }
+}

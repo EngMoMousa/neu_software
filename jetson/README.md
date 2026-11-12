@@ -1,12 +1,20 @@
 # Jetson Sender
 
+## Kamera-Sender automatisch beim Einschalten starten
+
+Neu: [Autostart mit automatischem Wiederanlauf](AUTOSTART.md).
+Den aktualisierten Senderordner auf den Jetson kopieren und dort einmal
+`bash install_autostart.sh` ausführen. Danach Jetson einschalten und die
+Bodenstation auf dem Mac starten; kein manueller Senderbefehl nötig.
+Die Installation/der Neustarttest am Gerät stehen noch aus.
+
 ## Direkte Analyse auf dem Mac ohne Browser
 
 Der vorhandene aktuelle Sender kann den neuen direkten Mac-Empfaenger
 adressieren: im Senderordner
 `RECEIVER_ID=pcB-direct bash start_browser_stream.sh` starten. Vorher auf dem
-Mac Signaling und `start_jetson_analysis.sh` starten. Anleitung und noch
-ausstehender Hardwaretest: [Jetson direkt](../bodenstation/JETSON_DIREKT.md).
+Mac Signaling und `start_jetson_analysis.sh` starten. Anleitung und
+bestätigter Hardwaretest: [Jetson direkt](../bodenstation/JETSON_DIREKT.md).
 
 ## Bestaetigter aktueller Start auf dem vorhandenen Jetson
 

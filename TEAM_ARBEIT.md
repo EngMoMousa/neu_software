@@ -4,6 +4,18 @@ Hallo Mahmoud
 
 Wie geht’s?
 
+## Ergänzung 12.11.2026: Jetson-Autostart vorbereitet
+
+Neuer systemd-Installer und Senderüberwachung: Der Jetson soll nach dem
+Einschalten Kamera/Netzwerk abwarten und den vorhandenen Sender automatisch
+starten. Fehlender Mac-Empfänger, erkannte Verbindungsabbrüche und Prozessfehler
+führen zu erneuten Versuchen. Einmalige Installation auf dem Jetson:
+`bash install_autostart.sh` im aktualisierten Senderordner.
+Die Kamera-Pipeline bleibt unverändert. Die Bodenstation startet weiterhin
+auf dem Mac; Kartierung/Ursprung werden bewusst gewählt.
+**Installation und Neustarttest am echten Jetson noch offen.**
+Anleitung: [Jetson-Autostart](jetson/AUTOSTART.md).
+
 ## Ergänzung 12.11.2026: Aufzeichnung des ersten Flugs
 
 Neuer Start auf dem Mac im Sandboxordner: `bash start_first_flight.sh`.

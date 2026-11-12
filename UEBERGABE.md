@@ -1,5 +1,13 @@
 # Uebergabe
 
+## Jetson-Autostart vorbereitet (12.11.2026)
+
+Der zusätzliche [Autostart](jetson/AUTOSTART.md) installiert auf dem Jetson
+einen Kamera-Dienst mit Warte-/Wiederanlaufüberwachung. Einmal dort im
+aktualisierten Senderordner `bash install_autostart.sh` ausführen.
+Die vorhandene Sender-Pipeline wurde nicht verändert. Lokale Überwachungstests
+liegen vor; Installation und Boot-/Modemtest am echten Jetson sind noch offen.
+
 ## Flugarchiv vorbereitet (12.11.2026)
 
 Start `bash start_first_flight.sh` im Sandboxordner speichert dekodierte

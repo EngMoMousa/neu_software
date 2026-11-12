@@ -1,0 +1,33 @@
+2026-11-12T18:33:48 AUTOSTART: Starte Kamera-Sender, Versuch 1, Ziel pcB-direct.
+Registered as: pcA
+.....2026-11-12T18:33:48 AUTOSTART: Starte Kamera-Sender, Versuch 1, Ziel pcB-direct.
+Registered as: pcA
+2026-11-12T18:33:48 AUTOSTART: Empfänger fehlt oder Verbindungsaufbau überschreitet das Zeitlimit; neuer Versuch in 0.03 s.
+2026-11-12T18:33:48 AUTOSTART: Starte Kamera-Sender, Versuch 2, Ziel pcB-direct.
+ICE state: CONNECTED
+Peer connection state: NEW
+ICE state: DISCONNECTED
+2026-11-12T18:33:48 AUTOSTART: WebRTC-Verbindung unterbrochen; neuer Versuch in 0.03 s.
+2026-11-12T18:33:49 AUTOSTART: Starte Kamera-Sender, Versuch 3, Ziel pcB-direct.
+ICE state: CONNECTED
+..2026-11-12T18:33:49 AUTOSTART: Starte Kamera-Sender, Versuch 1, Ziel pcB-direct.
+ICE state: CONNECTED
+...2026-11-12T18:33:50 AUTOSTART: Warte auf USB-Kamera /dev/video0.
+2026-11-12T18:33:50 AUTOSTART: Warte auf USB-Kamera /dev/video0.
+2026-11-12T18:33:50 AUTOSTART: Warte auf USB-Kamera /dev/video0.
+2026-11-12T18:33:50 AUTOSTART: Warte auf USB-Kamera /dev/video0.
+2026-11-12T18:33:50 AUTOSTART: Warte auf Bodenstation 100.89.99.65:8080 über Netzwerk/Tailscale.
+2026-11-12T18:33:50 AUTOSTART: Warte auf Bodenstation 100.89.99.65:8080 über Netzwerk/Tailscale.
+2026-11-12T18:33:50 AUTOSTART: Warte auf Bodenstation 100.89.99.65:8080 über Netzwerk/Tailscale.
+2026-11-12T18:33:50 AUTOSTART: Warte auf Bodenstation 100.89.99.65:8080 über Netzwerk/Tailscale.
+.....WebRTC: GStreamer meldet Aushandlungsbedarf; erstelle Angebot.
+.Pruefe 30 Kamerabilder mit Encoder und RTP, ohne WebRTC ...
+Encoder-Test erfolgreich: 30 Kamerabilder bis RTP verarbeitet.
+.Remote description rejected: bad SDP
+.WebRTC: lokales Angebot erstellt; sende SDP.
+...
+----------------------------------------------------------------------
+Ran 21 tests in 3.294s
+
+OK
+Answer accepted.
