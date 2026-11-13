@@ -1,0 +1,71 @@
+{
+  "feld_kartierung.mp4": {
+    "kind": "real_field_video_replay",
+    "source": {
+      "title": "Top down aerial view of an agriculture field",
+      "page": "https://mixkit.co/free-stock-video/top-down-aerial-view-of-an-agriculture-field-823/",
+      "download": "https://assets.mixkit.co/videos/823/823-720.mp4",
+      "filename": "mixkit_823.mp4",
+      "sha256": "6bcc7b45ddfae1a0400c3ec6bfdf29741c2a4c0252c3a5a87ebf5aec65d4c753",
+      "license": "https://mixkit.co/license/#videoFree",
+      "license_label_on_source_page": "Mixkit Stock Video Free License",
+      "download_date": "2026-11-03",
+      "evaluation_role": "additional development video; no surveyed ground reference or semantic target labels",
+      "scene_warning": "Vegetation und erhoehte Objekte sind nicht eben; interne Bildfehler belegen keine Bodenmessgenauigkeit."
+    },
+    "source_frames": 295,
+    "keyframes": 13,
+    "output_frames": 367,
+    "fps": 23.976023976023978,
+    "limitations": "Existing offline transforms replayed; no new live timing, bucket or real ground accuracy proof.",
+    "verification": {
+      "decoded_frames": 367,
+      "size": [
+        1600,
+        900
+      ],
+      "sha256": "e890bfdf509704be974e342e52c65a2f623d343bced817a8ae48e3ea04d92afb"
+    }
+  },
+  "objekte_und_ursprung.mp4": {
+    "kind": "synthetic_late_target_replay",
+    "output_frames": 480,
+    "fps": 24,
+    "controlled_validation": {
+      "passed": true,
+      "targets": [
+        {
+          "truth_id": "near",
+          "object_id": "T001",
+          "error_px": 0.04693609974636916,
+          "views": 4,
+          "relative_point": [
+            -10.01835795177891,
+            -0.04319702612315268
+          ]
+        },
+        {
+          "truth_id": "late",
+          "object_id": "T002",
+          "error_px": 0.04932149322320745,
+          "views": 2,
+          "relative_point": [
+            499.95067851127794,
+            -120.00002107147026
+          ]
+        }
+      ],
+      "max_error_px": 0.04932149322320745,
+      "scope": "Known synthetic geometry only; not real bucket, field boundary or GPS accuracy."
+    },
+    "limitations": "synthetic textured ground and colored circles, not real buckets",
+    "verification": {
+      "decoded_frames": 480,
+      "size": [
+        1600,
+        900
+      ],
+      "sha256": "47910f7ae06f50a168e0943cfff031dba17986e4ca9042de239798c9cdbdb3bd"
+    }
+  }
+}

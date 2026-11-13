@@ -4,6 +4,14 @@ Hallo Mahmoud
 
 Wie geht’s?
 
+## Ergänzung 13.11.2026: Kartierung als Video vorführen
+
+Zwei lokale MP4-Demos zeigen das echte Feldvideo mit nachgespieltem
+Kartenaufbau sowie den synthetischen Ursprung-/Objektversuch mit spät
+entdecktem Ziel. Beide Videos wurden vollständig dekodiert und geprüft.
+Sie sind Vorführungen des Entwicklungsstands, kein neuer Flugnachweis.
+Videos, Herkunft und Reproduktion: [Kartierungsdemos](bodenstation/video_sandbox/DEMO_KARTIERUNG.md).
+
 ## Ergänzung 12.11.2026: Jetson-Autostart vorbereitet
 
 Neuer systemd-Installer und Senderüberwachung: Der Jetson soll nach dem
