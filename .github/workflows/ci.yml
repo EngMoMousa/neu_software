@@ -53,7 +53,7 @@ jobs:
           node-version: '22'
       - run: npm ci --prefix bodenstation/signaling_server
       - run: python -m pip install -r bodenstation/video_sandbox/requirements.txt -r bodenstation/video_sandbox/requirements_jetson_receiver.txt
-      - run: python -m unittest discover -s bodenstation/video_sandbox -p 'test_*.py' -v
+      - run: python -X faulthandler bodenstation/video_sandbox/run_tests.py
       - run: python -m unittest discover -s jetson/sender -p 'test_*.py' -v
   signaling:
     name: Signaling (${{ matrix.os }})
@@ -84,7 +84,7 @@ jobs:
         working-directory: bodenstation/android
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'

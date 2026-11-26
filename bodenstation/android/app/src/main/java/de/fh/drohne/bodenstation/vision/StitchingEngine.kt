@@ -380,7 +380,7 @@ object StitchingEngine {
                 val hMat = Mat(3, 3, CvType.CV_64FC1)
 
                 try {
-                    hMat.put(0, 0, transforms[i])
+                    hMat.put(0, 0, *transforms[i])
                     Imgproc.distanceTransform(padded, distPadded, Imgproc.DIST_L2, 3)
                     distPadded.submat(Rect(1, 1, w, h)).copyTo(distCrop)
                     val maxDist = Core.minMaxLoc(distCrop).maxVal.coerceAtLeast(1e-6)
