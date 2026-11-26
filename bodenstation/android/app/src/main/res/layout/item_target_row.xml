@@ -5,8 +5,10 @@
     android:background="?attr/selectableItemBackground"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingHorizontal="6dp"
-    android:paddingVertical="8dp">
+    android:paddingStart="6dp"
+        android:paddingEnd="6dp"
+    android:paddingTop="8dp"
+        android:paddingBottom="8dp">
 
     <TextView
         android:id="@+id/tvObjId"

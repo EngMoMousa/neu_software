@@ -1,6 +1,6 @@
 # UAV Bodenstation – Android-App (Tablet)
 
-Eigenstaendige Android-Bodenstation (ab Android 8.0 / API 26, optimiert fuer Tablets im Querformat).
+Eigenstaendige Android-Bodenstation (ab Android 7.0 / API 24, optimiert fuer Tablets im Querformat).
 Sie ersetzt den Mac/Laptop im Feld vollstaendig:
 
 - **Integrierter WebSocket-Signaling-Server (Port 8080)** direkt auf dem Tablet (kompatibel mit `pcB-direct` und `pcB` ohne Aenderung am Jetson-Sender).

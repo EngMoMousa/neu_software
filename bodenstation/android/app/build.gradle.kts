@@ -18,7 +18,7 @@ android {
 
     defaultConfig {
         applicationId = "de.fh.drohne.bodenstation"
-        minSdk = 26
+        minSdk = 24
         targetSdk = 35
         versionCode = (System.getenv("ANDROID_VERSION_CODE")?.toIntOrNull() ?: 1)
         versionName = (System.getenv("ANDROID_VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "1.0.0")
@@ -30,12 +30,18 @@ android {
     }
 
     signingConfigs {
+        getByName("debug") {
+            enableV1Signing = true
+            enableV2Signing = true
+        }
         if (hasReleaseSigning) {
             create("release") {
                 storeFile = file(releaseStoreFile!!)
                 storePassword = releaseStorePassword
                 keyAlias = releaseKeyAlias
                 keyPassword = releaseKeyPassword
+                enableV1Signing = true
+                enableV2Signing = true
             }
         }
     }
