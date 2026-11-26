@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">UAV Bodenstation</string>
+    <string name="status_disconnected">Getrennt</string>
+    <string name="status_connecting">Verbindet</string>
+    <string name="status_waiting">Wartet auf Jetson</string>
+    <string name="status_live">LIVE</string>
+    <string name="status_error">Fehler</string>
+    <string name="video_placeholder">Kein Livebild.\n1. Empfang starten\n2. Jetson-Sender mit angezeigter Tablet-IP starten</string>
+    <string name="map_placeholder">Kartierung starten und strukturierte Bodenflaeche aufnehmen.\nDanach Ursprung (0,0) auf der Karte antippen.</string>
+    <string name="map_footnote">x nach rechts, y nach oben · Ausrichtung der ersten Aufnahme · Pixel (noch keine Meter/GPS).\nGruen: aufgenommene Bildflaeche · Cyan: aktuelle Aufnahme · Gelb: Ursprung (0,0).</string>
+</resources>

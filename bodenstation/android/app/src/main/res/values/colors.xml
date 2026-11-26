@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="gs_bg">#0B1220</color>
+    <color name="gs_surface">#141E30</color>
+    <color name="gs_surface_alt">#1D2B44</color>
+    <color name="gs_border">#2B3B58</color>
+    <color name="gs_primary">#38BDF8</color>
+    <color name="gs_accent">#22C55E</color>
+    <color name="gs_warn">#F59E0B</color>
+    <color name="gs_danger">#EF4444</color>
+    <color name="gs_text">#F1F5F9</color>
+    <color name="gs_text_muted">#94A3B8</color>
+</resources>

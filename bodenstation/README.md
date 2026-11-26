@@ -1,9 +1,10 @@
 # Bodenstation
 
-Die Bodenstation besteht aus zwei Teilen:
+Die Bodenstation besteht aus drei Teilen:
 
 - `signaling_server`: Node.js WebSocket-Server fuer WebRTC-Signaling
 - `empfaenger`: Python/Qt/GStreamer-Empfaenger mit Livebild und optionaler YOLO-Erkennung
+- `android`: Eigenstaendige Android-Tablet-App (Kotlin, integrierter Signaling-Server Port 8080, direkter WebRTC-Empfang, OpenCV-Farbzielerkennung, Live-Feldkarte mit Ursprung `(0,0)` und Flugarchiv) — Anleitung: [android/README.md](android/README.md)
 
 ## 1. Signaling-Server starten
 

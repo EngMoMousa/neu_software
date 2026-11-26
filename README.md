@@ -207,14 +207,16 @@ npm ci
 npm test
 ```
 
-Ein Versions-Tag startet die gleichen Pruefungen und veroeffentlicht erst bei Erfolg
-ein GitHub-Release mit `bodenstation.zip`, `jetson.tar.gz` und `SHA256SUMS.txt`:
+Ein Versions-Tag startet die gleichen Pruefungen (inkl. Android-Unit-Tests und APK-Build) und veroeffentlicht erst bei Erfolg
+ein GitHub-Release mit `bodenstation.zip`, `jetson.tar.gz`, `bodenstation-android.apk` und `SHA256SUMS.txt`:
 
 ```powershell
 git push origin main
-git tag v0.1.0
-git push origin v0.1.0
+git tag v0.2.0
+git push origin v0.2.0
 ```
+
+Die fertige Android-App (`bodenstation-android.apk`) kann direkt vom GitHub-Release auf das Android-Tablet geladen und installiert werden; Anleitung: [bodenstation/android/README.md](bodenstation/android/README.md).
 
 Fuer weitere Releases eine neue Versionsnummer verwenden. Die Pakete enthalten
 Quellcode, keine vorinstallierten Abhaengigkeiten oder Modellgewichte. Die Installation

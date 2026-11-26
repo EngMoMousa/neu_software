@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Bodenstation" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/gs_primary</item>
+        <item name="colorSecondary">@color/gs_accent</item>
+        <item name="android:windowBackground">@color/gs_bg</item>
+        <item name="android:statusBarColor">@color/gs_bg</item>
+        <item name="android:navigationBarColor">@color/gs_bg</item>
+    </style>
+</resources>

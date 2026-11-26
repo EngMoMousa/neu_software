@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "measurement_point": "color_contour_centroid",
+  "description": "Live field development: blue color candidates at different image scales; not a trained bucket class or verified ground-contact point.",
+  "classes": [
+    {"id": "blue_target", "label": "Blaues Farbziel", "hsv_ranges": [[[95, 70, 40], [135, 255, 255]]], "min_area": 40, "max_area": 50000, "max_aspect": 3.0, "min_solidity": 0.55}
+  ],
+  "association": {"radius_px": 12.0, "ambiguity_margin_px": 3.0, "area_ratio": 2.5, "min_views": 2}
+}

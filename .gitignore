@@ -33,3 +33,13 @@ bodenstation/video_sandbox/live_diagnose*.zip
 .agents/
 Thumbs.db
 .DS_Store
+
+# Android Build-Ausgaben
+bodenstation/android/.gradle/
+bodenstation/android/build/
+bodenstation/android/app/build/
+bodenstation/android/local.properties
+*.apk
+*.aab
+*.jks
+*.keystore

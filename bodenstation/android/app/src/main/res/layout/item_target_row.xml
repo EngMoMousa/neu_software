@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="6dp"
+    android:paddingVertical="8dp">
+
+    <TextView
+        android:id="@+id/tvObjId"
+        android:layout_width="56dp"
+        android:layout_height="wrap_content"
+        android:textColor="@color/gs_text"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tvObjStatus"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="@color/gs_text_muted"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/tvObjX"
+        android:layout_width="76dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="monospace"
+        android:gravity="end"
+        android:textColor="@color/gs_text"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/tvObjY"
+        android:layout_width="76dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="monospace"
+        android:gravity="end"
+        android:textColor="@color/gs_text"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/tvObjViews"
+        android:layout_width="54dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="monospace"
+        android:gravity="end"
+        android:textColor="@color/gs_primary"
+        android:textSize="12sp" />
+</LinearLayout>

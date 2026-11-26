@@ -75,3 +75,31 @@ jobs:
       - run: npm ci
       - run: node --check signaling_server.js
       - run: npm test
+  android:
+    name: Android APK & unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: bodenstation/android
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Run Android JVM unit tests
+        run: gradle testDebugUnitTest --stacktrace
+      - name: Build Android APKs
+        run: gradle assembleDebug assembleRelease --stacktrace
+      - name: Upload installable APK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: bodenstation-android-apks
+          path: |
+            bodenstation/android/app/build/outputs/apk/release/app-release.apk
+            bodenstation/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
