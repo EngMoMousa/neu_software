@@ -194,7 +194,14 @@ class WebRTCSession:
                 interval = 1/self.target_fps
                 next_sample = received_at+interval if received_at-next_sample > interval else next_sample+interval
                 # Drain decoded frames continuously; convert only samples selected for analysis.
-                image = frame.to_ndarray(format="bgr24")
+                # Serialize PyAV VideoFrame.to_ndarray with FlightImageArchive's writer thread
+                # because concurrent reformatting on the same AVFrame can crash libswscale.
+                frame_lock = getattr(recorder, "frame_lock", None)
+                if frame_lock is not None:
+                    with frame_lock:
+                        image = frame.to_ndarray(format="bgr24")
+                else:
+                    image = frame.to_ndarray(format="bgr24")
                 height, width = image.shape[:2]
                 scale = min(1, 640/width, 480/height)
                 if scale < 1:

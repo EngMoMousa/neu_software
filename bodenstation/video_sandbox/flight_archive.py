@@ -134,6 +134,7 @@ class FrameArchive:
         self.limit = queue_size
         self.min_free_bytes = min_free_bytes
         self.condition = threading.Condition()
+        self.frame_lock = threading.Lock()
         self.pending = deque()
         self.stopping = False
         self.received = self.written = self.dropped = self.failed = 0
@@ -178,7 +179,8 @@ class FrameArchive:
             self.disk_ok = shutil.disk_usage(self.session.path).free >= self.min_free_bytes
         if not self.disk_ok:
             raise OSError("Zu wenig freier Speicher für die Flugaufzeichnung (Reserve 512 MiB).")
-        image = frame.to_ndarray(format="bgr24")
+        with self.frame_lock:
+            image = frame.to_ndarray(format="bgr24")
         height, width = image.shape[:2]
         # Prefer throughput over size during flight; PNG remains lossless.
         ok, encoded = cv2.imencode(".png", image, [cv2.IMWRITE_PNG_COMPRESSION, 0])
