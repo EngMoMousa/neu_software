@@ -1,3 +1,4 @@
-# Last aiortc release supporting the existing Python 3.9 Mac environment.
-aiortc==1.13.0
+# Keep aiortc 1.13.0 on legacy Python 3.9; use newer aiortc with active PyAV binary wheels on Python 3.10+.
+aiortc==1.13.0; python_version < "3.10"
+aiortc>=1.14.0; python_version >= "3.10"
 websockets==15.0.1
