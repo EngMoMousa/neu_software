@@ -38,6 +38,9 @@ class ReferenceDialogTests(unittest.TestCase):
     def tearDown(self):
         self.dialog.dirty = False
         self.dialog.reject()
+        self.dialog.deleteLater()
+        self.dialog = None
+        self.app.processEvents()
         self.temporary.cleanup()
 
     def test_raw_frame_seek_does_not_create_automatic_references(self):

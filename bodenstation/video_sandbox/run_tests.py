@@ -1,6 +1,7 @@
 """Run every sandbox test module in a fresh process with explicit Qt cleanup."""
 
 import argparse
+import gc
 import json
 import os
 from pathlib import Path
@@ -24,6 +25,12 @@ def run_module(name):
         from PySide6.QtWidgets import QApplication
         app = QApplication.instance()
         if app is not None:
+            for widget in list(app.topLevelWidgets()):
+                widget.close()
+                widget.deleteLater()
+            app.processEvents()
+            gc.collect()
+            app.processEvents()
             app.shutdown()
     return 0 if result.wasSuccessful() else 1
 
