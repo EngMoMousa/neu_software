@@ -94,20 +94,25 @@ class MainActivity : AppCompatActivity() {
 
         requestNotificationPermissionIfNeeded()
 
-        openCvReady = OpenCVLoader.initLocal()
+        archiveRecorder = FlightArchiveRecorder(this) { stats ->
+            runOnUiThread { updateArchiveUi(stats) }
+        }
+
+        openCvReady = try {
+            OpenCVLoader.initLocal()
+        } catch (t: Throwable) {
+            appendLog("FEHLER beim Laden von OpenCV: ${t.javaClass.simpleName}: ${t.message}")
+            false
+        }
         if (openCvReady) {
             appendLog("OpenCV nativ geladen.")
         } else {
-            appendLog("FEHLER: OpenCV konnte nicht geladen werden!")
+            appendLog("WARNUNG: OpenCV konnte nicht geladen werden (Live-Video laeuft ohne Farberkennung/Karte).")
             Toast.makeText(this, "OpenCV konnte nicht initialisiert werden.", Toast.LENGTH_LONG).show()
         }
 
         profiles = loadProfilesFromAssets()
         activeProfile = profiles.firstOrNull()?.second
-
-        archiveRecorder = FlightArchiveRecorder(this) { stats ->
-            runOnUiThread { updateArchiveUi(stats) }
-        }
 
         setupTabs()
         setupSpinners()
@@ -116,7 +121,11 @@ class MainActivity : AppCompatActivity() {
         refreshNetworkBanner()
 
         if (openCvReady && activeProfile != null) {
-            initMapWorker(activeProfile!!)
+            try {
+                initMapWorker(activeProfile!!)
+            } catch (t: Throwable) {
+                appendLog("Feldkarte-Worker Fehler: ${t.message}")
+            }
         }
     }
 
@@ -128,7 +137,9 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         super.onDestroy()
         stopReceiving()
-        archiveRecorder.stopAndFinalize()
+        if (::archiveRecorder.isInitialized) {
+            archiveRecorder.stopAndFinalize()
+        }
         mapWorker?.close()
         receiver?.release()
         backgroundExecutor.shutdownNow()
@@ -711,8 +722,11 @@ class MainActivity : AppCompatActivity() {
 
     private fun appendLog(message: String) {
         val line = "${timeFormat.format(Date())}  $message"
-        archiveRecorder.recordLog("UI_LOG", message)
+        if (::archiveRecorder.isInitialized) {
+            archiveRecorder.recordLog("UI_LOG", message)
+        }
         runOnUiThread {
+            if (!::binding.isInitialized) return@runOnUiThread
             if (logLines.size >= 150) logLines.removeFirst()
             logLines.addLast(line)
             binding.tvLogs.text = logLines.joinToString("\n")
