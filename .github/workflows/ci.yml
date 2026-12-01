@@ -97,7 +97,7 @@ jobs:
       - name: Build Android APKs
         run: gradle assembleDebug assembleRelease --stacktrace
       - name: Upload installable APK artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: bodenstation-android-apks
           path: |
