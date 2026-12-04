@@ -99,7 +99,8 @@ def main():
     target.chmod(0o644)
     config = Path("/etc/default/uav-camera-sender")
     if not config.exists():
-        config.write_text("GROUND_IP=100.89.99.65\nRECEIVER_ID=pcB-direct\n"
+        config.write_text("# Eine oder mehrere Bodenstationen mit Komma getrennt: GROUND_IP=TABLET_IP,MAC_IP\n"
+                          "GROUND_IP=100.89.99.65\nRECEIVER_ID=pcB-direct\n"
                           "SENDER_RETRY_SECONDS=5\nSENDER_CONNECT_TIMEOUT=60\n", encoding="utf-8")
         config.chmod(0o644)
     # The service uses the existing user's local Python packages; no login/autologin is needed.

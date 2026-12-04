@@ -11,7 +11,7 @@ import threading
 import time
 import unittest
 
-from autostart_sender import ConnectionState, SenderSupervisor
+from autostart_sender import ConnectionState, SenderSupervisor, parse_ground_ips
 from install_autostart import service_text
 
 
@@ -177,6 +177,56 @@ time.sleep(30)
                 if first.poll() is None:
                     first.kill(); first.wait()
                 first.stdout.close(); first.stderr.close()
+
+    def test_multiple_ground_ips_selects_active_station_and_switches_automatically(self):
+        self.assertEqual(parse_ground_ips("100.1.2.3, 100.4.5.6, 100.1.2.3"), ["100.1.2.3", "100.4.5.6"])
+        with self.assertRaises(ValueError):
+            parse_ground_ips(" , ")
+        with tempfile.TemporaryDirectory() as directory:
+            child = Path(directory) / "multi_sender.py"
+            child.write_text('''import os,time
+from pathlib import Path
+log = Path("seen_ips.txt")
+existing = log.read_text().splitlines() if log.exists() else []
+existing.append(os.environ["GROUND_IP"])
+log.write_text("\\n".join(existing) + "\\n")
+print("ICE state: CONNECTED", flush=True)
+if len(existing) == 1:
+    print("ICE state: DISCONNECTED", flush=True)
+time.sleep(30)
+''')
+            active_host = ["100.10.0.2"]
+            def fake_probe_host(host):
+                return host == active_host[0]
+            stop = threading.Event()
+            supervisor = SenderSupervisor(
+                directory,
+                ground_ip="100.10.0.1,100.10.0.2",
+                stop=stop,
+                command=[sys.executable, str(child)],
+                connect_timeout=.2,
+                retry_seconds=.03,
+                probe_host=fake_probe_host,
+                camera_ready=lambda: True,
+            )
+            thread = threading.Thread(target=supervisor.run)
+            thread.start()
+            try:
+                seen_file = Path(directory) / "seen_ips.txt"
+                deadline = time.monotonic() + 3
+                while not (seen_file.exists() and "100.10.0.2" in seen_file.read_text()) and time.monotonic() < deadline:
+                    time.sleep(.02)
+                # Now switch active ground station from 100.10.0.2 to 100.10.0.1
+                active_host[0] = "100.10.0.1"
+                deadline = time.monotonic() + 3
+                while not (seen_file.exists() and len(seen_file.read_text().splitlines()) >= 2) and time.monotonic() < deadline:
+                    time.sleep(.02)
+                seen = seen_file.read_text().splitlines()
+                self.assertEqual(seen[0], "100.10.0.2")
+                self.assertEqual(seen[1], "100.10.0.1")
+            finally:
+                stop.set(); thread.join(3)
+            self.assertFalse(thread.is_alive())
 
     def test_new_boot_files_are_python36_syntax_compatible(self):
         for name in ("autostart_sender.py", "install_autostart.py"):
